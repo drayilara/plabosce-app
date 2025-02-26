@@ -1,5 +1,16 @@
 import type { Metadata } from "next";
+import {Oswald, Inter} from "next/font/google"
 import "./globals.css";
+
+const oswald = Oswald({
+  subsets: ["latin"],
+  variable: "--font-oswald",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   title: "Plabosce",

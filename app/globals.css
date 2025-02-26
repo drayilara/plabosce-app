@@ -2,20 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --color-base: #efefef;
-  --color-highlight: #ff80ff;
-}
 
-html,
+
+html, 
 body {
-  height: 100%;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  font-family: "Consolas", "Andale Mono", monospace;
-  font-size: 0.9rem;
-  background-color: var(--color-base);
+  font-family: var(--font-inter);
 }
-
+ 
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-oswald);
+}
