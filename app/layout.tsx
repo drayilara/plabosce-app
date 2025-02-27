@@ -23,11 +23,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-      >
-        {children}
-      </body>
+    <html lang="en" className={`${inter.variable} ${oswald.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
