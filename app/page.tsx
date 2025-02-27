@@ -1,9 +1,10 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+
+export default function LandingPage() {
   return (
-    <p>
-     Hello world
-    </p>
+    <>
+      <p>Landing page</p>
+    </>
   );
 }
