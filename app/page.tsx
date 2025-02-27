@@ -1,11 +1,10 @@
-import SplashScreen from "@/app/components/auth/SplashScreen";
-import Login from "./components/auth/login/Login";
-import VerifyAuthentication from "./components/auth/verifyAuthentication/VerifyAuthentication";
+"use client"
 
-export default function Home() {
+
+export default function LandingPage() {
   return (
-    <main>
-      <Login />
-    </main>
+    <>
+      <p>Landing page</p>
+    </>
   );
 }
