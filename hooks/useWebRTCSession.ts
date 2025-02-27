@@ -23,9 +23,16 @@ export default function useWebRTCSession() {
   }, [sessionDurations]);
 
 
-  async function startSession() {
+  async function startSession(stationInformation) {
     const startTime = performance.now();
-    const tokenResponse = await fetch("/api/session");
+    const tokenResponse = await fetch("/api/session", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(stationInformation),
+    });
+
     const data = await tokenResponse.json();
     const EPHEMERAL_KEY = data.client_secret.value;
 
