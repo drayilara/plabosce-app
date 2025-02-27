@@ -2,13 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --font-inter: 'Inter', sans-serif;
+  --font-oswald: 'Oswald', sans-serif;
+}
 
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-html, 
+html,
 body {
   font-family: var(--font-inter);
 }
- 
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-oswald);
 }
