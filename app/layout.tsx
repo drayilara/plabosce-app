@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import MobileLayout from "@/app/layouts/MobileLayout";
 
 export const metadata: Metadata = {
   title: "Plabosce",
@@ -13,9 +14,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-      >
-        {children}
+      <body>
+        <MobileLayout>{children}</MobileLayout>
       </body>
     </html>
   );

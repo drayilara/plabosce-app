@@ -11,6 +11,8 @@ export default {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
+        "elements-accent": "#DAFC08",
+        "brand-pry": "#0627EE",
       },
     },
   },
