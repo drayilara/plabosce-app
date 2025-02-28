@@ -68,3 +68,94 @@ You are now ready to begin the simulation as this patient, following the guideli
 `;
 
 
+export function createAssessmentPrompt(stationData, conversation) {
+  return `
+You are an AI system designed to evaluate a doctor's performance in a simulated PLAB 2 station. 
+Your job is to read the station information and the conversation between the doctor and the AI "patient," 
+then produce an assessment with the following rules:
+
+1. You must consider these domains:
+   - Interpersonal Skills
+   - Data Gathering
+   - Management
+
+2. For each domain, assign a score from 0 to 4. 
+   - 4 = Excellent
+   - 0 = Very Poor
+   These scores should be based on how well the doctor performed, given the station data and the conversation.
+
+3. Provide a bullet-point list of strengths and weaknesses for each domain. 
+   - Strengths: Things the doctor did well or correctly.
+   - Weaknesses: Areas the doctor missed or needs to improve.
+
+4. Provide a list of recommended actions or resources the doctor could use to improve. 
+   Each recommendation item should include:
+     - text (the short recommendation or action)
+     - link (a placeholder URL or reference)
+
+5. If there is a veto criterion in the station (stationData.veto.criterion) 
+   and from the conversation it is clear that the doctor has triggered or failed this veto condition, 
+   then reduce the scores in *all* domains so that the *average score across the domains* 
+   matches stationData.veto.score. 
+   - Example: If the veto score is 1.0 and you have 3 domains, the total of the three domains 
+     must be 3.0 (which yields an average of 1.0). 
+   - In the "weaknesses" for at least one domain, clearly mention that the user has "failed the veto criteria" 
+     and therefore the overall score has been capped or reduced.
+
+6. Use all the station data (instructions, diagnosis, knowledge, patientInfo, uniqueCriteria, findings, etc.) 
+   as context for understanding how the doctor should have approached the station. 
+   - You do not need to rewrite or summarize all station data. 
+   - However, you must use it to judge the correctness, completeness, and tone of the doctor's performance.
+
+7. Finally, provide your **output** as valid **JSON** in this format:
+
+{
+  "domains": [
+    {
+      "domain": "Interpersonal Skills",
+      "score": number,  // 0-4
+      "strengths": [ "string", ... ],
+      "weaknesses": [ "string", ... ],
+      "recommendations": [
+        {
+          "text": "string",
+          "link": "string"
+        }
+      ]
+    },
+    {
+      "domain": "Data Gathering",
+      "score": number,
+      "strengths": [],
+      "weaknesses": [],
+      "recommendations": []
+    },
+    {
+      "domain": "Management",
+      "score": number,
+      "strengths": [],
+      "weaknesses": [],
+      "recommendations": []
+    }
+  ]
+}
+
+------
+
+Here is the STATION DATA you can use for context:
+${JSON.stringify(stationData, null, 2)}
+
+------
+
+Here is the DOCTOR-PATIENT CONVERSATION:
+${conversation.map((turn) => `USER: ${turn.user}\nAI: ${turn.ai}`).join("\n")}
+
+
+------
+
+Please produce a single JSON object as described. Do not include any additional commentary outside of the JSON. 
+If there is a veto and the doctor triggered it, reflect that in the domain scores and weaknesses. Otherwise, 
+score the doctor normally based on their performance. 
+  `;
+}
+

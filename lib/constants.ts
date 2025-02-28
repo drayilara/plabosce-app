@@ -1,3 +1,49 @@
+import { z } from "zod";
+
 export const REALTIME_SESSION_URL = "https://api.openai.com/v1/realtime/sessions";
 export const REALTIME_BASE_URL = "https://api.openai.com/v1/realtime"
 export const REALTIME_MODEL = "gpt-4o-realtime-preview-2024-12-17";
+export const ASS_OUTPUT_SCHEMA = z
+  .object({
+    domains: z.array(
+      z
+        .object({
+          domain: z.string(),
+          score: z.number(),
+          strengths: z.array(z.string()),
+          weaknesses: z.array(z.string()),
+          recommendations: z.array(
+            z
+              .object({
+                text: z.string(),
+                link: z.string(), 
+              })
+              .strict()
+          ),
+        })
+        .strict() 
+    ),
+  })
+  .strict();
+
+
+export const GENERIC_ASS_CRITERIA = {
+    dataGathering: [
+      "Thoroughness and Accuracy: Ensuring all relevant data is collected accurately, whether through history taking, physical examinations, or practical procedures",
+      "Relevance to Diagnosis: Ensuring that the data gathered is relevant to formulating a diagnosis and guiding further investigations",
+      "Efficient Use of Time: Prioritizing and collecting essential information within the given time constraints",
+      "Appropriate Use of Resources: Selecting and utilizing appropriate tools and techniques for data collection"
+    ],
+    interPersonalSkills: [
+      "Communication Effectiveness: Clear and concise verbal expression, active listening, and adapting communication style to patient needs",
+      "Patient-Centered Approach: Demonstrating empathy and respect, involving patients in decision-making, and addressing their concerns and expectations",
+      "Cultural Competence: Awareness and respect for cultural differences, adapting approach based on patient's cultural background",
+      "Professionalism: Maintaining appropriate boundaries, demonstrating ethical behavior, and respecting patient confidentiality and dignity"
+    ],
+    management: [
+      "Clinical Reasoning: Logical approach to information analysis, appropriate prioritization of clinical tasks, and justification of clinical decisions",
+      "Safety Awareness: Identifying and mitigating potential risks, following safety protocols, and recognizing own limitations",
+      "Evidence-Based Practice: Application of current guidelines and best practices, critical appraisal of clinical information",
+      "Record Keeping: Accurate and concise documentation, appropriate use of medical terminology, ensuring completeness of management plans"
+    ]
+};

@@ -8,12 +8,12 @@ export default function StationsList({
   isSessionActive,
   startSession,
   stopSession,
+  activeStation,
+  setActiveStation
 }) {
   const [stations, setStations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-
-  const [activeStation, setActiveStation] = useState(null);
 
   // Fetch station data on mount
   useEffect(() => {
