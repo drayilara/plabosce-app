@@ -64,6 +64,13 @@ export default function Assessment({ onBack, assessment }: { onBack: () => void,
           </div>
           <div className="text-4xl font-bold">{overallScoreString}/4</div>
         </div>
+
+        <div className="border-t pt-4">
+            <h3 className="text-lg font-semibold mb-2">Diagnosis</h3>
+            <p className="text-muted-foreground">
+              {assessment.diagnosis}
+            </p>
+        </div>
       </div>
 
       {/* Domain Breakdown Accordion */}
@@ -72,7 +79,7 @@ export default function Assessment({ onBack, assessment }: { onBack: () => void,
           <h3 className="text-xl font-semibold">Domain Breakdown</h3>
         </div>
         <div className="p-4">
-          {sampleAssessment.domains.map((domain, index) => {
+          {assessment.domains.map((domain, index) => {
             const isOpen = openIndex === index;
             const domainLabel = getScoreLabel(domain.score);
 

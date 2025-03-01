@@ -1,5 +1,6 @@
 export default async function getAssessment(id, conversation) {
   try {
+    const timeStart = performance.now();
     const response = await fetch("/api/assessment", {
       method: "POST",
       headers: {
@@ -13,6 +14,9 @@ export default async function getAssessment(id, conversation) {
     }
 
     const data = await response.json();
+    const timeEnd = performance.now();
+
+    console.log("Assmnt  Execution time: ", (timeEnd - timeStart));
     console.log("Assessment Result:", data);
     return data;
   } catch (error) {

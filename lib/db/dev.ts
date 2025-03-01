@@ -48,9 +48,9 @@ export async function getAllStations() {
 
 
 
-export async function getStationForAssessment(stationId: string, supabaseServer) {
+export async function getStationForAssessment(stationId: string) {
   // 1. Query the `stations` table, plus all related child tables
-  const { data, error } = await supabaseServer
+  const { data, error } = await supabaseClient
     .from("stations")
     .select(
       `
