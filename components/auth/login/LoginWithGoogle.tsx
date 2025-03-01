@@ -1,4 +1,4 @@
-import Button from "@/app/components/shared/Button";
+import Button from "@/components/shared/Button";
 
 const LoginWithGoogle = () => {
   return (
@@ -23,7 +23,7 @@ export const GoogleIcon = () => {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <g clip-path="url(#clip0_16_320)">
+        <g clipPath="url(#clip0_16_320)">
           <path
             d="M17.8245 9.20731C17.8245 8.59552 17.7749 7.98041 17.6691 7.37854H9.18001V10.8443H14.0413C13.8396 11.962 13.1914 12.9508 12.2423 13.5792V15.8279H15.1425C16.8456 14.2604 17.8245 11.9455 17.8245 9.20731Z"
             fill="#4285F4"

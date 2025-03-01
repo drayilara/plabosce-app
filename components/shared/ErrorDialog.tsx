@@ -1,4 +1,4 @@
-import WarningIcon from "@/app/components/icons/WarninIcon";
+import WarningIcon from "@/components/icons/WarninIcon";
 
 const ErrorDialog = () => {
   return (

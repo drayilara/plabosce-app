@@ -1,6 +1,6 @@
 const CancelIcon = () => {
   return (
-    <div data-svg-wrapper>
+    <div data-svg-wrapper className="transition-all duration-300 ">
       <svg
         width="28"
         height="29"
