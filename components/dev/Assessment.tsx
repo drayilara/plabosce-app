@@ -15,6 +15,7 @@ interface Domain {
 
 interface AssessmentData {
   domains: Domain[];
+  diagnosis: string
 }
 
 function getScoreLabel(score: number) {
