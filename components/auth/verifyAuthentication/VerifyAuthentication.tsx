@@ -20,12 +20,14 @@ const VerifyAuthentication = () => {
               , click on that link to access Plabosce.
             </span>
           </div>
-          <Button
-            colorScheme="yellow"
-            extraStyles="font-bold leading-tight mt-8"
-          >
-            Open Mail
-          </Button>
+          <div className="flex justify-center">
+            <Button
+              colorScheme="yellow"
+              extraStyles="font-bold leading-tight mt-8"
+            >
+              Open Mail
+            </Button>
+          </div>
         </div>
 
         <TermsAndPolicy />
