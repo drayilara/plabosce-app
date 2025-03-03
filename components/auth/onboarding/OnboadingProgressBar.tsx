@@ -8,7 +8,7 @@ const OnboadingProgressBar = ({
   skipOnboard,
 }) => {
   return (
-    <div className="h-8 justify-between items-center inline-flex w-full mt-3">
+    <div className="h-8 justify-between items-center inline-flex w-full mt-[22px]">
       {previous ? (
         <div onClick={prevOnClick}>
           <PreviousIcon />
