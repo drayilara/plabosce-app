@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {Oswald, Inter} from "next/font/google"
 import "./globals.css";
+import MobileLayout from "@/app/layouts/MobileLayout";
 
 const oswald = Oswald({
   subsets: ["latin"],
@@ -11,6 +12,7 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
 });
+
 
 export const metadata: Metadata = {
   title: "Plabosce",
@@ -24,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${oswald.variable}`}>
-      <body>{children}</body>
+      <body><MobileLayout>{children}</MobileLayout></body>
     </html>
   );
 }
