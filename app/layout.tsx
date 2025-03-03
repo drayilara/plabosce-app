@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import {Oswald, Inter} from "next/font/google"
 import "./globals.css";
-import MobileLayout from "@/app/layouts/MobileLayout";
+import MobileLayout from "@/layouts/MobileLayout";
+import { Toaster } from 'react-hot-toast';
 
 const oswald = Oswald({
   subsets: ["latin"],
@@ -26,7 +27,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${oswald.variable}`}>
-      <body><MobileLayout>{children}</MobileLayout></body>
+      <body>
+        <MobileLayout>{children}</MobileLayout>
+        <Toaster position="top-center" reverseOrder={false} />
+      </body>
+      
     </html>
   );
 }

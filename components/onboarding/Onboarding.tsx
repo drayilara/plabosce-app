@@ -1,5 +1,5 @@
 "use client";
-import OnboardingLayout from "@/app/layouts/OnboardingLayout";
+import OnboardingLayout from "@/layouts/AuthAndOnboardingLayout";
 import OnboadingProgressBar from "./OnboadingProgressBar";
 import OnboardingName from "./OnboardingName";
 import Slider from "@/components/shared/Slider";

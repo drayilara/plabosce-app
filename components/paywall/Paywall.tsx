@@ -1,4 +1,4 @@
-import OnboardingLayout from "@/app/layouts/OnboardingLayout";
+import OnboardingLayout from "@/layouts/AuthAndOnboardingLayout";
 import CancelIcon from "../icons/CancelIcon";
 import Button from "../shared/Button";
 import Check from "../icons/Check";

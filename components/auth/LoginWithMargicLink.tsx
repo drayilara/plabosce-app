@@ -1,15 +1,16 @@
 import Button from "@/components/shared/Button";
-import ErrorDialog from "@/components//shared/ErrorDialog";
-import CancelIcon from "@/components//icons/CancelIcon";
-import { error } from "console";
+import ErrorDialog from "@/components/shared/ErrorDialog";
+import CancelIcon from "@/components/icons/CancelIcon";
+
 const LoginWithMagicLink = ({
   register,
   fieldPopulated,
   errors,
   handleSubmit,
+  handleClear,
 }) => {
   return (
-    <form className="w-full  flex-col  items-center flex ">
+    <form className="w-full  flex  flex-col  items-center">
       <h1 className="text-center text-[#0c0d00] text-[26px] font-bold  mb-2">
         Login or sign up
       </h1>
@@ -25,10 +26,10 @@ const LoginWithMagicLink = ({
             },
           })}
           className="h-full py-2 placeholder-[#a0a0a0] text-[#0c0d00] text-lg font-bold font-['Oswald'] max-w-md w-full outline-none focus:border-0 "
-          placeholder="Enter email"
+          placeholder="Enter your email"
           type="email"
         />
-        {fieldPopulated && <CancelIcon />}
+        {fieldPopulated && <div onClick={handleClear} className="cursor-pointer"><CancelIcon  /></div>}
       </div>
       {errors.email && <ErrorDialog />}
       <Button

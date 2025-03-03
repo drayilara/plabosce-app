@@ -1,5 +1,5 @@
 "use client";
-import Onboarding from "@/components/auth/onboarding/Onboarding";
+import Onboarding from "@/components/onboarding/Onboarding";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
