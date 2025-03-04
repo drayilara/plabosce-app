@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import signInWithMagicLink from "@/lib/signInWithMagicLink";
 import {toast} from "react-hot-toast";
 import supabase from "@/lib/supabaseClient";
+import { useAuth } from "@/context/AuthContext";
 
 const Page = () => {
   const {
@@ -15,6 +16,10 @@ const Page = () => {
     resetField,
     formState: { errors },
   } = useForm();
+
+  const { user } = useAuth();
+  
+  console.log({user});
 
   const [fieldPopulated, setFieldPopulated] = useState(false);
 
@@ -46,8 +51,8 @@ const Page = () => {
     const { error, data } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-      redirectTo: `http://localhost:3000/dashboard`,
-    },
+        redirectTo: process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL,
+      },
     }); 
     if (error) {
       toast.error("something went wrong");
