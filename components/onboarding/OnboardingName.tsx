@@ -9,6 +9,7 @@ const OnboardingName = ({
   handleSubmitFields,
 }) => {
   return (
+    /* @ts-ignore */
     <OnboardingFieldContainer
       fieldCta={"What should we call you?"}
       fieldText=" Choose a name, preferably your first name. You can always change this

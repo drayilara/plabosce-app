@@ -20,7 +20,10 @@ const Page = () => {
 
   const router = useRouter();
 
-  const { user } = useAuth();
+  const { user, session } = useAuth();
+
+  console.log("user: ", user);
+  console.log("session: ", session);
 
   const { register, watch } = useForm();
 
@@ -92,13 +95,13 @@ const Page = () => {
 
   const handleSubmitFields = async (field) => {
     if (field === "onboardName") {
-      await updateUserField(user.id, "name", firstNameValue);
+      await updateUserField(user?.id, "name", firstNameValue);
       setFieldDisplay("onboardExamDate");
     } else if (field === "onboardExamDate") {
-      await updateUserField(user.id, "exam_date", selectedDate);
+      await updateUserField(user?.id, "exam_date", selectedDate);
       setFieldDisplay("onboardWeeklyTarget");
     } else if (field === "onboardWeeklyTarget") {
-      await updateUserField(user.id, "weekly_practice_target", selectedweeklyTarget);
+      await updateUserField(user?.id, "weekly_practice_target", selectedweeklyTarget);
     }
   };
 

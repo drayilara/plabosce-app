@@ -5,83 +5,75 @@ import {
   useContext,
   useEffect,
   useState,
-  ReactNode,
 } from "react";
 import supabase from "@/lib/supabaseClient";
-import { Session } from "@supabase/supabase-js";
 
+const AuthContext = createContext(null);
 
-
-const AuthContext = createContext(undefined);
-
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState(null);
+export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
-
-  console.log("session: ", session);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const checkUser = async (session: Session | null) => {
-      if (!session?.user) {
-        setUser(null);
-        return;
-      }
+    // 1. On mount, check for an existing session
+    const getInitialSession = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
 
-      const { data, error } = await supabase
-        .from("users")
-        .select("*")
-        .eq("id", session.user.id)
-        .single();
-
-      if (data) {
-        // If the user exists in your "users" table, store them in state
-        setUser(data);
-      } else if (error && error.code === "PGRST116") {
-        // This error means zero rows found => user not in DB yet
-        const { data: insertedData, error: insertError } = await supabase
-          .from("users")
-          .insert([{ id: session.user.id, email: session.user.email }])
-          .single();
-
-        if (insertError) {
-          console.log("Error inserting user:", insertError);
-        } else {
-          // Store the newly inserted user
-          setUser({ id: session.user.id, email: session.user.email });
-        }
-      } else if (error) {
-        // Some other error occurred
-        console.error("Error fetching user:", error);
-      }
+      setSession(session);
+      setUser(session?.user ?? null);
     };
 
+    getInitialSession();
 
-    // Listen for auth state changes
+    // 2. Listen for auth state changes (sign in, sign out, etc.)
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+      async (event, session) => {
         setSession(session);
-        await checkUser(session);
+        setUser(session?.user ?? null);
+
+        // When user signs in, insert into DB if this is their first time
+        if (event === "SIGNED_IN" && session?.user) {
+          await createUserIfNew(session.user);
+        }
       }
     );
 
-    // Cleanup subscription on unmount
     return () => {
+      // Clean up listener when component unmounts
       authListener.subscription.unsubscribe();
     };
   }, []);
 
+
+  const createUserIfNew = async (newUser) => {
+    try {
+      const { error } = await supabase.from("users").upsert({
+        id: newUser.id,
+        email: newUser.email,
+      });
+
+      if (error) throw error;
+    } catch (error) {
+      console.log("Error creating/updating user:", error);
+    }
+  };
+
+
   return (
-    <AuthContext.Provider value={{ user, session }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        session,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 };
 
-// Custom hook to use the Auth context
+// Convenience hook so that you can do `const { user, session } = useAuth();`
 export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
+  return useContext(AuthContext);
 };

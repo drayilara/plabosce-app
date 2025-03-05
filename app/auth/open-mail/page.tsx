@@ -1,9 +1,10 @@
 "use client";
 
 import OpenMailBox from "@/components/auth/OpenMailBox";
-import {useSearchParams} from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
-const page = () => {
+const OpenMail = () => {
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
 
@@ -18,4 +19,11 @@ const page = () => {
   );
 };
 
-export default page;
+
+export default function Page() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <OpenMail />
+    </Suspense>
+  );
+}
