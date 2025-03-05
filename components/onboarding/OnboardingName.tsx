@@ -1,10 +1,12 @@
 import OnboardingFieldContainer from "./OnboardingFieldContainer";
 
 const OnboardingName = ({
-  fieldBtnOnclick,
+  firstNameValue,
+  fieldDisplay,
   register,
   isFirstNameActive,
   skipOnboard,
+  handleSubmitFields,
 }) => {
   return (
     <OnboardingFieldContainer
@@ -19,9 +21,11 @@ const OnboardingName = ({
           type="text"
         />
       }
+      firstNameValue={firstNameValue}
+      fieldDisplay={fieldDisplay}
       currentStep={1}
       precedingField={false}
-      fieldBtnOnclick={fieldBtnOnclick}
+      handleSubmitFields={handleSubmitFields}
       colorScheme={isFirstNameActive ? "yellow" : "light"}
       skipOnboard={skipOnboard}
     />

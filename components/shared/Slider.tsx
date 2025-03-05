@@ -18,18 +18,18 @@ const Slider = ({ options, selected, onClick }) => {
           <SwiperSlide
             key={index}
             className="!w-[187px] sm:!w-[250px]"
-            onClick={() => onClick(index)}
+            onClick={() => onClick(option)}
           >
             <div className="w-[187px] sm:w-[250px] h-44 p-3 bg-white rounded-[18px] border border-[#eeeeee] flex-col justify-start items-center gap-6 inline-flex overflow-hidden">
               <div className="w-full flex justify-end">
                 <div
                   className={`w-4 h-4 flex items-center justify-center ${
-                    selected === index
+                    selected?.id === index
                       ? "bg-[#0627ee]"
                       : "border border-[#EFEFEF]"
                   } rounded-full`}
                 >
-                  {selected === index && <Check />}
+                  {selected?.id === index && <Check />}
                 </div>
               </div>
               <div className="self-stretch h-10 flex-col justify-center items-center flex">

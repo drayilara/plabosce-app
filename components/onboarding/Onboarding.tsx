@@ -8,6 +8,8 @@ import OnboardingExamDate from "./OnboardingExamDate";
 import CustomDatePicker from "@/components/shared/CustomDatePicker";
 
 const Onboarding = ({
+  firstNameValue,
+  selectedWeeklyTarget,
   selectedDate,
   formattedInputDateValue,
   handleSelect,
@@ -15,7 +17,6 @@ const Onboarding = ({
   setIsOpen,
   fieldDisplay,
   handleOnboardName,
-  selectedWeeklyTarget,
   handleSelectedWeeklyTarget,
   handleInputClick,
   closeDatePicker,
@@ -31,16 +32,22 @@ const Onboarding = ({
 }) => {
   return (
     <OnboardingLayout>
+      <section className="px-[24px] pt-[16px] pb-[24px]">
       {fieldDisplay === "onboardName" && (
-        <OnboardingName
-          fieldBtnOnclick={handleOnboardName}
+          <OnboardingName
+          firstNameValue={firstNameValue}
+          fieldDisplay={fieldDisplay}
+          handleSubmitFields={handleSubmitFields}
           register={register}
           isFirstNameActive={isFirstNameActive}
           skipOnboard={skipOnboard}
-        />
+          />
       )}
       {fieldDisplay === "onboardExamDate" && (
         <OnboardingExamDate
+          formattedInputDateValue={formattedInputDateValue}
+          fieldDisplay={fieldDisplay}
+          handleSubmitFields={handleSubmitFields}
           selectedDate={formattedInputDateValue}
           handleInputClick={handleInputClick}
           movetoOnboardWeeklyTarget={movetoOnboardWeeklyTarget}
@@ -61,14 +68,16 @@ const Onboarding = ({
       )}
       {fieldDisplay === "onboardWeeklyTarget" && (
         <OnboardingWeeklyTarget
+          fieldDisplay={fieldDisplay}
+          handleSubmitFields={handleSubmitFields}
           selected={selectedWeeklyTarget}
           handleSelectedWeeklyTarget={handleSelectedWeeklyTarget}
           prevOnClick={goBackToOnboardingExamDate}
           isWeeklyTargetActive={isWeeklyTargetActive}
-          handleSubmitFields={handleSubmitFields}
           skipOnboard={skipOnboard}
         />
       )}
+      </section>
     </OnboardingLayout>
   );
 };

@@ -3,8 +3,10 @@ import Onboarding from "@/components/onboarding/Onboarding";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { updateUserField } from "@/lib/db/prod";
+import { useAuth } from "@/context/AuthContext";
 
-const page = () => {
+const Page = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [formattedInputDateValue, setFormattedInputDateValue] = useState(""); //format date to dd-mm-yyyy
   const [fieldDisplay, setFieldDisplay] = useState("onboardName");
@@ -18,11 +20,13 @@ const page = () => {
 
   const router = useRouter();
 
+  const { user } = useAuth();
+
   const { register, watch } = useForm();
 
   const firstNameValue = watch("firstName", "");
   useEffect(() => {
-    setIsFirstNameActive(firstNameValue.trim() !== ""); // Check if field is populated
+    setIsFirstNameActive(firstNameValue.trim() !== "");
   }, [firstNameValue]);
 
   //onboarding name
@@ -65,7 +69,8 @@ const page = () => {
       date.getMonth() + 1
     }-${date.getFullYear()}`;
 
-    setSelectedDate(formatDate);
+     const isoDate = date.toISOString().split("T")[0];
+    setSelectedDate(isoDate);
     setFormattedInputDateValue(formattedInputDate);
   };
 
@@ -85,23 +90,35 @@ const page = () => {
     setIsWeeklyTargetActive(true);
   };
 
-  //submitting all fields with finish button on weekly target
-  const handleSubmitFields = () => {
-    console.log("submitted");
-    router.push("/auth/paywall");
+  const handleSubmitFields = async (field) => {
+    if (field === "onboardName") {
+      await updateUserField(user.id, "name", firstNameValue);
+      setFieldDisplay("onboardExamDate");
+    } else if (field === "onboardExamDate") {
+      await updateUserField(user.id, "exam_date", selectedDate);
+      setFieldDisplay("onboardWeeklyTarget");
+    } else if (field === "onboardWeeklyTarget") {
+      await updateUserField(user.id, "weekly_practice_target", selectedweeklyTarget);
+    }
+  };
+
+  const handleSkipOnboard = (e) => {
+    e.preventDefault()
+    router.push("/paywall");
   };
 
   return (
     <div>
       <Onboarding
         selectedDate={selectedDate}
+        firstNameValue={firstNameValue}
         formattedInputDateValue={formattedInputDateValue}
+        selectedWeeklyTarget={selectedweeklyTarget}
         closeDatePicker={handleCloseDatePicker}
         handleSelect={handleSelect}
         isOpen={isOpen}
         setIsOpen={setIsOpen}
         handleOnboardName={handleOnboardName}
-        selectedWeeklyTarget={selectedweeklyTarget}
         handleSelectedWeeklyTarget={handleSelectedWeeklyTarget}
         fieldDisplay={fieldDisplay}
         handleInputClick={openDatePicker}
@@ -113,10 +130,10 @@ const page = () => {
         isExamDateActive={isExamDateActive}
         isWeeklyTargetActive={isWeeklyTargetActive}
         handleSubmitFields={handleSubmitFields}
-        skipOnboard={() => {}}
+        skipOnboard={handleSkipOnboard}
       />
     </div>
   );
 };
 
-export default page;
+export default Page;

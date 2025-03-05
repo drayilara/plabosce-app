@@ -44,7 +44,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           .single();
 
         if (insertError) {
-          console.error("Error inserting user:", insertError);
+          console.log("Error inserting user:", insertError);
         } else {
           // Store the newly inserted user
           setUser({ id: session.user.id, email: session.user.email });
