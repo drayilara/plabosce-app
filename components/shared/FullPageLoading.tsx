@@ -1,7 +1,7 @@
 import TermsAndPolicy from "@/components/shared/TermsAndPolicy";
 import OnboardingLayout from "@/layouts/AuthAndOnboardingLayout";
 
-const VerifyAuth = () => {
+const FullPageLoading = ({text, showTerms = false}) => {
   return (
     <OnboardingLayout>
       <section className="flex flex-col justify-center gap-2 items-center h-[95%]">
@@ -15,11 +15,11 @@ const VerifyAuth = () => {
           <circle cx="28" cy="28" r="28" fill="#DAFC08" />
               </svg>
               
-            <h5>Completing authentication...</h5>
+            <h5>{text}</h5>
       </section>
-      <TermsAndPolicy />
+      {showTerms && <TermsAndPolicy />}
     </OnboardingLayout>
   );
 };
 
-export default VerifyAuth;
+export default FullPageLoading;

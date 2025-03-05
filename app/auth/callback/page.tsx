@@ -1,10 +1,10 @@
 "use client"
 
-import VerifyAuth from "@/components/auth/Verify";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import supabase from "@/lib/supabaseClient";
 import {toast} from "react-hot-toast";
+import FullPageLoading from "@/components/shared/FullPageLoading";
 
 export default function Verify() {
     const router = useRouter();
@@ -28,6 +28,6 @@ export default function Verify() {
     }, [router]);
 
   return (
-    <VerifyAuth />
+    <FullPageLoading text="Completing authentication" showTerms={true} />
   )
 }

@@ -1,28 +1,32 @@
 "use client";
 import Modules from "@/components/modules/Modules";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import supabase from "@/lib/supabaseClient";
+import { useAuth } from "@/context/AuthContext";
+import {getModulePageMap} from "@/lib/db/prod";
+import FullPageLoading from "@/components/shared/FullPageLoading";
 
 const ModulesPage = () => {
-  const modules = [
-    { module: "Surgery", stats: 15, status: "in-Progress" },
-    { module: "Neuro", stats: 4, status: "complete" },
-    { module: "Rheuma", stats: 7, status: "not started" },
-    { module: "Cardiology", stats: 8, status: "in-Progress" },
-    { module: "Orthopaedics", stats: 9, status: "in-Progress" },
-    { module: "Endocrinology", stats: 4, status: "not started" },
-    { module: "Surgery", stats: 15, status: "in-Progress" },
-    { module: "Neuro", stats: 4, status: "complete" },
-    { module: "Rheuma", stats: 7, status: "not started" },
-    { module: "Cardiology", stats: 8, status: "in-Progress" },
-    { module: "Orthopaedics", stats: 9, status: "in-Progress" },
-    { module: "Endocrinology", stats: 4, status: "not started" },
-  ];
+  const [modules, setModules] = useState(null);
   const [activeSearch, setActiveSearch] = useState(false);
   const [fieldPopulated, setFieldPopulated] = useState(false);
   const [filteredModules, setFilteredModules] = useState(modules);
   const [searchQuery, setSearchQuery] = useState("");
+  const {user} = useAuth();
   const router = useRouter();
+
+  console.log("user: ", user);
+
+  useEffect(() => {
+      const loadData = async () => {
+        if(!user) return;
+        const fetchedModules = await getModulePageMap(user?.id);
+        setFilteredModules(fetchedModules);
+        setModules(fetchedModules);
+      };
+      loadData();
+  }, [user])
 
   const startSearch = () => {
     setActiveSearch(true);
@@ -57,7 +61,11 @@ const ModulesPage = () => {
   };
   return (
     <div>
-      <Modules
+      {
+        !modules && <FullPageLoading text="We are getting some information..." />
+      }
+
+      {modules && <Modules
         modules={filteredModules}
         activeSearch={activeSearch}
         setActiveSearch={setActiveSearch}
@@ -70,6 +78,7 @@ const ModulesPage = () => {
         onClick={handleOnClick}
         handleNavigateBack={handleNavigateBack}
       />
+      }
     </div>
   );
 };
