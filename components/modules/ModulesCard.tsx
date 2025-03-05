@@ -2,23 +2,24 @@ import InProgressCircle, {
   CompletedCircle,
   NotStartedEllipse,
 } from "../icons/ProgressCircle";
+import _ from "lodash";
 
 const ModulesCard = ({ module, onClick }) => {
   return (
     <div
       className="h-[150px] p-4 bg-white rounded-3xl flex-col justify-between items-center flex cursor-pointer"
-      onClick={() => onClick(module.module)}
+      onClick={() => onClick(module.moduleId)}
     >
       <div className="w-9 h-9 rounded-full bg-[#F6F6F6]"></div>
 
       <div className="self-stretch h-[39px] flex-col justify-center items-center gap-0.5 flex">
         <span className="text-center text-[#0c0d00] text-sm font-medium  leading-tight capitalize">
-          {module.module}
+          {_.toUpper(module.module)}
         </span>
         <div className="self-stretch justify-center items-center gap-1.5 flex">
           <FlagIcon />
           <span className="text-center text-[#767676] text-xs font-medium  leading-none">
-            {module.stats} stats
+            {module.stats} stations
           </span>
         </div>
       </div>

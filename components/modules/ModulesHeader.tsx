@@ -2,12 +2,12 @@ import { ModulesCancelIcon } from "../icons/CancelIcon";
 
 const ModulesHeader = () => {
   return (
-    <div className="h-[66px] px-2 py-3 bg-[#0627ee] rounded-2xl justify-between items-center flex relative max-w-5xl w-full mt-4">
+    <div className="h-[66px] px-2 py-3 bg-[#0627ee] rounded-2xl flex items-center relative max-w-5xl w-full mt-4">
       <CloudIcon />
       <div className="grow shrink basis-0 flex-col justify-center items-center flex z-10">
-        <span className="text-center text-white text-sm font-bold  leading-tight">
+        <h2 className="text-center text-white text-lg font-bold leading-tight">
           Modules
-        </span>
+        </h2>
         <span className="text-center text-white/70 text-xs font-medium  leading-none">
           We add new modules every week.
         </span>
@@ -34,7 +34,7 @@ const ModulesHeader = () => {
           <path d="M0 28.25L39 -22.25H81L0 28.25Z" fill="#193AFF" />
         </svg>
       </div>
-      <ModulesCancelIcon />
+      {/* <ModulesCancelIcon /> */}
     </div>
   );
 };
