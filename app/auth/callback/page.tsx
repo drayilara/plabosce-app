@@ -1,6 +1,5 @@
 "use client"
 
-import VerifyAuth from "@/components/auth/Verify";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import supabase from "@/lib/supabaseClient";
