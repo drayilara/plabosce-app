@@ -1,12 +1,18 @@
 import ClockIcon from "../icons/ClockIcon";
 import RightArrow from "../icons/RightArrow";
+import _ from "lodash"
 
 const ModuleStationCard = ({ station }) => {
   const colorSchemes = {
-    "not started": {
+    "not attempted": {
       background: "bg-neutral-50",
       border: "border-[#eeeeee]",
       text: "text-[#767676]",
+    },
+    good: {
+      background: "bg-[#f0faff]", 
+      border: "border-[#0095a8]/5",
+      text: "text-[#0095a8]", 
     },
     "needs work": {
       background: "bg-[#fdf7f7]",
@@ -26,7 +32,7 @@ const ModuleStationCard = ({ station }) => {
   };
 
   const colorScheme =
-    colorSchemes[station.grade.toLowerCase()] || colorSchemes["not started"];
+    colorSchemes[station.grade.toLowerCase()] || colorSchemes["not attempted"];
 
   return (
     <div className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex ">
@@ -34,17 +40,22 @@ const ModuleStationCard = ({ station }) => {
         <StationIcon />
         <div className="flex-col justify-center items-start gap-0.5 flex">
           <span className="text-[#0c0d00] text-sm font-medium  leading-tight capitalize">
-            {station.station}
+            {_.truncate(station.name, { 
+              length: 28,
+              omission: "..."
+            })}
           </span>
-          <button className="justify-start items-center flex">
-            <div className="justify-start items-center gap-1 flex">
-              <ClockIcon />
-              <span className="text-[#767676] text-xs font-medium  leading-none">
-                Past attempts
-              </span>
-            </div>
-            <RightArrow />
-          </button>
+          {station.attempted && (
+            <button className="justify-start items-center flex">
+              <div className="justify-start items-center gap-1 flex">
+                <ClockIcon />
+                <span className="text-[#767676] text-xs font-medium  leading-none">
+                  Past attempts
+                </span>
+              </div>
+              <RightArrow />
+            </button>
+        )}
         </div>
       </div>
       <div
@@ -53,7 +64,7 @@ const ModuleStationCard = ({ station }) => {
         <div
           className={`text-center ${colorScheme.text} text-xs font-medium  leading-none`}
         >
-          {station.grade}
+          {_.capitalize(station.grade)}
         </div>
       </div>
     </div>
