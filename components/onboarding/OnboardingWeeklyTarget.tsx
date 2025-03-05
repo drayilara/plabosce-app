@@ -1,8 +1,10 @@
 "use client";
 import Slider from "@/components/shared/Slider";
 import OnboardingFieldContainer from "./OnboardingFieldContainer";
+import {weeklyTargets} from "@/lib/constants";
 
 const OnboardingWeeklyTarget = ({
+  fieldDisplay,
   selected,
   handleSelectedWeeklyTarget,
   prevOnClick,
@@ -10,44 +12,23 @@ const OnboardingWeeklyTarget = ({
   handleSubmitFields,
   skipOnboard,
 }) => {
-  const options = [
-    {
-      title: "Casual",
-      emoji: "🔮",
-      stats: "3 - 5 stats. / per wk",
-      label: "Light Practice",
-      color: "bg-[#eaea00]",
-    },
-    {
-      title: "Focused",
-      emoji: "⚡",
-      stats: "6 - 7 stats. / per wk",
-      label: "Recommended",
-      color: "bg-[#49da01]",
-    },
-    {
-      title: "Intense",
-      emoji: "🔥",
-      stats: "8+ stats. / per wk",
-      label: "High Performance",
-      color: "bg-[#ea281e]",
-    },
-  ];
-
   return (
+    /* @ts-ignore */
     <OnboardingFieldContainer
+      handleSubmitFields={handleSubmitFields}
+      fieldDisplay={fieldDisplay}
       fieldCta={"What’s your weekly target?"}
       fieldText="Set a weekly goal for the number of stations to practice with."
       prevOnClick={prevOnClick}
       colorScheme={isWeeklyTargetActive ? "yellow" : "light"}
-      fieldBtnOnclick={handleSubmitFields}
       field={
         <Slider
-          options={options}
+          options={weeklyTargets}
           selected={selected}
           onClick={handleSelectedWeeklyTarget}
         />
       }
+      selectedweeklyTarget={selected}
       currentStep={3}
       fieldBtnText="Finish"
       skipOnboard={skipOnboard}

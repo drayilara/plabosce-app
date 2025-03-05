@@ -47,3 +47,30 @@ export const GENERIC_ASS_CRITERIA = {
       "Record Keeping: Accurate and concise documentation, appropriate use of medical terminology, ensuring completeness of management plans"
     ]
 };
+
+export const weeklyTargets = [
+  {
+    id: 0,
+    title: "Casual",
+    emoji: "🔮",
+    stats: "3 - 5 stations/week",
+    label: "Light Practice",
+    color: "bg-black",
+  },
+  {
+    id: 1,
+    title: "Focused",
+    emoji: "⚡",
+    stats: "6 - 7 stations/week",
+    label: "Recommended",
+    color: "bg-[#49da01]",
+  },
+  {
+    id: 2,
+    title: "Intense",
+    emoji: "🔥",
+    stats: "8+ stations/week",
+    label: "High Performance",
+    color: "bg-[#ea281e]",
+  },
+];

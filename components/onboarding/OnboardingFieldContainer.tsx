@@ -2,17 +2,29 @@ import Button from "@/components/shared/Button";
 import OnboadingProgressBar from "./OnboadingProgressBar";
 
 const OnboardingFieldContainer = ({
+  firstNameValue,
+  formattedInputDateValue,
+  selectedweeklyTarget,
   fieldCta,
   fieldText,
   fieldBtnText = "Continue",
-  fieldBtnOnclick = () => {},
+  handleSubmitFields,
   field,
   precedingField = true,
   currentStep,
   colorScheme = "light",
   prevOnClick = () => {},
   skipOnboard,
+  fieldDisplay,
 }) => {
+  
+    const isButtonDisabled =
+    (currentStep === 1 && !firstNameValue) ||
+    (currentStep === 2 && !formattedInputDateValue) ||
+      (currentStep === 3 && !selectedweeklyTarget?.title);
+  
+  console.log("selectedweeklyTarget", selectedweeklyTarget);
+  
   return (
     <form>
       <OnboadingProgressBar
@@ -33,7 +45,10 @@ const OnboardingFieldContainer = ({
         <Button
           colorScheme={colorScheme as any}
           extraStyles="font-bold leading-tight my-8"
-          onClick={fieldBtnOnclick}
+          disabled={isButtonDisabled}
+          onClick={async () => {
+            await handleSubmitFields(fieldDisplay);
+          }}
         >
           {fieldBtnText}
         </Button>

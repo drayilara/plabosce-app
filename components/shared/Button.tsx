@@ -23,7 +23,6 @@ const Button = ({
   extraStyles,
   children,
   colorScheme,
-
   disabled = false,
 }: PropsWithChildren<ButtonProps>) => {
   const getColorSchemeStyles = (scheme: string) => {

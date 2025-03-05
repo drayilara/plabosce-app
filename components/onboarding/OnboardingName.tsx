@@ -1,12 +1,15 @@
 import OnboardingFieldContainer from "./OnboardingFieldContainer";
 
 const OnboardingName = ({
-  fieldBtnOnclick,
+  firstNameValue,
+  fieldDisplay,
   register,
   isFirstNameActive,
   skipOnboard,
+  handleSubmitFields,
 }) => {
   return (
+    /* @ts-ignore */
     <OnboardingFieldContainer
       fieldCta={"What should we call you?"}
       fieldText=" Choose a name, preferably your first name. You can always change this
@@ -19,9 +22,11 @@ const OnboardingName = ({
           type="text"
         />
       }
+      firstNameValue={firstNameValue}
+      fieldDisplay={fieldDisplay}
       currentStep={1}
       precedingField={false}
-      fieldBtnOnclick={fieldBtnOnclick}
+      handleSubmitFields={handleSubmitFields}
       colorScheme={isFirstNameActive ? "yellow" : "light"}
       skipOnboard={skipOnboard}
     />

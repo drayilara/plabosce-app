@@ -29,8 +29,9 @@ const OnboadingProgressBar = ({
         ))}
       </div>
       <button
+        type="button"
         className="text-center text-[#0627ee] text-sm font-bold leading-tight"
-        onClick={skipOnboard}
+        onClick={(e) => skipOnboard(e)}
       >
         SKIP
       </button>

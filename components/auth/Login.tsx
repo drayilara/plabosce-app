@@ -1,13 +1,15 @@
-import OnboardingLayout from "@/app/layouts/OnboardingLayout";
+import AuthAndOnboardingLayout from "@/layouts/AuthAndOnboardingLayout";
 import LoginWithMagicLink from "./LoginWithMargicLink";
 import LoginWithGoogle from "./LoginWithGoogle";
 import TermsAndPolicy from "@/components/shared/TermsAndPolicy";
-const Login = ({ register, fieldPopulated, errors, handleSubmit }) => {
+
+const Login = ({ register, fieldPopulated, errors, handleSubmit, handleClear, signInWithGoogle }) => {
   return (
-    <OnboardingLayout>
-      <section className="flex flex-col justify-between items-center h-full pt-16">
+    <AuthAndOnboardingLayout>
+      <section className="flex flex-col justify-between items-center h-full px-[24px] pt-[64px] pb-[16px]">
         <div>
           <LoginWithMagicLink
+            handleClear={handleClear}
             register={register}
             fieldPopulated={fieldPopulated}
             errors={errors}
@@ -16,11 +18,11 @@ const Login = ({ register, fieldPopulated, errors, handleSubmit }) => {
           <span className=" justify-center items-center flex text-center text-[#9896b1] text-xs  leading-none my-3">
             OR
           </span>
-          <LoginWithGoogle />
+          <LoginWithGoogle signInWithGoogle={signInWithGoogle} />
         </div>
         <TermsAndPolicy />
       </section>
-    </OnboardingLayout>
+    </AuthAndOnboardingLayout>
   );
 };
 

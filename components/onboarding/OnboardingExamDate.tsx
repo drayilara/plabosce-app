@@ -1,6 +1,9 @@
 import OnboardingFieldContainer from "./OnboardingFieldContainer";
 
 const OnboardingExamDate = ({
+  formattedInputDateValue,
+  fieldDisplay,
+  handleSubmitFields,
   selectedDate,
   handleInputClick,
   movetoOnboardWeeklyTarget,
@@ -9,14 +12,17 @@ const OnboardingExamDate = ({
   skipOnboard,
 }) => {
   return (
+    /* @ts-ignore */
     <OnboardingFieldContainer
+      fieldDisplay={fieldDisplay}
+      handleSubmitFields={handleSubmitFields}
       currentStep={2}
       fieldCta="When are you taking the exam?"
       fieldText="Select a date that you plan to take the exam"
-      fieldBtnOnclick={movetoOnboardWeeklyTarget}
       prevOnClick={prevOnClick}
       colorScheme={isExamDateActive ? "yellow" : "light"}
       skipOnboard={skipOnboard}
+      formattedInputDateValue={formattedInputDateValue}
       field={
         <input
           type="text"

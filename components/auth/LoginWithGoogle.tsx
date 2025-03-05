@@ -1,8 +1,8 @@
 import Button from "@/components/shared/Button";
 
-const LoginWithGoogle = () => {
+const LoginWithGoogle = ({signInWithGoogle}) => {
   return (
-    <Button colorScheme="white">
+    <Button colorScheme="white" onClick={signInWithGoogle}>
       <GoogleIcon />
       <span className="text-center  font-bold leading-tight">
         Continue with Google
