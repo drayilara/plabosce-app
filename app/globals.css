@@ -78,3 +78,28 @@ h6 {
 .scrollbar-hide {
   scrollbar-width: none;
 }
+
+.slider-scrollbar::-webkit-scrollbar {
+  height: 4px;
+  width: 0px;
+  margin-top: 10px;
+}
+
+.slider-scrollbar::-webkit-scrollbar-thumb {
+  background: #928e9e;
+  border-radius: 2px;
+}
+
+.slider-scrollbar::-webkit-scrollbar-track {
+  background: #e7e6ea;
+  border-radius: 2px;
+}
+
+@media (max-width: 950px) {
+  .slider-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .slider-scrollbar{
+    scrollbar-width: none;
+  }
+}
