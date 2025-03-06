@@ -14,6 +14,10 @@ export default {
         "elements-accent": "#DAFC08",
         "brand-pry": "#0627EE",
       },
+      screens: {
+        xsm: "376px",
+        xxsm: "300px",
+      },
     },
   },
   plugins: [],

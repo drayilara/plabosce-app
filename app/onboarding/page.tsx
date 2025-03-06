@@ -72,7 +72,9 @@ const Page = () => {
       date.getMonth() + 1
     }-${date.getFullYear()}`;
 
-     const isoDate = date.toISOString().split("T")[0];
+    const isoDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+      .toISOString()
+      .split("T")[0];
     setSelectedDate(isoDate);
     setFormattedInputDateValue(formattedInputDate);
   };
@@ -101,12 +103,16 @@ const Page = () => {
       await updateUserField(user?.id, "exam_date", selectedDate);
       setFieldDisplay("onboardWeeklyTarget");
     } else if (field === "onboardWeeklyTarget") {
-      await updateUserField(user?.id, "weekly_practice_target", selectedweeklyTarget);
+      await updateUserField(
+        user?.id,
+        "weekly_practice_target",
+        selectedweeklyTarget
+      );
     }
   };
 
   const handleSkipOnboard = (e) => {
-    e.preventDefault()
+    e.preventDefault();
     router.push("/paywall");
   };
 

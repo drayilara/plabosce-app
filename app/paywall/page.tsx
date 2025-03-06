@@ -7,9 +7,26 @@ const page = () => {
   const handleSelect = (plan) => {
     setSelectedPlan(plan);
   };
+
+  const paymentPlans = [
+    {
+      plan: "Premium",
+      price: "$7.99 / mo",
+    },
+    {
+      plan: "Trial",
+      price: "Free",
+    },
+  ];
+
   return (
     <div>
-      <Paywall handleSelect={handleSelect} selected={selectedPlan} />
+      <Paywall
+        handleSelect={handleSelect}
+        selected={selectedPlan}
+        paymentPlans={paymentPlans}
+        handleCancel={() => {}}
+      />
     </div>
   );
 };
