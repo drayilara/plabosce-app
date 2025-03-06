@@ -63,7 +63,7 @@ export const weeklyTargets = [
     emoji: "⚡",
     stats: "6 - 7 stations/week",
     label: "Recommended",
-    color: "bg-[#49da01]",
+    color: "bg-black",
   },
   {
     id: 2,
@@ -71,6 +71,6 @@ export const weeklyTargets = [
     emoji: "🔥",
     stats: "8+ stations/week",
     label: "High Performance",
-    color: "bg-[#ea281e]",
+    color: "bg-black",
   },
 ];
