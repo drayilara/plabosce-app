@@ -46,7 +46,7 @@ const Stations = ({
 
       {/* Middle Content -  scrollable */}
       <div className="flex-grow overflow-y-scroll w-full max-lg:p-6 py-6 flex justify-center scrollbar-hide">
-        <div className="w-full max-w-5xl relative">
+        <div className="w-full max-w-5xl relative md:flex md:flex-col md:items-center">
           <div className="flex flex-col items-end">
             <div className="h-[26px] pl-2 pr-3 py-1 bg-white rounded-tl-2xl rounded-tr-2xl justify-start items-center gap-0.5 flex">
               <CountDown />
@@ -55,20 +55,20 @@ const Stations = ({
               </div>
             </div>
             <div className="w-full max-w-lg p-3 bg-white rounded-tl-2xl rounded-bl-2xl rounded-br-2xl flex-col justify-start items-start gap-4 flex">
-              <div className="text-[#767676] text-xs font-medium leading-none">
+              <span className="text-[#767676] text-xs font-medium leading-none">
                 Instructions
-              </div>
+              </span>
               <div className="w-8 h-8 rounded-full bg-[#F6F6F6]"></div>
-              <div className="self-stretch text-[#0c0d00] text-sm font-bold leading-tight">
+              <p className="self-stretch text-[#0c0d00] text-sm font-bold leading-tight">
                 You are FY2 in A&E. Michelle aged 45 presented to the hospital
                 with headache.
-              </div>
+              </p>
               <div className="self-stretch justify-start items-start gap-2 flex">
                 <AIIcon />
-                <div className="grow shrink basis-0 text-[#0c0d00] text-xs font-medium leading-none">
+                <p className="grow shrink basis-0 text-[#0c0d00] text-xs font-medium leading-none">
                   Talk to her, take relevant history & discuss management
                   options.
-                </div>
+                </p>
               </div>
             </div>
           </div>
