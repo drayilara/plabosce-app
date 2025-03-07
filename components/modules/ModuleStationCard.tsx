@@ -1,8 +1,9 @@
 import ClockIcon from "../icons/ClockIcon";
 import RightArrow from "../icons/RightArrow";
 import _ from "lodash"
+import { useRouter } from "next/navigation";
 
-const ModuleStationCard = ({ station }) => {
+const ModuleStationCard = ({ station, moduleId }) => {
   const colorSchemes = {
     "not attempted": {
       background: "bg-neutral-50",
@@ -33,9 +34,10 @@ const ModuleStationCard = ({ station }) => {
 
   const colorScheme =
     colorSchemes[station.grade.toLowerCase()] || colorSchemes["not attempted"];
+  const router = useRouter();
 
   return (
-    <div className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex ">
+    <div onClick={() => router.push(`/modules/${moduleId}/${station.id}`)} className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer">
       <div className="justify-start items-center gap-2.5 flex">
         <StationIcon />
         <div className="flex-col justify-center items-start gap-0.5 flex">

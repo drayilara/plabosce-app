@@ -2,6 +2,7 @@ import ModulesNav from "./ModulesNav";
 import ModuleStationCard from "./ModuleStationCard";
 
 const ModuleStations = ({
+  moduleId,
   stations,
   module,
   activeSearch,
@@ -52,7 +53,7 @@ const ModuleStations = ({
       <section className="w-full bg-[#E5E5E5] ">
         <section className=" py-4 max-lg:px-6  w-full max-w-5xl mx-auto flex flex-col gap-2">
           {stations.map((station) => (
-            <ModuleStationCard key={station.id} station={station} />
+            <ModuleStationCard key={station.id} station={station} moduleId={moduleId} />
           ))}
         </section>
       </section>
