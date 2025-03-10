@@ -14,14 +14,13 @@ const Station = ({
   micPermissionState,
   data,
   handleNavigateBack,
-  handleRefresh,
+  handlePastAttempts,
   showFindings,
   openFindings,
   handleImageFindings,
   handleLabFindings,
   handlePhysicalFindings,
   handleStart,
-  handleVoice,
   handleStop,
 }) => {
   const {
@@ -56,7 +55,7 @@ const Station = ({
             </span>
           </div>
           <div
-            onClick={handleRefresh}
+            onClick={handlePastAttempts}
             className="cursor-pointer w-9 h-9 rounded-full border border-[#EFEFEF] flex items-center justify-center"
           >
             <img src="/assets/History.png" />
@@ -149,7 +148,6 @@ const Station = ({
           micPermissionState={micPermissionState}
           state={state}
           handleStart={handleStart}
-          handleVoice={handleVoice}
           handleStop={handleStop}
         />
       </div>

@@ -3,14 +3,15 @@ import Button from "../shared/Button";
 
 const EndSessionConfirmationModal = ({
   handleEndSession,
-  handleNavigateBack,
-  stationDisplay,
+  handleResumeStation,
+  handleRestartStation,
+  view,
 }) => {
   return (
     <motion.div
       initial={{ y: "100%" }}
       animate={{
-        y: stationDisplay === "confirmation-modal" ? "0%" : "100%",
+        y: view === "confirmation-modal" ? "0%" : "100%",
       }}
       exit={{ y: "100%" }}
       transition={{
@@ -33,14 +34,23 @@ const EndSessionConfirmationModal = ({
           extraStyles="font-bold leading-tight mt-8 mb-2 mx-auto"
           onClick={handleEndSession}
         >
-          {"Confirm"}
+          {"Confirm and get your result"}
         </Button>
+
+        <Button
+          colorScheme={"yellow"}
+          extraStyles="font-bold leading-tight mb-4 mx-auto"
+          onClick={handleResumeStation}
+        >
+          {"Go Back and resume station"}
+        </Button>
+
         <Button
           colorScheme={"white"}
           extraStyles="font-bold leading-tight mb-4 mx-auto"
-          onClick={handleNavigateBack}
+          onClick={handleRestartStation}
         >
-          {"Go Back"}
+          {"Restart station"}
         </Button>
         <p className="relative text-center justify-start text-[#767676] text-xs font-medium  leading-none mb-4">
           All sessions are recorded to evaluate your progress.

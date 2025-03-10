@@ -164,6 +164,7 @@ export default function useWebRTCSession() {
 
     setIsSessionActive(false);
     setDataChannel(null);
+    setConversation([])
     peerConnection.current = null;
   }
 

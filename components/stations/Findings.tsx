@@ -1,38 +1,57 @@
-import FindingsButton from "./FindingsButton";
+import FindingsButton from "./FindingsButton"
 
-const Findings = ({
-  labs,
-  exams,
+export default function Findings({
+  labs = [],
+  exams = [],
   imageUrl,
   handleImageFindings,
   handleLabFindings,
   handlePhysicalFindings,
-}) => {
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 mt-5 max-w-xl w-full max-xxsm:grid-cols-1">
-      <FindingsButton
-        onClick={handleImageFindings}
-        Svg={ImageIcon}
-        findingsCount={1}
-        title={"Images"}
-      />
-      <FindingsButton
-        onClick={handleLabFindings}
-        Svg={LabIcon}
-        findingsCount={labs.length}
-        title={"Lab"}
-      />
-      <FindingsButton
-        onClick={handlePhysicalFindings}
-        Svg={Human}
-        findingsCount={exams.length}
-        title={"Physical"}
-      />
-    </div>
-  );
-};
+}) {
+  // Decide if each category has data
+  const hasImage = Boolean(imageUrl) 
+  const hasLabs = labs.length > 0
+  const hasExams = exams.length > 0
 
-export default Findings;
+  // If none exist, you can render a fallback
+  const noFindings = !hasImage && !hasLabs && !hasExams
+
+  return (
+    <div className="mt-5 w-full max-w-xl">
+      {noFindings ? (
+        <p className="text-md text-gray-500 text-center">No findings available.</p>
+      ) : (
+        <div className="grid max-xxsm:grid-cols-1 grid-cols-2 sm:grid-cols-3 gap-3">
+          {hasImage && (
+            <FindingsButton
+              onClick={handleImageFindings}
+              Svg={ImageIcon}
+              findingsCount={1}
+              title="Images"
+            />
+          )}
+          {hasLabs && (
+            <FindingsButton
+              onClick={handleLabFindings}
+              Svg={LabIcon}
+              findingsCount={labs.length}
+              title="Lab"
+            />
+          )}
+          {hasExams && (
+            <FindingsButton
+              onClick={handlePhysicalFindings}
+              Svg={Human}
+              findingsCount={exams.length}
+              title="Physical"
+            />
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 
 const ImageIcon = () => {
   return (
