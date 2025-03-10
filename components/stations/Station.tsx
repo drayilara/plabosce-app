@@ -5,7 +5,7 @@ import Findings from "./Findings";
 import FindingsLine from "./FindingsLine";
 import _ from "lodash";
 import StationMenu from "./StationMenu";
-import EnableMicrophonePrompt from "@/components/stations/MicAccess";
+import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
 
 const Station = ({
   displayTime,
@@ -135,7 +135,7 @@ const Station = ({
               />
             </div>
           )}
-          <EnableMicrophonePrompt
+          <MicrophoneAccessModal
             micPermissionState={micPermissionState}
             onRequestAccess={requestMicrophoneAccess}
           />
@@ -143,7 +143,7 @@ const Station = ({
       </div>
 
       {/* Bottom Fixed Section */}
-      <div className="w-full flex flex-col items-center mb-3">
+      <div className="w-full flex flex-col items-center mb-[50px]">
         <StationMenu
           micPermissionState={micPermissionState}
           state={state}

@@ -128,6 +128,7 @@ export default function useWebRTCSession() {
       });
 
       const answer = { type: "answer", sdp: await sdpResponse.text() };
+      /* @ts-ignore */
       await pc.setRemoteDescription(answer);
 
       // 3d) Record session duration

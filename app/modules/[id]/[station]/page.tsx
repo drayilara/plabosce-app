@@ -24,8 +24,6 @@ const Page = () => {
     micPermissionState,
     requestMicrophoneAccess,
     micError,
-    pauseSession,
-    resumeSession,
   } = useWebRTCSession();
 
   console.log({isSessionActive})
@@ -38,7 +36,7 @@ const Page = () => {
     minutes,
     seconds,
     resetTimer,
-  } = useCountdownTimer(map?.time, isSessionActive, stationState, onSessionEnd);
+  } = useCountdownTimer(map?.time, isSessionActive, onSessionEnd);
 
   const displayTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
@@ -89,8 +87,6 @@ const Page = () => {
 
   return (
     <Station
-      pauseSession={pauseSession}
-      resumeSession={resumeSession}
       displayTime={displayTime}
       micPermissionState={micPermissionState}
       requestMicrophoneAccess={requestMicrophoneAccess}
