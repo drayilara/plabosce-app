@@ -3,22 +3,38 @@ import AIIcon from "../icons/AIIcon";
 import PreviousIcon from "../icons/PreviousIcon";
 import Findings from "./Findings";
 import FindingsLine from "./FindingsLine";
-
+import _ from "lodash";
 import StationMenu from "./StationMenu";
+import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
 
-const Stations = ({
+const Station = ({
+  displayTime,
+  state,
+  requestMicrophoneAccess,
+  micPermissionState,
+  data,
   handleNavigateBack,
   handleRefresh,
-  patientSpeaking,
   showFindings,
   openFindings,
   handleImageFindings,
   handleLabFindings,
   handlePhysicalFindings,
-  handleRecord,
+  handleStart,
   handleVoice,
-  handleStop,
+  handleStop
 }) => {
+  const { name,
+    moduleName,
+    whereYouAre, 
+    whoThePatientIs, 
+    additionalInfo, 
+    specialNote, 
+    whatYouMustDo,
+    imageUrl,
+    labs,
+    exams,
+   } = data;
   return (
     <div className="bg-[url('/assets/Medical-Items-background.svg')] bg-[#E5E5E5] h-svh flex flex-col items-center w-full">
       {/* Top Navigation */}
@@ -28,11 +44,14 @@ const Stations = ({
             <PreviousIcon />
           </div>
           <div className="flex-col justify-center items-center flex">
-            <h3 className="text-center text-[#0c0d00] text-lg font-bold">
-              Pericard
-            </h3>
+            <span className="text-center text-[#0c0d00] text-lg font-bold">
+              {_.truncate(name, {
+                length: 30,
+                omission: "...",
+              })}
+            </span>
             <span className="text-center text-[#767676] text-xs font-medium leading-none">
-              Cardiology
+              {moduleName}
             </span>
           </div>
           <div
@@ -51,7 +70,7 @@ const Stations = ({
             <div className="h-[26px] pl-2 pr-3 py-1 bg-white rounded-tl-2xl rounded-tr-2xl justify-start items-center gap-0.5 flex">
               <CountDown />
               <div className="text-center text-[#0c0d00] text-xs font-bold leading-none">
-                08:45
+                {displayTime}
               </div>
             </div>
             <div className="w-full max-w-lg p-3 bg-white rounded-tl-2xl rounded-bl-2xl rounded-br-2xl flex-col justify-start items-start gap-4 flex">
@@ -59,15 +78,43 @@ const Stations = ({
                 Instructions
               </span>
               <div className="w-8 h-8 rounded-full bg-[#F6F6F6]"></div>
-              <p className="self-stretch text-[#0c0d00] text-sm font-bold leading-tight">
-                You are FY2 in A&E. Michelle aged 45 presented to the hospital
-                with headache.
-              </p>
-              <div className="self-stretch justify-start items-start gap-2 flex">
-                <AIIcon />
-                <p className="grow shrink basis-0 text-[#0c0d00] text-xs font-medium leading-none">
-                  Talk to her, take relevant history & discuss management
-                  options.
+              <div className="space-y-2">
+                <div className="space-y-1">
+                  <h5>Where You Are</h5>
+                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm  leading-tight">
+                    {whereYouAre}
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h5>Who the patient is</h5>
+                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
+                    {whoThePatientIs}
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h5>Additional Information</h5>
+                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
+                    {additionalInfo}
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h5>Special Note</h5>
+                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
+                    {specialNote || "None"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="self-stretch space-y-1">
+                <div className="flex items-center gap-1">
+                  <AIIcon />
+                  <h5>What You Must Do</h5>
+                </div>
+                <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
+                  {whatYouMustDo}
                 </p>
               </div>
             </div>
@@ -79,26 +126,28 @@ const Stations = ({
           {showFindings && (
             <div className="w-full items-center justify-center flex">
               <Findings
+                labs={labs}
+                exams={exams}
+                imageUrl={imageUrl}
                 handleImageFindings={handleImageFindings}
                 handleLabFindings={handleLabFindings}
                 handlePhysicalFindings={handlePhysicalFindings}
               />
             </div>
           )}
+          <MicrophoneAccessModal
+            micPermissionState={micPermissionState}
+            onRequestAccess={requestMicrophoneAccess}
+          />
         </div>
       </div>
 
       {/* Bottom Fixed Section */}
-      <div className="w-full flex flex-col items-center mb-3">
-        {patientSpeaking && (
-          <div className=" h-[22px] px-2 py-1 bg-white rounded-[100px] flex mb-[22px]">
-            <span className="text-center text-[#a2a2a2] text-[10px] font-medium  leading-[14px]">
-              Patient speaking
-            </span>
-          </div>
-        )}
+      <div className="w-full flex flex-col items-center mb-[50px]">
         <StationMenu
-          handleRecord={handleRecord}
+          micPermissionState={micPermissionState}
+          state={state}
+          handleStart={handleStart}
           handleVoice={handleVoice}
           handleStop={handleStop}
         />
@@ -107,7 +156,7 @@ const Stations = ({
   );
 };
 
-export default Stations;
+export default Station;
 
 const CountDown = () => {
   return (
