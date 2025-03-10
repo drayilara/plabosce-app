@@ -22,19 +22,20 @@ const Station = ({
   handlePhysicalFindings,
   handleStart,
   handleVoice,
-  handleStop
+  handleStop,
 }) => {
-  const { name,
+  const {
+    name,
     moduleName,
-    whereYouAre, 
-    whoThePatientIs, 
-    additionalInfo, 
-    specialNote, 
+    whereYouAre,
+    whoThePatientIs,
+    additionalInfo,
+    specialNote,
     whatYouMustDo,
     imageUrl,
     labs,
     exams,
-   } = data;
+  } = data;
   return (
     <div className="bg-[url('/assets/Medical-Items-background.svg')] bg-[#E5E5E5] h-svh flex flex-col items-center w-full">
       {/* Top Navigation */}

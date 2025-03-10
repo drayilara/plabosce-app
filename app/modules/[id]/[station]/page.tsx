@@ -4,16 +4,20 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { getStationMap } from "@/lib/db/prod";  
+import { getStationMap } from "@/lib/db/prod";
 import useWebRTCSession from "@/hooks/useWebRTCSession";
 import { getStationById } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
-
+import { AnimatePresence } from "framer-motion";
+import ImageModal from "@/components/stations/ImageModal";
+import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirmationModal";
+import LabModal from "@/components/stations/LabModal";
 
 const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
   const [map, setMap] = useState(null);
   const [sessionInfoForStation, setSessionInfoForStation] = useState(null);
+  const [stationDisplay, setStationDisplay] = useState("station");
 
   const {
     stationState,
@@ -26,33 +30,34 @@ const Page = () => {
     micError,
   } = useWebRTCSession();
 
-  console.log({isSessionActive})
+  console.log({ isSessionActive });
 
   const onSessionEnd = () => {
-      stopSession();
-  }
+    stopSession();
+  };
 
-  const {
-    minutes,
-    seconds,
-    resetTimer,
-  } = useCountdownTimer(map?.time, isSessionActive, onSessionEnd);
+  const { minutes, seconds, resetTimer } = useCountdownTimer(
+    map?.time,
+    isSessionActive,
+    onSessionEnd
+  );
 
-  const displayTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  const displayTime = `${String(minutes).padStart(2, "0")}:${String(
+    seconds
+  ).padStart(2, "0")}`;
 
   async function handleStart() {
-      if (micPermissionState !== "granted") {
-        return;
-      }
-      if (!isSessionActive) startSession(sessionInfoForStation);
+    if (micPermissionState !== "granted") {
+      return;
+    }
+    if (!isSessionActive) startSession(sessionInfoForStation);
   }
 
   const handleStop = async () => {
-    if(isSessionActive) {
+    if (isSessionActive) {
       stopSession();
     }
   };
-
 
   const openFindings = () => {
     setShowFindings((prev) => !prev);
@@ -85,24 +90,77 @@ const Page = () => {
     return <div>Loading...</div>;
   }
 
+  //for opening and closing modals on stations page
+  const handleImageFindings = () => {
+    setStationDisplay("image");
+  };
+
+  const handlePhysicalFindings = () => {
+    setStationDisplay("physical");
+  };
+
+  const handleLabFindings = () => {
+    setStationDisplay("lab");
+  };
+  const closeModal = () => {
+    setStationDisplay("station");
+  };
+  const openConfirmationModal = () => {
+    setStationDisplay("confirmation-modal");
+  };
+
   return (
-    <Station
-      displayTime={displayTime}
-      micPermissionState={micPermissionState}
-      requestMicrophoneAccess={requestMicrophoneAccess}
-      state={stationState}
-      data={map}
-      handleNavigateBack={handleNavigateBack}
-      handleRefresh={() => {}}
-      showFindings={showFindings}
-      openFindings={openFindings}
-      handleImageFindings={() => {}}
-      handleLabFindings={() => {}}
-      handlePhysicalFindings={() => {}}
-      handleStart={handleStart}
-      handleVoice={() => {}}
-      handleStop={handleStop}
-    />
+    <>
+      {stationDisplay === "station" && (
+        <Station
+          displayTime={displayTime}
+          micPermissionState={micPermissionState}
+          requestMicrophoneAccess={requestMicrophoneAccess}
+          state={stationState}
+          data={map}
+          handleNavigateBack={handleNavigateBack}
+          handleRefresh={() => {}}
+          showFindings={showFindings}
+          openFindings={openFindings}
+          handleImageFindings={() => {}}
+          handleLabFindings={() => {}}
+          handlePhysicalFindings={() => {}}
+          handleStart={handleStart}
+          handleVoice={() => {}}
+          handleStop={handleStop}
+        />
+      )}
+      {/*image modal*/}
+      <AnimatePresence>
+        {stationDisplay === "image" && (
+          <ImageModal
+            image={"/assets/test2.webp"}
+            handleCancel={closeModal}
+            stationDisplay={stationDisplay}
+          />
+        )}
+      </AnimatePresence>
+      {/*lab modal*/}
+      <AnimatePresence>
+        {(stationDisplay === "physical" || stationDisplay === "lab") && (
+          <LabModal
+            stationDisplay={stationDisplay}
+            handleCloseModal={closeModal}
+          />
+        )}
+      </AnimatePresence>
+      {/*comfimation modal*/}
+      {stationDisplay === "confirmation-modal" && (
+        <AnimatePresence>
+          <EndSessionConfirmationModal
+            handleEndSession={() => {}}
+            handleNavigateBack={closeModal}
+            stationDisplay={stationDisplay}
+          />
+        </AnimatePresence>
+      )}
+      {/*result modal soon to be added*/}
+    </>
   );
 };
 
