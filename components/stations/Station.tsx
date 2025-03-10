@@ -40,17 +40,17 @@ const Station = ({
     <div className="bg-[url('/assets/Medical-Items-background.svg')] bg-[#E5E5E5] h-svh flex flex-col items-center w-full">
       {/* Top Navigation */}
       <div className="bg-white w-full ">
-        <nav className="w-full max-w-5xl h-[68px] mx-auto max-lg:px-6 pb-3 pt-[22px]  justify-between items-center flex">
+        <nav className="w-full max-w-5xl  mx-auto max-lg:px-6 pb-3 pt-[22px]  justify-between items-center flex">
           <div onClick={handleNavigateBack} className="cursor-pointer">
             <PreviousIcon />
           </div>
           <div className="flex-col justify-center items-center flex">
-            <span className="text-center text-[#0c0d00] text-lg font-bold">
+            <h3 className="text-center text-[#0c0d00] text-lg font-bold">
               {_.truncate(name, {
                 length: 30,
                 omission: "...",
               })}
-            </span>
+            </h3>
             <span className="text-center text-[#767676] text-xs font-medium leading-none">
               {moduleName}
             </span>
