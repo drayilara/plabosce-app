@@ -49,13 +49,6 @@ const Button = ({
           border: "",
           hover: "",
         };
-
-        return {
-          text: "text-jkitt-dark-300",
-          bg: "bg-jkitt-neutral-300",
-          border: "",
-          hover: "",
-        };
       default:
         return {
           text: "text-jkitt-neutral-50",

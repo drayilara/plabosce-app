@@ -28,9 +28,9 @@ const Stations = ({
             <PreviousIcon />
           </div>
           <div className="flex-col justify-center items-center flex">
-            <span className="text-center text-[#0c0d00] text-lg font-bold">
+            <h3 className="text-center text-[#0c0d00] text-lg font-bold">
               Pericard
-            </span>
+            </h3>
             <span className="text-center text-[#767676] text-xs font-medium leading-none">
               Cardiology
             </span>

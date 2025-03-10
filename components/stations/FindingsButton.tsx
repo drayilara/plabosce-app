@@ -1,7 +1,7 @@
 const FindingsButton = ({ onClick, Svg, title, findings }) => {
   return (
     <div
-      className="xsm:min-w-[157.50px] w-full h-[41px] p-3 bg-white rounded-xl justify-between items-center flex"
+      className="xsm:min-w-[157.50px] cursor-pointer w-full h-[41px] p-3 bg-white rounded-xl justify-between items-center flex"
       onClick={onClick}
     >
       <div className="justify-start items-center gap-2 flex">
