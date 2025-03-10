@@ -122,9 +122,9 @@ const Page = () => {
           handleRefresh={() => {}}
           showFindings={showFindings}
           openFindings={openFindings}
-          handleImageFindings={() => {}}
-          handleLabFindings={() => {}}
-          handlePhysicalFindings={() => {}}
+          handleImageFindings={handleImageFindings}
+          handleLabFindings={handleLabFindings}
+          handlePhysicalFindings={handlePhysicalFindings}
           handleStart={handleStart}
           handleVoice={() => {}}
           handleStop={handleStop}
