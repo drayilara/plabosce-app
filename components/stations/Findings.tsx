@@ -1,6 +1,9 @@
 import FindingsButton from "./FindingsButton";
 
 const Findings = ({
+  labs,
+  exams,
+  imageUrl,
   handleImageFindings,
   handleLabFindings,
   handlePhysicalFindings,
@@ -10,19 +13,19 @@ const Findings = ({
       <FindingsButton
         onClick={handleImageFindings}
         Svg={ImageIcon}
-        findings={3}
-        title={"Image(s)"}
+        findingsCount={1}
+        title={"Images"}
       />
       <FindingsButton
         onClick={handleLabFindings}
         Svg={LabIcon}
-        findings={1}
+        findingsCount={labs.length}
         title={"Lab"}
       />
       <FindingsButton
         onClick={handlePhysicalFindings}
         Svg={Human}
-        findings={6}
+        findingsCount={exams.length}
         title={"Physical"}
       />
     </div>

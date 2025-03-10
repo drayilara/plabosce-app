@@ -27,8 +27,7 @@ const page = () => {
     }
 
     const fetchStations = async () => {
-      const all = await getStationsMap(moduleId, user.id)
-      console.log("all: ", all);
+      const all = await getStationsMap(moduleId, user.id);
       setStations(all.stations);
       setFilteredStations(all.stations)
       setModule(all.moduleName);
@@ -70,6 +69,7 @@ const page = () => {
       {
         user && module && (
             <ModuleStations
+            moduleId={moduleId}
             stations={filteredStations}
             module={module}
             activeSearch={activeSearch}
