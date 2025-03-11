@@ -1,4 +1,4 @@
-const Check = () => {
+const Check = ({ stroke = "white" }) => {
   return (
     <div data-svg-wrapper className="relative">
       <svg
@@ -10,7 +10,7 @@ const Check = () => {
       >
         <path
           d="M4 7.99999L6.82843 10.8284L12.485 5.17154"
-          stroke="white"
+          stroke={stroke}
           strokeWidth="1.33333"
           strokeLinecap="round"
           strokeLinejoin="round"

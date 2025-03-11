@@ -6,6 +6,7 @@ import FindingsLine from "./FindingsLine";
 import _ from "lodash";
 import StationMenu from "./StationMenu";
 import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
+import CountDown from "../icons/Countdown";
 
 const Station = ({
   displayTime,
@@ -158,32 +159,3 @@ const Station = ({
 };
 
 export default Station;
-
-const CountDown = () => {
-  return (
-    <div data-svg-wrapper className="relative">
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 18 18"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M7.5 2.68382C7.18933 2.68382 6.9375 2.43198 6.9375 2.12132C6.9375 1.81066 7.18933 1.55882 7.5 1.55882H10.1516C10.4623 1.55882 10.7141 1.81066 10.7141 2.12132C10.7141 2.43198 10.4623 2.68382 10.1516 2.68382H7.5Z"
-          fill="#0627EE"
-        />
-        <path
-          d="M4.89775 3.02275C5.11742 3.24242 5.11742 3.59857 4.89775 3.81824L3.02275 5.69324C2.80308 5.91291 2.44692 5.91291 2.22725 5.69324C2.00758 5.47357 2.00758 5.11742 2.22725 4.89775L4.10225 3.02275C4.32192 2.80308 4.67808 2.80308 4.89775 3.02275Z"
-          fill="#0627EE"
-        />
-        <path
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M9 3.7955C5.47918 3.7955 2.625 6.64968 2.625 10.1705C2.625 13.6913 5.47918 16.5455 9 16.5455C12.5208 16.5455 15.375 13.6913 15.375 10.1705C15.375 6.64968 12.5208 3.7955 9 3.7955ZM12.7431 6.57858C12.8593 6.4293 12.846 6.21692 12.7123 6.08319C12.5786 5.94946 12.3662 5.93624 12.2169 6.05235L9.83647 7.9038L8.27979 9.01572C7.99721 9.21756 7.8295 9.54345 7.8295 9.89071C7.8295 10.4846 8.31092 10.966 8.90478 10.966C9.25205 10.966 9.57793 10.7983 9.77978 10.5157L10.8917 8.95903L12.7431 6.57858Z"
-          fill="#0627EE"
-        />
-      </svg>
-    </div>
-  );
-};
