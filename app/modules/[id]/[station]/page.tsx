@@ -21,8 +21,6 @@ const Page = () => {
   const {muteMic, unmuteMic, isMuted} = useMicrophone();
   const [view, setView] = useState("station");
 
-  console.log({muteMic, unmuteMic, isMuted})
-
   const {
     stationState,
     setStationState,
@@ -39,7 +37,6 @@ const Page = () => {
   const params = useParams();
   const { id: module, station } = params;
 
-  console.log({ isSessionActive });
 
   const onSessionEnd = () => {
     stopSession();
@@ -77,15 +74,12 @@ const Page = () => {
     setShowFindings((prev) => !prev);
   };
 
-  console.log("session: ", session)
 
   useEffect(() => {
-    console.log({user, module, station})
     if (!user || !module || !station) return;
 
     const getMap = async () => {
       const stationData = await getStationMap(station, user.id);
-      console.log({stationData})
       const stationInfo = await getStationById(station);
       setSessionInfoForStation(stationInfo);
       setMap(stationData);

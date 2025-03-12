@@ -8,7 +8,7 @@ import {
 export async function createRealtimeSession(stationInformation) {
   try {
     const instructions = simulationPrompt(stationInformation);
-    console.log({instructions})
+
     const response = await fetch(REALTIME_SESSION_URL, {
       method: "POST",
       headers: {

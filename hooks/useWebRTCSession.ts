@@ -152,7 +152,7 @@ export default function useWebRTCSession() {
       dataChannel.close();
     }
 
-    peerConnection.current.getSenders().forEach((sender: any) => {
+    peerConnection.current?.getSenders().forEach((sender: any) => {
       if (sender.track) {
         sender.track.stop();
       }
