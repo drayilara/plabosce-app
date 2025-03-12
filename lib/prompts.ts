@@ -108,9 +108,11 @@ then produce an assessment with the following rules:
    - Weaknesses: Areas the doctor missed or needs to improve.
 
 4. Provide a list of recommended actions or resources the doctor could use to improve. 
-   Each recommendation item should include:
-     - text (the short recommendation or action)
-     - link (a placeholder URL or reference)
+   - Each recommendation must be a detailed text of how the doctor can approach this station better in the future.
+   - Do significant web search to make informed decisions of what the doctor should know about the topic in the context of PLAB 2.
+   - Infuse their strenghts and weakenesses into their recommendations, pointing out effective strategies.
+   - It is very important that you limit your recommendations and web sources to NHS and NICE Uk resources. Do not supply annotations that
+   are not from this resources. Always ensure you search the web for Uk related healthcare resources.
 
 5. If there is a veto criterion in the station (stationData.veto.criterion) 
    and from the conversation it is clear that the doctor has triggered or failed this veto condition, 
@@ -167,7 +169,7 @@ ${JSON.stringify(stationData, null, 2)}
 ------
 
 Here is the DOCTOR-PATIENT CONVERSATION:
-${conversation.map((turn) => `USER: ${turn.user}\nAI: ${turn.ai}`).join("\n")}
+${conversation.map((turn) => `DOCTOR: ${turn.user}\nPATIENT: ${turn.ai}`).join("\n")}
 
 
 ------
