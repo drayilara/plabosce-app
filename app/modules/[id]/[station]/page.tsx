@@ -12,6 +12,7 @@ import { AnimatePresence } from "framer-motion";
 import ImageModal from "@/components/stations/ImageModal";
 import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirmationModal";
 import LabModal from "@/components/stations/LabModal";
+import Result from "@/components/stations/results/Result";
 
 const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
@@ -122,9 +123,9 @@ const Page = () => {
           handleRefresh={() => {}}
           showFindings={showFindings}
           openFindings={openFindings}
-          handleImageFindings={() => {}}
-          handleLabFindings={() => {}}
-          handlePhysicalFindings={() => {}}
+          handleImageFindings={handleImageFindings}
+          handleLabFindings={handleLabFindings}
+          handlePhysicalFindings={handlePhysicalFindings}
           handleStart={handleStart}
           handleVoice={() => {}}
           handleStop={handleStop}
