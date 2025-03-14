@@ -13,6 +13,7 @@ import ImageModal from "@/components/stations/ImageModal";
 import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirmationModal";
 import LabModal from "@/components/stations/LabModal";
 import useMicrophone from "@/hooks/useMic";
+import Result from "@/components/stations/results/Result";
 
 const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
