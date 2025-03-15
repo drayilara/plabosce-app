@@ -1,18 +1,5 @@
 import { useState, useEffect } from "react";
 
-/**
- * A countdown timer that:
- * - Starts at initialMinutes * 60
- * - Decrements each second while:
- *   - isSessionActive is true, AND
- *   - NOT paused
- *
- * Exposes:
- * - minutes, seconds
- * - resetTimer(): to reset back to initialMinutes
- * - pauseTimer(): to pause countdown
- * - resumeTimer(): to resume countdown
- */
 export default function useCountdownTimer(
   initialMinutes,
   isSessionActive,
@@ -21,7 +8,6 @@ export default function useCountdownTimer(
   const [timeLeft, setTimeLeft] = useState(initialMinutes * 60);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Whenever initialMinutes changes (e.g., station changes), reset the time
   useEffect(() => {
     setTimeLeft(initialMinutes * 60);
   }, [initialMinutes]);
@@ -29,7 +15,6 @@ export default function useCountdownTimer(
   useEffect(() => {
     let timerId;
 
-    // Only tick if session is active AND we are not paused
     if (isSessionActive && !isPaused) {
       timerId = setInterval(() => {
         setTimeLeft((prev) => {
@@ -43,29 +28,32 @@ export default function useCountdownTimer(
       }, 1000);
     }
 
-    // Cleanup on unmount or any dependency changes
     return () => {
       if (timerId) clearInterval(timerId);
     };
   }, [isSessionActive, isPaused, onExpire, initialMinutes]);
 
-  // Resets the timer to initialMinutes
   const resetTimer = () => {
     setTimeLeft(initialMinutes * 60);
     setIsPaused(false);
   };
-
-  // Pause/resume helpers
   const pauseTimer = () => setIsPaused(true);
   const resumeTimer = () => setIsPaused(false);
 
-  // Convert raw seconds to mm:ss
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
+
+  const timeSpent = initialMinutes * 60 - timeLeft;
+  const spentMinutes = Math.floor(timeSpent / 60);
+  const spentSeconds = timeSpent % 60;
+  const timeSpentFormatted = `${spentMinutes
+    .toString()
+    .padStart(2, "0")}:${spentSeconds.toString().padStart(2, "0")}`;
 
   return {
     minutes,
     seconds,
+    timeSpent: timeSpentFormatted,
     resetTimer,
     pauseTimer,
     resumeTimer,

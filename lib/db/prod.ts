@@ -82,7 +82,7 @@ export async function getStationsMap(moduleId, userId) {
           station_id,
           station_name,
           completed_sessions!left(
-            score,
+            total,
             "user"
           )
         )
@@ -106,19 +106,18 @@ export async function getStationsMap(moduleId, userId) {
         let averageScore = 0;
         if (attempted) {
           const totalScore = sessions.reduce(
-            (acc, curr) => acc + (curr.score ?? 0),
+            (acc, curr) => acc + (curr.total ?? 0),
             0
           );
           averageScore = totalScore / sessions.length;
         }
 
         // Determine grade
-        let grade = "not attemped";
-        if (averageScore === 0) grade = "not attempted";
-        else if (averageScore < 2) grade = "needs work";
-        else if (averageScore === 2) grade = "average";
-        else if (averageScore === 3) grade = "good";
-        else if (averageScore === 4) grade = "excellent";
+        let grade = "needs work";
+        if (averageScore <= 3) grade = "needs work";
+        else if (averageScore <= 6) grade = "average";
+        else if (averageScore <= 9) grade = "good";
+        else if (averageScore <= 12) grade = "excellent";
 
 
         return {
@@ -327,4 +326,161 @@ export async function getStationById(stationId) {
   } catch (err) {
     console.error("Error in getStationById:", err);
   }
+}
+
+
+export async function insertCompletedSession(
+  apiResponse,
+  userId,
+  moduleId,
+  stationId,
+  time,
+  conversationData = []
+) {
+  try {
+    // 1. Parse the JSON string
+    const parsedData = apiResponse;
+
+    // 2. Extract domain objects
+    const ipsData  = parsedData.domains.find(d => d.domain === 'Interpersonal Skills') || {};
+    const dataGData = parsedData.domains.find(d => d.domain === 'Data Gathering') || {};
+    const mgtData  = parsedData.domains.find(d => d.domain === 'Management') || {};
+
+    // 3. Calculate total score
+    const totalScore = Math.round((ipsData.score || 0) + (dataGData.score || 0) + (mgtData.score || 0));
+
+    // 4. Insert record
+    const { data, error } = await supabase
+      .from('completed_sessions')
+      .insert([
+        {
+          user: userId,
+          module: moduleId,
+          station: stationId,
+          total: totalScore,
+
+          // Domain scores
+          ips_score:  ipsData.score || 0,
+          data_g_score: dataGData.score || 0,
+          mgt_score:  mgtData.score || 0,
+
+          // IPS
+          ips_strength: ipsData.strengths || [],
+          ips_weakness: ipsData.weaknesses || [],
+          ips_recommendation: ipsData.recommendations || [],
+
+          // Data Gathering
+          data_g_strength: dataGData.strengths || [],
+          data_g_weakness: dataGData.weaknesses || [],
+          data_g_recommendation: dataGData.recommendations || [],
+
+          // Management
+          mgt_strength: mgtData.strengths || [],
+          mgt_weakness: mgtData.weaknesses || [],
+          mgt_recommendation: mgtData.recommendations || [],
+
+          // Optional fields
+          conversation: conversationData,
+
+          // Example: manually supplied time or any other field
+          time: time,
+        }
+      ])
+      .select('id');
+
+    if (error) {
+      throw new Error(`Error inserting row: ${error.message}`);
+    }
+
+    // Return the inserted row’s ID
+    return data?.[0]?.id;
+  } catch (err) {
+    console.error('Failed to insert completed session:', err);
+    throw err;
+  }
+}
+
+
+export async function getResult(sessionId) {
+  const { data, error } = await supabase
+    .from('completed_sessions')
+    .select(`
+      *,
+      stations ( station_name, station_id ),
+      modules ( name, id )
+    `)
+    .eq('id', sessionId)
+    .single();
+
+    console.log(data)
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function updateResult(sessionId, text) {
+  const { data, error } = await supabase
+      .from("completed_sessions")
+      .update({ notes: text })
+      .eq("id", sessionId);
+
+  if (error) console.error("Failed to update notes:", error.message);
+}
+
+
+
+export async function addStationAttempt(userId, moduleId, stationId) {
+  // 1) Check if there's already a row for this user + module
+  let { data: attempt, error } = await supabase
+    .from("attempts")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("module_id", moduleId)
+    .single();
+
+  if (error && error.code !== "PGRST116") {
+    // "PGRST116" => no rows returned from single().
+    // If the error is something else, we handle/throw it.
+    console.log("Eror: ", error)
+    throw new Error(error.message);
+  }
+
+  // 2) If no existing attempt record for (userId, moduleId), insert a new one
+  if (!attempt) {
+    const { data: newAttempt, error: insertErr } = await supabase
+      .from("attempts")
+      .insert({
+        user_id: userId,
+        module_id: moduleId,
+        stations: [stationId],
+      })
+      .single();
+
+    if (insertErr) {
+      console.log("Eror: ", insertErr)
+      throw new Error(insertErr.message);
+    }
+    return newAttempt;
+  }
+
+  // 3) If we do have an existing row, check if station already in array
+  const currentStations = attempt.stations || [];
+  if (currentStations.includes(stationId)) {
+    // Station already present, abort.
+    return;
+  }
+
+  // 4) Otherwise, push new station to stations array
+  currentStations.push(stationId);
+
+  const { data: updatedAttempt, error: updateErr } = await supabase
+    .from("attempts")
+    .update({ stations: currentStations })
+    .eq("id", attempt.id)
+    .single();
+
+  if (updateErr) {
+    throw new Error(updateErr.message);
+  }
+
+  return updatedAttempt;
 }

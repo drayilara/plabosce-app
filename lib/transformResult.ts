@@ -1,0 +1,35 @@
+export default function transformCompletedSession(session: any) {
+  return {
+    performanceDetails: {
+      ips: {
+        strength: session.ips_strength || [],
+        weakness: session.ips_weakness || [],
+        recommendation: session.ips_recommendation || [],
+      },
+      data_g: {
+        strength: session.data_g_strength || [],
+        weakness: session.data_g_weakness || [],
+        recommendation: session.data_g_recommendation || [],
+      },
+      mgt: {
+        strength: session.mgt_strength || [],
+        weakness: session.mgt_weakness || [],
+        recommendation: session.mgt_recommendation || [],
+      },
+    },
+
+    performanceFeedBack: {
+      interpersonalSkills: { score: String(session.ips_score || 0) },
+      dataGathering: { score: String(session.data_g_score || 0) },
+      management: { score: String(session.mgt_score || 0) },
+      timetaken: { time: session.time || "00:00" },
+    },
+
+    station: session.stations?.station_name || "",
+    stationId: session.stations?.station_id || "",
+    moduleId: session.modules?.id || "",
+    module: session.modules?.name || "",
+    score: String(session.total || 0),
+    text: session.notes || "",
+  };
+}

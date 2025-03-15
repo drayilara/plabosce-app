@@ -14,17 +14,20 @@ import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirm
 import LabModal from "@/components/stations/LabModal";
 import useMicrophone from "@/hooks/useMic";
 import Result from "@/components/stations/results/Result";
+import getAssessment from "@/lib/getAssessment";
 
 const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
   const [map, setMap] = useState(null);
   const [sessionInfoForStation, setSessionInfoForStation] = useState(null);
   const {muteMic, unmuteMic, isMuted} = useMicrophone();
+  const [loadingResult, setLoadingResult] = useState(false);
   const [view, setView] = useState("station");
 
   const {
     stationState,
     setStationState,
+    conversation,
     isSessionActive,
     startSession,
     stopSession,
@@ -43,7 +46,7 @@ const Page = () => {
     stopSession();
   };
 
-  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer } = useCountdownTimer(
+  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent } = useCountdownTimer(
     map?.time,
     isSessionActive,
     onSessionEnd,
@@ -62,12 +65,17 @@ const Page = () => {
 
   const handleStop = async () => {
     if (isSessionActive) {
+      setLoadingResult(true)
       stopSession();
-      /* grab time
-        pull up assessment
-        call assessment api
-        show result
-      */
+      const {id: sessionId} = await getAssessment({
+        station,
+        module,
+        user: user.id,
+        time: displayTime,
+        timeSpent,
+        conversation,
+      });
+      router.push(`/results/${sessionId}`);
     }
   };
 
@@ -189,6 +197,7 @@ const Page = () => {
       {view === "confirmation-modal" && (
         <AnimatePresence>
           <EndSessionConfirmationModal
+            loadingResult={loadingResult}
             handleEndSession={handleStop}
             handleResumeStation={handleResumeStation}
             handleRestartStation={handleRestartStation}

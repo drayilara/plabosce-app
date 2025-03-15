@@ -32,8 +32,8 @@ const ModuleStationCard = ({ station, moduleId }) => {
     },
   };
 
-  const colorScheme =
-    colorSchemes[station.grade.toLowerCase()] || colorSchemes["not attempted"];
+  const colorScheme = station.attempted ? colorSchemes[station.grade.toLowerCase()] : colorSchemes["not attempted"];
+  
   const router = useRouter();
 
   return (
@@ -66,7 +66,7 @@ const ModuleStationCard = ({ station, moduleId }) => {
         <div
           className={`text-center ${colorScheme.text} text-xs font-medium  leading-none`}
         >
-          {_.capitalize(station.grade)}
+          {station.attempted ? _.capitalize(station.grade) : "Not attempted"}
         </div>
       </div>
     </div>

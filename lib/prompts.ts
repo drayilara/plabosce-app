@@ -87,7 +87,7 @@ Then share more details as the doctor specifically asks about vomiting, stools, 
 You are now ready to simulate this patient. Follow these instructions strictly.
 `;
 
-export function createAssessmentPrompt(stationData, conversation) {
+export function createAssessmentPrompt(stationData, conversation, time, timeSpent) {
   return `
 You are an AI system designed to evaluate a doctor's performance in a simulated PLAB 2 station. 
 Your job is to read the station information and the conversation between the doctor and the AI "patient," 
@@ -102,6 +102,7 @@ then produce an assessment with the following rules:
    - 4 = Excellent
    - 0 = Very Poor
    These scores should be based on how well the doctor performed, given the station data and the conversation.
+   Scores cannot be floating point numbers, they must be integers.
 
 3. Provide a bullet-point list of strengths and weaknesses for each domain. 
    - Strengths: Things the doctor did well or correctly.
@@ -127,6 +128,11 @@ then produce an assessment with the following rules:
    as context for understanding how the doctor should have approached the station. 
    - You do not need to rewrite or summarize all station data. 
    - However, you must use it to judge the correctness, completeness, and tone of the doctor's performance.
+
+7. Each simulation between the doctor and the patient is supposed to last for ${time} minutes.
+  I will also be providing you with the actual time spent ${timeSpent} in minutes.
+   Use this to determine whether the doctor managed their time well or not and make a comment about this in the relevant 
+   section preferrably in recommednations.
 
 7. Finally, provide your **output** as valid **JSON** in this format:
 

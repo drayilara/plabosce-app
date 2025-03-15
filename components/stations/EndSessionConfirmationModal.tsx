@@ -6,6 +6,7 @@ const EndSessionConfirmationModal = ({
   handleResumeStation,
   handleRestartStation,
   view,
+  loadingResult,
 }) => {
   return (
     <motion.div
@@ -33,8 +34,9 @@ const EndSessionConfirmationModal = ({
           colorScheme={"yellow"}
           extraStyles="font-bold leading-tight mt-8 mb-2 mx-auto"
           onClick={handleEndSession}
+          loading={loadingResult}
         >
-          {"Confirm and get your result"}
+          {loadingResult ? "Loading your result" : "Confirm and get your result"}
         </Button>
 
         <Button

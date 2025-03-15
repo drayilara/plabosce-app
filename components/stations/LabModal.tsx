@@ -23,7 +23,7 @@ const LabModal = ({ view, handleCloseModal, values }) => {
             {view === "lab" ? "Labs" : "Physical Exam"}
           </h3>
         </div>
-        <div className="flex items-center gap-3 mt-8">
+        <div className="flex items-center justify-center gap-3 mt-8 flex-wrap">
           {values.map(value => <FindingsValue key={value} value={value} />)}
         </div>
         
