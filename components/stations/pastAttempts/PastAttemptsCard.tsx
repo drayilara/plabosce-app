@@ -3,11 +3,6 @@ import _ from "lodash";
 
 const PastAttemptsCard = ({ station, handleNavigate }) => {
   const colorSchemes = {
-    "not attempted": {
-      background: "bg-neutral-50",
-      border: "border-[#eeeeee]",
-      text: "text-[#767676]",
-    },
     good: {
       background: "bg-[#f0faff]",
       border: "border-[#0095a8]/5",
@@ -31,23 +26,20 @@ const PastAttemptsCard = ({ station, handleNavigate }) => {
   };
 
   const colorScheme =
-    colorSchemes[station.grade.toLowerCase()] || colorSchemes["not attempted"];
+    colorSchemes[station.grade.toLowerCase()];
 
   return (
     <div
       onClick={handleNavigate}
-      className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer"
+      className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer mb-2"
     >
       <div className=" items-center gap-2.5 flex">
         <div className="flex-col justify-center items-start gap-1 flex">
-          <span className="text-[#0c0d00] text-sm font-medium  leading-tight capitalize">
-            {station.name}
-          </span>
           <div className="flex  items-center gap-1">
             <Check stroke="#0627EE" />
             <div className="flex  items-center gap-1.5 text-[#767676] text-xs font-medium">
               <div className="">
-                <span className="text-[#0c0d00]   leading-none">
+                <span className="text-[#0c0d00]   leading-none text-xl">
                   {station.score}
                 </span>
                 <span className=" text-[10px]  leading-[14px]">/12</span>

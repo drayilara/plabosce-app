@@ -122,7 +122,9 @@ const Page = () => {
     pauseTimer();
   };
 
-  const handlePastAttempts = () => {}
+  const handlePastAttempts = () => {
+    router.push(`/past-attempts/${station}`);
+  }
 
   const handleResumeStation = () => {
     /* TO DO: implement a mute functionality */

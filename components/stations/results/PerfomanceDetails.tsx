@@ -38,7 +38,7 @@ export default function PerformanceDetails({
       transition={{
         y: { type: "spring", stiffness: 100, damping: 15 },
       }}
-      className="p-6 fixed inset-0 bg-white"
+      className="p-6 fixed inset-0 bg-white overflow-y-scroll"
     >
       <div className="flex flex-col gap-8 mx-auto max-w-4xl sm:items-center">
         <h4 className="text-center text-[#0c0d00] text-xl font-bold">

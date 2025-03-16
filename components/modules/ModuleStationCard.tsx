@@ -36,6 +36,8 @@ const ModuleStationCard = ({ station, moduleId }) => {
   
   const router = useRouter();
 
+  console.log(station)
+
   return (
     <div onClick={() => router.push(`/modules/${moduleId}/${station.id}`)} className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer">
       <div className="justify-start items-center gap-2.5 flex">
@@ -48,7 +50,13 @@ const ModuleStationCard = ({ station, moduleId }) => {
             })}
           </span>
           {station.attempted && (
-            <button className="justify-start items-center flex">
+            <button 
+            onClick={(e) => {
+            e.stopPropagation();
+            router.push(`/past-attempts/${station.id}`);
+          }}
+          className="justify-start items-center flex"
+            >
               <div className="justify-start items-center gap-1 flex">
                 <ClockIcon />
                 <span className="text-[#767676] text-xs font-medium  leading-none">

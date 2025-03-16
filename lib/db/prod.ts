@@ -484,3 +484,24 @@ export async function addStationAttempt(userId, moduleId, stationId) {
 
   return updatedAttempt;
 }
+
+export async function getCompletedSessionsForStation(userId, stationId) {
+  const { data, error } = await supabase
+    .from("completed_sessions")
+    .select(
+      `
+      *,
+      station_table:station (
+        station_name
+      )
+    `
+    )
+    .eq("user", userId)
+    .eq("station", stationId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data;
+}
+
