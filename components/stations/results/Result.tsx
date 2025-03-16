@@ -1,4 +1,3 @@
-import { CancelIconWithBorder } from "@/components/icons/CancelIcon";
 import ScoreIndicator from "./ScoreIndicator";
 import Divider from "@/components/shared/Divider";
 import Performance from "./Performance";
@@ -8,6 +7,7 @@ import IpsHandIcon, {
 } from "@/components/icons/PerformanceIcons";
 import CountDown from "@/components/icons/Countdown";
 import Button from "@/components/shared/Button";
+import _ from "lodash";
 
 const Result = ({
   station,
@@ -24,15 +24,12 @@ const Result = ({
   handleDataGathering,
   handleManagement,
 }) => {
-  const maxChars = 100;
+  const maxChars = 500;
   return (
     <div className=" bg-white bg-[url('/assets/celebration.svg')] bg-contain bg-no-repeat p-6 ">
-      <section className="flex justify-between items-center mb-[45px] max-w-5xl w-full mx-auto">
+      <section className="flex justify-center items-center mb-[45px] max-w-5xl w-full mx-auto">
         <div className="w-9 h-9"></div>
         <h3 className="text-[#0c0d00] text-xl font-bold">Results</h3>
-        <button>
-          <CancelIconWithBorder />
-        </button>
       </section>
       <section className="self-stretch flex flex-col justify-center gap-2 w-full">
         <div className="flex flex-col justify-center items-center">
@@ -80,16 +77,18 @@ const Result = ({
           <Performance
             Svg={<DialogIcon />}
             field={"Management"}
-            fieldScore={performanceFeedBack.dataGathering.score}
+            fieldScore={performanceFeedBack.management.score}
             openFieldDetails={handleManagement}
           />
           <Performance
             Svg={<CountDown width="16" height="16" viewBox="0 0 16 16" />}
-            field={"Time"}
+            field={"Time spent"}
             time
             timeValue={performanceFeedBack.timetaken.time}
             openFieldDetails={() => {}}
           />
+
+          <h3 className="mt-2">Add a note here</h3>
           <div className="relative w-full h-[100px] p-3 border rounded-xl text-xs flex flex-col">
             <textarea
               value={text}
@@ -114,14 +113,14 @@ const Result = ({
         extraStyles="font-bold leading-tight mt-8 mb-2 mx-auto"
         onClick={navigateToModules}
       >
-        {"Return to modules"}
+        Go to {_.capitalize(module)}
       </Button>
       <Button
         colorScheme={"white"}
         extraStyles="font-bold leading-tight  mx-auto"
         onClick={navigateToStation}
       >
-        {"Try again"}
+        {"Retry this station"}
       </Button>
     </div>
   );

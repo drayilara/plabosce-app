@@ -1,4 +1,7 @@
 import { PropsWithChildren, ReactNode } from "react";
+// Example spinner icon using React Icons:
+// npm install react-icons
+import { FaSpinner } from "react-icons/fa";
 
 interface ButtonProps {
   type?: "submit" | "button" | "reset";
@@ -15,6 +18,14 @@ interface ButtonProps {
   children: ReactNode;
   disabled?: boolean;
   extraStyles?: string;
+
+  // New props for loading state:
+  loading?: boolean;
+  /**
+   * An optional className for your spinner (e.g. text color).
+   * Defaults to 'text-black mr-2' so it appears clearly on any button color.
+   */
+  loadingIconClassName?: string;
 }
 
 const Button = ({
@@ -24,6 +35,8 @@ const Button = ({
   children,
   colorScheme,
   disabled = false,
+  loading = false,
+  loadingIconClassName,
 }: PropsWithChildren<ButtonProps>) => {
   const getColorSchemeStyles = (scheme: string) => {
     switch (scheme) {
@@ -34,7 +47,6 @@ const Button = ({
           border: "",
           hover: "",
         };
-
       case "white":
         return {
           text: "text-[#0c0d00]",
@@ -63,11 +75,22 @@ const Button = ({
 
   return (
     <button
-      className={`max-w-md w-full h-[52px]  text-sm px-3 py-4  rounded-[100px]  justify-center items-center gap-3 flex ${styles.text} ${styles.bg} ${styles.border} ${styles.hover} transition-colors duration-300 ${extraStyles}`}
+      className={`max-w-md w-full h-[52px] text-sm px-3 py-4 rounded-[100px] justify-center items-center gap-3 flex
+        ${styles.text} ${styles.bg} ${styles.border} ${styles.hover}
+        transition-colors duration-300
+        ${extraStyles}`}
       onClick={onClick}
       type={type}
-      disabled={disabled}
+      disabled={disabled || loading} // disabled if loading is true
     >
+      {/* Show spinner if loading is true */}
+      {loading && (
+        <FaSpinner
+          className={`animate-spin ${
+            loadingIconClassName || "text-black mr-2"
+          }`}
+        />
+      )}
       {children}
     </button>
   );

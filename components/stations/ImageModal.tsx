@@ -2,13 +2,13 @@ import React from "react";
 import { DefaultCancelIcon } from "../icons/CancelIcon";
 import { motion } from "framer-motion";
 
-const ImageModal = ({ image, handleCancel, stationDisplay }) => {
+const ImageModal = ({ image, handleCancel, view }) => {
   return (
     <motion.div
       initial={{ y: "100%", opacity: 0 }}
       animate={{
-        y: stationDisplay === "image" ? "0%" : "100%",
-        opacity: stationDisplay === "image" ? 1 : 0,
+        y: view === "image" ? "0%" : "100%",
+        opacity: view === "image" ? 1 : 0,
       }}
       exit={{ y: "100%", opacity: 0 }}
       transition={{

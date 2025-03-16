@@ -4,7 +4,7 @@ import VoiceIcon from "../icons/VoiceIcon";
 import StationsToolTip from "./StationsTooltip";
 import SessionButton from "@/components/stations/SessionButton"
 
-const StationMenu = ({ handleStart, handleVoice, handleStop, state, micPermissionState }) => {
+const StationMenu = ({ handleStart, handleStop, state, micPermissionState }) => {
   return (
       <SessionButton state={state} 
       handleStart={handleStart} 

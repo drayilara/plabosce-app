@@ -32,9 +32,11 @@ const ModuleStationCard = ({ station, moduleId }) => {
     },
   };
 
-  const colorScheme =
-    colorSchemes[station.grade.toLowerCase()] || colorSchemes["not attempted"];
+  const colorScheme = station.attempted ? colorSchemes[station.grade.toLowerCase()] : colorSchemes["not attempted"];
+  
   const router = useRouter();
+
+  console.log(station)
 
   return (
     <div onClick={() => router.push(`/modules/${moduleId}/${station.id}`)} className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer">
@@ -48,7 +50,13 @@ const ModuleStationCard = ({ station, moduleId }) => {
             })}
           </span>
           {station.attempted && (
-            <button className="justify-start items-center flex">
+            <button 
+            onClick={(e) => {
+            e.stopPropagation();
+            router.push(`/past-attempts/${station.id}`);
+          }}
+          className="justify-start items-center flex"
+            >
               <div className="justify-start items-center gap-1 flex">
                 <ClockIcon />
                 <span className="text-[#767676] text-xs font-medium  leading-none">
@@ -66,7 +74,7 @@ const ModuleStationCard = ({ station, moduleId }) => {
         <div
           className={`text-center ${colorScheme.text} text-xs font-medium  leading-none`}
         >
-          {_.capitalize(station.grade)}
+          {station.attempted ? _.capitalize(station.grade) : "Not attempted"}
         </div>
       </div>
     </div>
