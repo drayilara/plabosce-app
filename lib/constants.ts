@@ -3,6 +3,7 @@ import { z } from "zod";
 export const REALTIME_SESSION_URL = "https://api.openai.com/v1/realtime/sessions";
 export const REALTIME_BASE_URL = "https://api.openai.com/v1/realtime"
 export const REALTIME_MODEL = "gpt-4o-realtime-preview-2024-12-17";
+
 export const ASS_OUTPUT_SCHEMA = z
   .object({
     domains: z.array(
@@ -25,6 +26,48 @@ export const ASS_OUTPUT_SCHEMA = z
     ),
   })
   .strict();
+
+
+  export const openaiJsonSchemaForAssOutput = {
+    type: "object",
+    properties: {
+      domains: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            domain: { type: "string" },
+            score: { type: "number" },
+            strengths: {
+              type: "array",
+              items: { type: "string" },
+            },
+            weaknesses: {
+              type: "array",
+              items: { type: "string" },
+            },
+            recommendations: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+          },
+          required: [
+            "domain",
+            "score",
+            "strengths",
+            "weaknesses",
+            "recommendations",
+          ],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["domains"],
+    additionalProperties: false,
+  };
+
 
 
 export const GENERIC_ASS_CRITERIA = {

@@ -1,22 +1,13 @@
 import { useState, useEffect } from "react";
 
-/**
- * A simple countdown timer that starts at initialMinutes * 60,
- * and decrements each second while isSessionActive is true.
- *
- * Returns:
- * - minutes: number
- * - seconds: number
- * - resetTimer: function to manually reset the timer
- */
 export default function useCountdownTimer(
   initialMinutes,
   isSessionActive,
   onExpire
 ) {
   const [timeLeft, setTimeLeft] = useState(initialMinutes * 60);
+  const [isPaused, setIsPaused] = useState(false);
 
-  // Whenever initialMinutes changes (e.g., station changes), reset the time.
   useEffect(() => {
     setTimeLeft(initialMinutes * 60);
   }, [initialMinutes]);
@@ -24,38 +15,47 @@ export default function useCountdownTimer(
   useEffect(() => {
     let timerId;
 
-    if (isSessionActive) {
-      // Start ticking every second
+    if (isSessionActive && !isPaused) {
       timerId = setInterval(() => {
         setTimeLeft((prev) => {
           if (prev <= 1) {
             clearInterval(timerId);
-            // Call onExpire if needed
             if (onExpire) onExpire();
             return 0;
           }
           return prev - 1;
         });
       }, 1000);
-    } else {
-      // If session not active, optionally reset or pause
-      // If you want to keep the last timeLeft, do nothing here.
-      // If you want to reset, uncomment:
-      // setTimeLeft(initialMinutes * 60);
     }
 
-    // Cleanup on unmount or if dependencies change
     return () => {
       if (timerId) clearInterval(timerId);
     };
-  }, [isSessionActive, onExpire, initialMinutes]);
+  }, [isSessionActive, isPaused, onExpire, initialMinutes]);
 
-  // Optional helper to reset back to initialMinutes
-  const resetTimer = () => setTimeLeft(initialMinutes * 60);
+  const resetTimer = () => {
+    setTimeLeft(initialMinutes * 60);
+    setIsPaused(false);
+  };
+  const pauseTimer = () => setIsPaused(true);
+  const resumeTimer = () => setIsPaused(false);
 
-  // Calculate mm:ss
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
-  return { minutes, seconds, resetTimer };
+  const timeSpent = initialMinutes * 60 - timeLeft;
+  const spentMinutes = Math.floor(timeSpent / 60);
+  const spentSeconds = timeSpent % 60;
+  const timeSpentFormatted = `${spentMinutes
+    .toString()
+    .padStart(2, "0")}:${spentSeconds.toString().padStart(2, "0")}`;
+
+  return {
+    minutes,
+    seconds,
+    timeSpent: timeSpentFormatted,
+    resetTimer,
+    pauseTimer,
+    resumeTimer,
+  };
 }

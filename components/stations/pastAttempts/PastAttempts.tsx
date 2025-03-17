@@ -2,24 +2,16 @@ import PreviousIcon from "@/components/icons/PreviousIcon";
 import PastAttemptsCard from "./PastAttemptsCard";
 import PerformanceChart from "./Chart";
 import ChartToggle from "./ChartToggle";
-import { useState } from "react";
 
 const PastAttempts = ({
   handleNavigateBack,
-  attempts = [
-    {
-      name: "Pericard",
-      score: "6",
-      grade: "needs work",
-      date: "Today",
-    },
-  ],
-  weekChartData,
-  monthChartData,
-  toggleChart,
-  setToggleChart,
+  attempts,
+  chartData,
+  mode,
+  setMode,
   handleNavigateToResult,
 }) => {
+  console.log(attempts);
   return (
     <div className="  bg-[#f6f6f6]  min-h-svh">
       <div className="w-full bg-white p-6">
@@ -37,7 +29,7 @@ const PastAttempts = ({
 
         <div className="flex flex-col justify-start items-start gap-1.5 max-w-5xl mx-auto">
           <h3 className="text-[#0c0d00] text-[26px] font-bold ">
-            {attempts[0].name}
+            {attempts[0]?.name}
           </h3>
           <span className="text-[#767676] text-xs font-medium leading-none">
             Showing all history available for this station.
@@ -45,20 +37,20 @@ const PastAttempts = ({
         </div>
         {/*charts */}
         <div className="mt-6 max-w-5xl mx-auto">
-          {toggleChart === "week" && <PerformanceChart data={weekChartData} />}
-          {toggleChart === "month" && (
-            <PerformanceChart data={monthChartData} />
+          {mode === "week" && <PerformanceChart data={chartData} />}
+          {mode === "month" && (
+            <PerformanceChart data={chartData} />
           )}
-          <ChartToggle active={toggleChart} setActive={setToggleChart} />
+          <ChartToggle active={mode} setActive={setMode} />
         </div>
       </div>
 
       <div className="max-lg:px-6 pb-6 mt-4 max-w-5xl mx-auto">
         {attempts.map((attempt, index) => (
           <PastAttemptsCard
-            key={index}
+            key={attempt.session}
             station={attempt}
-            handleNavigate={handleNavigateToResult}
+            handleNavigate={() => handleNavigateToResult(attempt.session)}
           />
         ))}
       </div>

@@ -1,13 +1,13 @@
 import Button from "../shared/Button";
 import { motion } from "framer-motion";
 
-const LabModal = ({ stationDisplay, handleCloseModal }) => {
+const LabModal = ({ view, handleCloseModal, values }) => {
   return (
     <motion.div
       initial={{ y: "100%" }}
       animate={{
         y:
-          stationDisplay === "physical" || stationDisplay === "lab"
+          view === "physical" || view === "lab"
             ? "0%"
             : "100%",
       }}
@@ -20,23 +20,13 @@ const LabModal = ({ stationDisplay, handleCloseModal }) => {
       <div className="w-full max-w-3xl">
         <div className=" flex flex-col justify-start items-center gap-6">
           <h3 className="relative text-center justify-start text-[#0c0d00] text-[26px] font-bold ">
-            Physical findings
+            {view === "lab" ? "Labs" : "Physical Exam"}
           </h3>
-          <div className="relative text-center justify-start text-[#767676] text-sm font-medium  leading-tight">
-            These are the results obtained from the patient after a physical
-            test.
-          </div>
         </div>
-        {stationDisplay === "physical" ? (
-          <div className="flex items-center gap-3 mt-8">
-            <FindingsValue value="120bpm" />
-            <FindingsValue value="90/60mmhg" />
-          </div>
-        ) : stationDisplay === "lab" ? (
-          <div className="flex items-center mt-8">
-            <FindingsValue value="↑ CK-MB (Creatine Kinase-MB)" />
-          </div>
-        ) : null}
+        <div className="flex items-center justify-center gap-3 mt-8 flex-wrap">
+          {values.map(value => <FindingsValue key={value} value={value} />)}
+        </div>
+        
         <Button
           colorScheme={"yellow"}
           extraStyles="font-bold leading-tight my-8 mx-auto"
