@@ -17,6 +17,20 @@ export async function updateUserField(
   return data;
 }
 
+export async function getUserFields(userId: string) {
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("id", userId)
+    .single();
+
+  if (error) {
+    console.error("Error fetching user data:", error);
+    return null;
+  }
+
+  return data;
+}
 
 export async function getModulePageMap(userId) {
   try {
@@ -69,7 +83,6 @@ export async function getModulePageMap(userId) {
   }
 }
 
-
 export async function getStationsMap(moduleId, userId) {
   try {
     // Query the modules table, then join stations and completed_sessions
@@ -93,7 +106,6 @@ export async function getStationsMap(moduleId, userId) {
       .single(); // Expect exactly one module
 
     if (error) throw error;
-
 
     return {
       moduleName: data.name,
@@ -120,7 +132,6 @@ export async function getStationsMap(moduleId, userId) {
         else if (averageScore === 3) grade = "good";
         else if (averageScore === 4) grade = "excellent";
 
-
         return {
           name: station.station_name,
           id: station.station_id,
@@ -135,8 +146,6 @@ export async function getStationsMap(moduleId, userId) {
     return null;
   }
 }
-
-
 
 export async function getStationMap(stationIdString, userId) {
   // 1) Get user's station_time
@@ -159,7 +168,8 @@ export async function getStationMap(stationIdString, userId) {
   //    We also grab the filename from `cms_media`.
   const { data: stationData, error: stationError } = await supabase
     .from("stations")
-    .select(`
+    .select(
+      `
       id,
       station_name,
       metadata_module_id,
@@ -179,7 +189,8 @@ export async function getStationMap(stationIdString, userId) {
       simulation_data_concerns,
       simulation_data_expectations,
       simulation_data_key_information
-    `)
+    `
+    )
     .eq("station_id", stationIdString) // station_id is the TEXT field
     .single();
 
@@ -249,8 +260,7 @@ export async function getStationMap(stationIdString, userId) {
     const filePath = `cms_media/${stationData.cms_media.filename}`;
 
     // For a public bucket:
-    const { data: publicData, error: publicError } = await supabase
-      .storage
+    const { data: publicData, error: publicError } = await supabase.storage
       .from("payload-cms") // your bucket name
       .getPublicUrl(filePath);
 

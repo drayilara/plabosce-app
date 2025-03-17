@@ -3,15 +3,7 @@ import { PropsWithChildren, ReactNode } from "react";
 interface ButtonProps {
   type?: "submit" | "button" | "reset";
   onClick?: () => void;
-  colorScheme:
-    | "yellow"
-    | "light"
-    | "dark"
-    | "gray"
-    | "disabled"
-    | "transparent"
-    | "white"
-    | "mobile-light";
+  colorScheme: "yellow" | "light" | "dark" | "white" | "red";
   children: ReactNode;
   disabled?: boolean;
   extraStyles?: string;
@@ -46,6 +38,13 @@ const Button = ({
         return {
           text: "text-[#0c0d00]",
           bg: "bg-elements-accent",
+          border: "",
+          hover: "",
+        };
+      case "red":
+        return {
+          text: "text-white",
+          bg: "bg-[#e8340b]",
           border: "",
           hover: "",
         };
