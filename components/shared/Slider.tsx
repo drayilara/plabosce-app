@@ -1,10 +1,10 @@
 "use client";
-
-import "swiper/css";
 import Check from "../icons/Check";
-const Slider = ({ options, selected, onClick }) => {
+const Slider = ({ options, selected, onClick, className = "" }) => {
   return (
-    <div className="w-full max-w-md overflow-x-auto flex gap-6 px-4 slider-scrollbar">
+    <div
+      className={`w-full max-w-md overflow-x-auto flex gap-6 px-4 slider-scrollbar ${className}`}
+    >
       {options.map((option, index) => (
         <div
           key={index}

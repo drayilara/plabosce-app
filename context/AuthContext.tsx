@@ -1,18 +1,15 @@
-"use client"
+"use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import supabase from "@/lib/supabaseClient";
+import { useRouter } from "next/navigation";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [user, setUser] = useState(null);
+  const router = useRouter();
 
   useEffect(() => {
     // 1. On mount, check for an existing session
@@ -46,7 +43,6 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
-
   const createUserIfNew = async (newUser) => {
     try {
       const { error } = await supabase.from("users").upsert({
@@ -60,12 +56,26 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const logout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+
+      setSession(null);
+      setUser(null);
+      router.push("/auth/login");
+      console.log("signed out");
+    } catch (error) {
+      console.log("Error logging out:", error);
+    }
+  };
 
   return (
     <AuthContext.Provider
       value={{
         user,
         session,
+        logout,
       }}
     >
       {children}
