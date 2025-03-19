@@ -2,6 +2,7 @@ import LoadingIcon from "@/components/icons/Loading"
 import StartIcon from "@/components/icons/Start"
 
 export default function SessionButton({
+  mock,
   state, // "start" | "loading" | "stop"
   handleStart,
   handleStop,
@@ -49,7 +50,7 @@ export default function SessionButton({
         " bg-[#DAFC08] text-black hover:brightness-110 active:scale-95";
       content = (
         <>
-          <span>Start</span>
+          <span>{mock ? "Start mock" : "Start"}</span>
           <StartIcon />
         </>
       );

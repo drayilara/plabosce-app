@@ -13,8 +13,8 @@ import ImageModal from "@/components/stations/ImageModal";
 import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirmationModal";
 import LabModal from "@/components/stations/LabModal";
 import useMicrophone from "@/hooks/useMic";
-import Result from "@/components/stations/results/Result";
 import getAssessment from "@/lib/getAssessment";
+import getDeduplicatedConversation from  "@/lib/getDeduplicatedConversation"
 
 const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
@@ -73,7 +73,7 @@ const Page = () => {
         user: user.id,
         time: displayTime,
         timeSpent,
-        conversation,
+        conversation: getDeduplicatedConversation(conversation),
       });
       router.push(`/results/${sessionId}`);
     }

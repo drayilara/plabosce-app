@@ -8,57 +8,168 @@ import LabModal from "@/components/stations/LabModal";
 import useWebRTCSession from "@/hooks/useWebRTCSession";
 import FullPageLoading from "@/components/shared/FullPageLoading";
 import { useParams, useRouter } from "next/navigation";
+import { mockData } from "@/lib/constants";
+import useCountdownTimer from "@/hooks/useCountdownTimer";
+import { getStationMap, getStationById } from "@/lib/db/prod";
+import { useAuth } from "@/context/AuthContext";
+import useInstructionCountdownTimer from "@/hooks/useInstructionTimer";
+
+/* TO DO
+1. Remove the start button from subsequent stations when the instruction timer is running
+2. Add a timer ui for the instruction
+3. Add a placeholder ui for the inttruction region when the user has not clicked on the start button for the first station.
+*/
 
 const totalStations = 5;
+const instructionTimeInSecs = 10;
+const stationTimeInMin = 0.4;
 
 const Page = () => {
   const [mockDisplay, setMockDisplay] = useState("station");
   const [showFindings, setShowFindings] = useState(false);
-  const [currentStation, setCurrentStation] = useState(1); // Start at Station 1
-  const [timeLeft, setTimeLeft] = useState(7); // 7-second countdown
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [map, setMap] = useState(null);
   const [isNextStation, setIsNextStation] = useState(false);
+  const [currentStation, setCurrentStation] = useState(1);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [firstStationInfo, setFirstStationInfo] = useState(null);
+  const [isInStructionTimerOn, setIsInstructionTimerOn] = useState(false);
+  const [subsequentStationInfo, setSubsequentStationInfo] = useState(null);
   const router = useRouter();
-  const params = useParams();
-  const mockId = params?.mock;
+  const {mock} = useParams();
+  const { user } = useAuth();
 
   const {
-    stationState,
-    setStationState,
     isSessionActive,
+    stationState,
     startSession,
     stopSession,
     micPermissionState,
     requestMicrophoneAccess,
-    micError,
   } = useWebRTCSession();
 
-  useEffect(() => {
-    if (mockDisplay !== "station") return; // Pause timer if a modal is open, to be removed if necessar
+  const {
+    isTimeExpended,
+    resumeTimer,
+    pauseTimer,
+    timeSpent,
+    resetTimer, 
+    timeLeft
+  } =
+    useCountdownTimer(stationTimeInMin, isSessionActive, undefined);
+  
+  const {
+    timeLeft: instructionTimeLeft,
+    startInstructionTimer,
+    stopInstructionTimer,
+    resetInstructionTimer,
+    isInstructionComplete,
+    isInstructionRunning,
+  } = useInstructionCountdownTimer(instructionTimeInSecs, isInStructionTimerOn);
 
-    if (timeLeft === 0) {
-      if (currentStation < totalStations) {
-        setIsLoading(true); // Show loading state
-        setTimeout(() => {
-          setCurrentStation((prev) => prev + 1);
-          setTimeLeft(7); // Reset timer
-          if (currentStation === 1) {
-            setIsNextStation(true); //for the sliding in animation to happen after the 1st station
-          }
-          setIsLoading(false); // Hide loading state
-        }, 2000); // 2-second loading delay
-      } else {
-        const mockId = 1; //dummyId
-        router.push(`/mocks/${mockId}/${mockId}`);
-      }
+  console.log({instructionTimeLeft})
+
+  useEffect(() => {
+    if (isNextStation) {
+      setCurrentStation((prev) => prev + 1);
+      setIsNextStation(false);
+    }
+  }, [isNextStation]);
+
+  useEffect(() => {
+    if (isTimeExpended) {
+      setIsNextStation(true);
+      resetTimer();
+      stopSession();
+      setMockDisplay("station");
+      setShowFindings(false)
+      resetInstructionTimer()
+
+    }
+  }, [isTimeExpended, resetTimer]);
+
+
+  useEffect(() => {
+    if (!user || !mock) return;
+
+    setIsLoading(true);
+
+    const currentMock = mockData.find((m) => m.id === mock);
+
+    if (!currentMock) {
+      setIsLoading(false);
+      return;
     }
 
-    const timer = setTimeout(() => {
-      setTimeLeft((prev) => prev - 1);
-    }, 1000);
+    const stationObject = currentMock.stations.find(
+      (station) => station.position === currentStation
+    );
 
-    return () => clearTimeout(timer); // Cleanup the timer
-  }, [timeLeft, currentStation, mockDisplay]);
+    if (!stationObject) {
+      setIsLoading(false);
+      return;
+    }
+
+    const fetchStationData = async () => {
+      try {
+        const stationData = await getStationMap(stationObject.station, user.id);
+        const stationInfo = await getStationById(stationObject.station);
+
+         setMap(stationData);
+        if (!hasStarted && currentStation === 1) {
+          setFirstStationInfo(stationInfo);
+        } else {
+          setSubsequentStationInfo(stationInfo);
+          setIsInstructionTimerOn(true)
+        }
+      } catch (error) {
+        console.error("Failed to fetch station data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStationData();
+  }, [user, mock, currentStation]);
+
+  useEffect(() => {
+      if (
+        firstStationInfo &&
+        currentStation === 1 &&
+        !hasStarted &&
+        isInstructionComplete
+      ) {
+        handleAutoStart();
+      }
+  }, [firstStationInfo, currentStation, hasStarted, isInstructionComplete]);
+
+  useEffect(() => {
+    if (
+      subsequentStationInfo &&
+      currentStation > 1 &&
+      isInstructionComplete
+    ) {
+      startSession(subsequentStationInfo);
+      setSubsequentStationInfo(null);
+      setIsInstructionTimerOn(false)
+    }
+  }, [subsequentStationInfo, currentStation, isInstructionComplete]);
+
+
+
+  const handleStartFirstStation  = () => {
+      setIsInstructionTimerOn(true);
+  };
+
+  const handleAutoStart = () => {
+    if (firstStationInfo) {
+      startSession(firstStationInfo);
+      setHasStarted(true);
+      setFirstStationInfo(null);
+    }
+  };
+
+
 
   // Functions for modals
   const openFindings = () => setShowFindings((prev) => !prev);
@@ -67,47 +178,29 @@ const Page = () => {
   const handleLabFindings = () => setMockDisplay("lab");
   const closeModal = () => setMockDisplay("station");
 
-  // Dummy Data
-  const data = {
-    name: `Station ${currentStation}: Emergency Room Consultation`,
-    moduleName: "Trauma Assessment",
-    whereYouAre:
-      "You are in the emergency department of a busy urban hospital.",
-    whoThePatientIs:
-      "A 45-year-old male patient was brought in after a motor vehicle accident.",
-    additionalInfo:
-      "The patient is conscious but complaining of severe chest pain and difficulty breathing.",
-    specialNote: "The patient has a history of hypertension and diabetes.",
-    whatYouMustDo:
-      "Perform a primary trauma survey, assess airway, breathing, and circulation. Order necessary imaging and labs.",
-    imageUrl: "/assets/patient.jpg",
-    labs: [{ name: "Complete Blood Count (CBC)", result: "Pending" }],
-    exams: [
-      { name: "Chest X-ray", result: "Possible rib fractures, pending review" },
-    ],
-  };
 
   return (
     <div className="bg-[#E5E5E5]">
       {/* Mock Station */}
       {mockDisplay === "station" &&
         (isLoading ? (
-          <FullPageLoading text="We are getting some information..." />
+          <FullPageLoading text="We are grabbing the next  station..." />
         ) : (
           <AnimatePresence>
             <MockStation
-              displayTime={timeLeft} // Show countdown timer in the UI
+              mock={true}
+              canShowInstruction={isInstructionRunning || isInstructionComplete}
+              displayTime={timeLeft}
               state={stationState}
-              requestMicrophoneAccess={undefined}
-              micPermissionState={undefined}
-              data={data}
+              requestMicrophoneAccess={requestMicrophoneAccess}
+              micPermissionState={micPermissionState}
+              data={map}
               showFindings={showFindings}
               openFindings={openFindings}
               handleImageFindings={handleImageFindings}
               handleLabFindings={handleLabFindings}
               handlePhysicalFindings={handlePhysicalFindings}
-              handleStart={startSession}
-              handleVoice={undefined}
+              handleStart={handleStartFirstStation}
               handleStop={stopSession}
               currentStation={currentStation}
               totalStations={totalStations}
@@ -121,18 +214,28 @@ const Page = () => {
       <AnimatePresence>
         {mockDisplay === "image" && (
           <ImageModal
-            image="/assets/test2.webp"
+            image={map.imageUrl}
             handleCancel={closeModal}
-            stationDisplay={mockDisplay}
+            view={"image"}
           />
         )}
       </AnimatePresence>
 
-      {/* Lab/Physical Modal */}
       <AnimatePresence>
-        {(mockDisplay === "physical" || mockDisplay === "lab") && (
+        {mockDisplay === "lab" && (
           <LabModal
-            stationDisplay={mockDisplay}
+            values={map.labs}
+            view={"lab"}
+            handleCloseModal={closeModal}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {mockDisplay === "physical" && (
+          <LabModal
+            values={map.exams}
+            view={"physical"}
             handleCloseModal={closeModal}
           />
         )}

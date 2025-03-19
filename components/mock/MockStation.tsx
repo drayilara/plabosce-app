@@ -11,6 +11,8 @@ import StationProgressBar from "./StationProgressBar";
 import { motion } from "framer-motion";
 
 const MockStation = ({
+  mock,
+  canShowInstruction,
   displayTime,
   state,
   requestMicrophoneAccess,
@@ -22,7 +24,6 @@ const MockStation = ({
   handleLabFindings,
   handlePhysicalFindings,
   handleStart,
-  handleVoice,
   handleStop,
   currentStation,
   totalStations,
@@ -57,7 +58,8 @@ const MockStation = ({
       </div>
 
       {/* Middle Content -  scrollable */}
-      <div className="flex-grow overflow-y-scroll w-full max-lg:p-6 py-6 flex justify-center scrollbar-hide">
+      {canShowInstruction &&
+        (<div className="flex-grow overflow-y-scroll w-full max-lg:p-6 py-6 flex justify-center scrollbar-hide">
         <div className="w-full max-w-5xl relative md:flex md:flex-col md:items-center">
           <div className="flex flex-col items-end">
             <div className="h-[26px] pl-2 pr-3 py-1 bg-white rounded-tl-2xl rounded-tr-2xl justify-start items-center gap-0.5 flex">
@@ -128,20 +130,22 @@ const MockStation = ({
               />
             </div>
           )}
-          <MicrophoneAccessModal
+        </div>
+      </div>
+      )}
+
+      <MicrophoneAccessModal
             micPermissionState={micPermissionState}
             onRequestAccess={requestMicrophoneAccess}
           />
-        </div>
-      </div>
 
       {/* Bottom Fixed Section */}
       <div className="w-full flex flex-col items-center mb-[50px]">
         <StationMenu
           micPermissionState={micPermissionState}
           state={state}
+          mock={mock}
           handleStart={handleStart}
-          handleVoice={handleVoice}
           handleStop={handleStop}
         />
       </div>
