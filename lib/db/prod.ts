@@ -515,3 +515,12 @@ export async function getCompletedSessionsForStation(userId, stationId) {
   return data;
 }
 
+export async function getMocksCompletedByUser(userId) {
+  const { data, error } = await supabase
+    .from("users")
+    .select("mocks")
+    .eq("id", userId)
+    .single();
+  if (error) console.log(error);
+  return data.mocks;
+}

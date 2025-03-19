@@ -4,28 +4,31 @@ import RightArrow from "../icons/RightArrow";
 const MocksCard = ({ mock, navigateToMock }) => {
   return (
     <div
-      onClick={() => navigateToMock(mock.mockNo)}
+      onClick={() => navigateToMock(mock.id)}
       className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer"
     >
       <div className="justify-start items-center gap-2.5  flex">
         <div className="w-9 h-9 rounded-full bg-[#F6F6F6]"></div>
         <div className="flex-col justify-center items-start gap-0.5 flex">
           <span className="text-[#0c0d00] text-sm font-medium  leading-tight capitalize">
-            Mock #{mock.mockNo}
+            {mock.label}
           </span>
 
-          <button className="justify-start items-center flex">
-            <div className="justify-start items-center gap-1 max-xsm:gap-0.5 flex">
-              <AiIcon />
-              <span className="text-[#767676] text-xs font-medium  leading-none max-xsm:text-[10px]">
-                View performance
-              </span>
-            </div>
-            <RightArrow />
-          </button>
+          {mock.completed && (
+            <button className="justify-start items-center flex">
+              <div className="justify-start items-center gap-1 max-xsm:gap-0.5 flex">
+                <AiIcon />
+                <span className="text-[#767676] text-xs font-medium  leading-none max-xsm:text-[10px]">
+                  View performance
+                </span>
+              </div>
+              <RightArrow />
+            </button>
+          )
+          }
         </div>
       </div>
-      {mock.state.toLowerCase() === "complete" && (
+      {mock.completed && (
         <div className="flex justify-center items-center gap-1">
           <CompletedCircle />
           <span className="text-center  text-[#00aa4b] text-xs max-xsm:text-[10px] font-medium leading-none">
@@ -33,7 +36,7 @@ const MocksCard = ({ mock, navigateToMock }) => {
           </span>
         </div>
       )}
-      {mock.state.toLowerCase() === "not started" && (
+      {!mock.completed && (
         <div
           data-type="Not started"
           className=" px-1 py-0.5 bg-neutral-50 rounded-md outline outline-[0.50px] outline-offset-[-0.50px] outline-[#eeeeee] inline-flex justify-center items-center text-[#767676] text-xs  max-xsm:text-[10px] font-medium"

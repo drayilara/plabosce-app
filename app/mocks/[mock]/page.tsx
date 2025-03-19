@@ -9,7 +9,7 @@ import useWebRTCSession from "@/hooks/useWebRTCSession";
 import FullPageLoading from "@/components/shared/FullPageLoading";
 import { useParams, useRouter } from "next/navigation";
 
-const totalStations = 16;
+const totalStations = 5;
 
 const Page = () => {
   const [mockDisplay, setMockDisplay] = useState("station");

@@ -117,3 +117,31 @@ export const weeklyTargets = [
     color: "bg-black",
   },
 ];
+
+
+export const mockData = [
+  {
+    id: "mock_one",
+    label: "Mock #1",
+    stations: [
+      { station: "STN-CBO826CE", mock_id: "mock_one", module: 7 },
+      { station: "STN-033CZC3R", mock_id: "mock_one", module: 9 },
+      { station: "STN-GZ15NSL3", mock_id: "mock_one", module: 9 },
+      { station: "STN-CIL6H6FJ", mock_id: "mock_one", module: 9 },
+      { station: "STN-JW5PODQT", mock_id: "mock_one", module: 8 },
+    ],
+    completed: false,
+  },
+  {
+    id: "mock_two",
+    label: "Mock #2",
+    stations: [
+      { station: "STN-CZJR2G4F", mock_id: "mock_two", module: 7 },
+      { station: "STN-5BTC0R1O", mock_id: "mock_two", module: 8 },
+      { station: "STN-807GPQMY", mock_id: "mock_two", module: 7 },
+      { station: "STN-UATGSH0N", mock_id: "mock_two", module: 8 },
+      { station: "STN-KBH494QE", mock_id: "mock_two", module: 7 },
+    ],
+    completed: false,
+  }
+];
