@@ -75,7 +75,7 @@ const Page = () => {
         timeSpent,
         conversation: getDeduplicatedConversation(conversation),
       });
-      router.push(`/results/${sessionId}`);
+      router.push(`/results/${sessionId}?isMockStation=false`);
     }
   };
 

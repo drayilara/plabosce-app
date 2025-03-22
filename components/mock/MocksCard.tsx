@@ -1,10 +1,10 @@
 import { CompletedCircle } from "../icons/ProgressCircle";
 import RightArrow from "../icons/RightArrow";
 
-const MocksCard = ({ mock, navigateToMock }) => {
+const MocksCard = ({ mock, navigateToMock, navigateToResult }) => {
   return (
     <div
-      onClick={() => navigateToMock(mock.id)}
+      onClick={() => navigateToMock(mock)}
       className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer"
     >
       <div className="justify-start items-center gap-2.5  flex">
@@ -15,7 +15,7 @@ const MocksCard = ({ mock, navigateToMock }) => {
           </span>
 
           {mock.completed && (
-            <button className="justify-start items-center flex">
+            <button onClick={(e) => navigateToResult(e, mock.id)} className="justify-start items-center flex">
               <div className="justify-start items-center gap-1 max-xsm:gap-0.5 flex">
                 <AiIcon />
                 <span className="text-[#767676] text-xs font-medium  leading-none max-xsm:text-[10px]">

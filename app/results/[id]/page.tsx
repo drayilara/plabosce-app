@@ -1,6 +1,6 @@
 "use client";
-
-import { useRouter, useParams } from "next/navigation";
+import { Suspense } from "react";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import Result from "@/components/stations/results/Result";
@@ -9,19 +9,23 @@ import {getResult, updateResult} from "@/lib/db/prod";
 import transformCompletedSession from "@/lib/transformResult";
 
 
-const Page = () => {
+
+const PageContent = () => {
   const [resultDisplay, setResultDisplay] = useState("result");
   const [text, setText] = useState("");
   const [showPerformance, setShowPerformance] = useState(true);
   const [performanceObject, setPerformanceObject] = useState(null);
   const [detailHeading, setDetailHeading] = useState("");
   const [data, setData] = useState(null);
-  const {id} = useParams();
+  const { id } = useParams();
+  const searchParams = useSearchParams();
+  const isMockStation = searchParams.get("isMockStation")
+  const sessionTable = isMockStation === "true" ? "mock_sessions" : "completed_sessions";
 
 
   useEffect(() => {
     const mapData = async () => {
-      const result = await getResult(id);
+      const result = await getResult(id, sessionTable);
       const transformedData = transformCompletedSession(result)
       console.log("transformedData: ", transformedData);
       setData(transformedData);
@@ -36,7 +40,7 @@ const Page = () => {
   useEffect(() => {
    const handler = setTimeout(async () => {
       if (!id) return;
-      await updateResult(id, text);
+      await updateResult(id, text, sessionTable);
     }, 100);
 
     return () => clearTimeout(handler);
@@ -118,4 +122,10 @@ const Page = () => {
   );
 };
 
-export default Page;
+export default function Page() {
+  return (
+    <Suspense fallback={<div>Loading search params...</div>}>
+      <PageContent />
+    </Suspense>
+  );
+}

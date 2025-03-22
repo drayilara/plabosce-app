@@ -68,8 +68,8 @@ export async function POST(req: NextRequest) {
 
         const timeEnd = performance.now();
         console.log(`Call to complete assessment took ${(timeEnd - timeStart)/1000} seconds`);      
-        await addUniqueMockForUser(payload[0].user, payload[0].mock);
-        return NextResponse.json({ session_ids }, { status: 200 });
+        await addUniqueMockForUser(payload[0].user, payload[0].mock, session_ids);
+        return NextResponse.json({ done: true }, { status: 200 });
       }
       default: {
         const { station, module, time, conversation, user, timeSpent } = payload;

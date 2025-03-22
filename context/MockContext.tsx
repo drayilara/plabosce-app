@@ -80,6 +80,7 @@ export function MockProvider({ children }) {
 
       // Append the assessment data for the current station before moving on.
       const currentMock = mockData.find((m) => m.id === mock);
+
       const stationObject = currentMock?.stations.find(
         (station) => station.position === currentStation
       );
@@ -93,7 +94,7 @@ export function MockProvider({ children }) {
           conversation: conversation,
           user: user?.id,
           timeSpent: timeSpent,
-          mock_id: mock,
+          mock,
         },
       ]);
 
@@ -106,35 +107,35 @@ export function MockProvider({ children }) {
     }
   }, [isTimeExpended, resetTimer, stopSession, resetInstructionTimer]);
 
-  // Fetch station data and set info accordingly
-  useEffect(() => {
+ useEffect(() => {
     if (!user || !mock) return;
-
-    if (currentStation > totalStations) {
-        console.log("sending mock assessment...: ", assessmentData);
-
-        stopSession();
-        setIsLoading(false);
-        return;
-      }
-
-    setIsLoading(true);
-    const currentMock = mockData.find((m) => m.id === mock);
-    if (!currentMock) {
-      setIsLoading(false);
-      return;
-    }
-
-    const stationObject = currentMock.stations.find(
-      (station) => station.position === currentStation
-    );
-
-    if (!stationObject) {
-      setIsLoading(false);
-      return;
-    }
     const fetchStationData = async () => {
       try {
+        if (currentStation > totalStations) {
+            console.log("sending mock assessment...: ", assessmentData);
+            setMockDisplay("loadingMockResult");
+            await getAssessment(assessmentData);
+            stopSession();
+            setIsLoading(false);
+            router.push(`/mocks/result/${mock}`);
+          }
+
+        setIsLoading(true);
+        const currentMock = mockData.find((m) => m.id === mock);
+        if (!currentMock) {
+          setIsLoading(false);
+          return;
+        }
+
+        const stationObject = currentMock.stations.find(
+          (station) => station.position === currentStation
+        );
+
+        if (!stationObject) {
+          setIsLoading(false);
+          return;
+        }
+        
         const stationData = await getStationMap(stationObject.station, user.id);
         const stationInfo = await getStationById(stationObject.station);
         setMap(stationData);
@@ -152,6 +153,8 @@ export function MockProvider({ children }) {
     };
     fetchStationData();
   }, [user, mock, currentStation, hasStarted]);
+
+
 
   // Auto-start for the first station when instruction timer completes
   useEffect(() => {

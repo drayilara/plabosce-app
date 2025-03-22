@@ -65,7 +65,7 @@ const Page = () => {
 
   return (
     <div className="bg-[#E5E5E5]">
-      {/* Mock Station */}
+      {mockDisplay === "loadingMockResult" && <FullPageLoading text="Hang tight, we are getting your result.." />}
       {mockDisplay === "station" &&
         (isLoading ? (
           <FullPageLoading text="We are grabbing the next  station..." />

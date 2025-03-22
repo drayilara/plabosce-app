@@ -398,9 +398,9 @@ export async function insertCompletedSession(
 }
 
 
-export async function getResult(sessionId) {
+export async function getResult(sessionId, table) {
   const { data, error } = await supabase
-    .from('completed_sessions')
+    .from(table)
     .select(`
       *,
       stations ( station_name, station_id ),
@@ -414,9 +414,9 @@ export async function getResult(sessionId) {
   return data;
 }
 
-export async function updateResult(sessionId, text) {
+export async function updateResult(sessionId, text, table) {
   const { data, error } = await supabase
-      .from("completed_sessions")
+      .from(table)
       .update({ notes: text })
       .eq("id", sessionId);
 
@@ -505,27 +505,56 @@ export async function getCompletedSessionsForStation(userId, stationId) {
 export async function getMocksCompletedByUser(userId) {
   const { data, error } = await supabase
     .from("users")
-    .select("mocks")
+    .select("mocks_and_sessions")
     .eq("id", userId)
     .single();
   if (error) console.log(error);
-  return data.mocks;
+  return data?.mocks_and_sessions;
 }
 
 
-export async function addUniqueMockForUser(userId, mock) {
+
+export async function addUniqueMockForUser(userId, mock, sessions) {
   const { data, error } = await supabase
     .from("users")
-    .select("mocks")
+    .select("mocks_and_sessions")
     .eq("id", userId)
     .single();
   if (error) throw error;
-  const currentMocks = data?.mocks || [];
-  if (currentMocks.includes(mock)) return;
-  const newMocks = [...currentMocks, mock];
+  const currentEntries = data?.mocks_and_sessions || [];
+  if (currentEntries.some((entry) => entry.mock === mock)) return;
+  const newEntries = [...currentEntries, { mock, sessions }];
   const { error: updateError } = await supabase
     .from("users")
-    .update({ mocks: newMocks })
+    .update({ mocks_and_sessions: newEntries })
     .eq("id", userId);
   if (updateError) throw updateError;
+}
+
+export async function getSessionsForMock(userId, mockId) {
+  const { data, error } = await supabase
+    .from("users")
+    .select("mocks_and_sessions")
+    .eq("id", userId)
+    .single();
+    
+  if (error) throw error;
+  
+  const entries = data?.mocks_and_sessions || [];
+  const entry = entries.find((item) => item.mock === mockId);
+  return entry ? entry.sessions : [];
+}
+
+export async function getMockSessionsRecords(sessionIds) {
+  const { data, error } = await supabase
+    .from("mock_sessions")
+    .select("*, station:stations(metadata_diagnosis)")
+    .in("id", sessionIds);
+    
+  if (error) throw error;
+  
+  return data.map(record => ({
+    ...record,
+    diagnosis: record.station ? record.station.metadata_diagnosis : null
+  }));
 }
