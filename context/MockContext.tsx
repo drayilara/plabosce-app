@@ -7,16 +7,18 @@ import { mockData } from "@/lib/constants";
 import { useAuth } from "@/context/AuthContext";
 import { getStationMap, getStationById } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
+import getAssessment from "@/lib/getAssessment";
 
 const MockContext = createContext(null);
-const instructionTimeInSecs = 10;
-const stationTimeInMin = 0.4;
+const instructionTimeInSecs = 2;
+const stationTimeInMin = 0.1;
+const totalStations = 5;
 /* 
 TO DO:
 - effect bug that resets state on tabbing
 - first station fetching twice
 - assessment
-
+{ station, module, 8min, conversation, user, timeSpent, mock_id } for each station
 */
 export function MockProvider({ children }) {
   // States used in your page
@@ -30,6 +32,7 @@ export function MockProvider({ children }) {
   const [firstStationInfo, setFirstStationInfo] = useState(null);
   const [isInStructionTimerOn, setIsInstructionTimerOn] = useState(false);
   const [subsequentStationInfo, setSubsequentStationInfo] = useState(null);
+  const [assessmentData, setAssessmentData] = useState([]);
 
   const router = useRouter();
   const { mock } = useParams();
@@ -37,6 +40,7 @@ export function MockProvider({ children }) {
 
   const {
     isSessionActive,
+    conversation,
     stationState,
     startSession,
     stopSession,
@@ -73,6 +77,26 @@ export function MockProvider({ children }) {
   // When the session timer expires, prepare to move to the next station
   useEffect(() => {
     if (isTimeExpended) {
+
+      // Append the assessment data for the current station before moving on.
+      const currentMock = mockData.find((m) => m.id === mock);
+      const stationObject = currentMock?.stations.find(
+        (station) => station.position === currentStation
+      );
+
+      setAssessmentData((prev) => [
+        ...prev,
+        {
+          station: stationObject?.station,
+          module: stationObject?.module,
+          time: 8, 
+          conversation: conversation,
+          user: user?.id,
+          timeSpent: timeSpent,
+          mock_id: mock,
+        },
+      ]);
+
       setIsNextStation(true);
       resetTimer();
       stopSession();
@@ -84,8 +108,15 @@ export function MockProvider({ children }) {
 
   // Fetch station data and set info accordingly
   useEffect(() => {
-      if (!user || !mock) return;
-      
+    if (!user || !mock) return;
+
+    if (currentStation > totalStations) {
+        console.log("sending mock assessment...: ", assessmentData);
+
+        stopSession();
+        setIsLoading(false);
+        return;
+      }
 
     setIsLoading(true);
     const currentMock = mockData.find((m) => m.id === mock);
@@ -93,9 +124,11 @@ export function MockProvider({ children }) {
       setIsLoading(false);
       return;
     }
+
     const stationObject = currentMock.stations.find(
       (station) => station.position === currentStation
     );
+
     if (!stationObject) {
       setIsLoading(false);
       return;

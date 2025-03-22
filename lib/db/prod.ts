@@ -1,4 +1,4 @@
-import supabase from "@/lib/supabaseClient";
+import {supabase, supabaseAdmin} from "@/lib/supabaseClient";
 
 export async function updateUserField(
   userId: string,
@@ -345,67 +345,54 @@ export async function insertCompletedSession(
   moduleId,
   stationId,
   time,
-  conversationData = []
+  mock = undefined,
+  conversationData = [],
+  where = "completed_sessions"
 ) {
   try {
-    // 1. Parse the JSON string
     const parsedData = apiResponse;
-
-    // 2. Extract domain objects
-    const ipsData  = parsedData.domains.find(d => d.domain === 'Interpersonal Skills') || {};
-    const dataGData = parsedData.domains.find(d => d.domain === 'Data Gathering') || {};
-    const mgtData  = parsedData.domains.find(d => d.domain === 'Management') || {};
-
-    // 3. Calculate total score
+    const ipsData = parsedData.domains.find((d) => d.domain === 'Interpersonal Skills') || {};
+    const dataGData = parsedData.domains.find((d) => d.domain === 'Data Gathering') || {};
+    const mgtData = parsedData.domains.find((d) => d.domain === 'Management') || {};
     const totalScore = Math.round((ipsData.score || 0) + (dataGData.score || 0) + (mgtData.score || 0));
 
-    // 4. Insert record
+    const insertObj = {
+      user: userId,
+      module: moduleId,
+      station: stationId,
+      total: totalScore,
+      ips_score: ipsData.score || 0,
+      data_g_score: dataGData.score || 0,
+      mgt_score: mgtData.score || 0,
+      ips_strength: ipsData.strengths || [],
+      ips_weakness: ipsData.weaknesses || [],
+      ips_recommendation: ipsData.recommendations || [],
+      data_g_strength: dataGData.strengths || [],
+      data_g_weakness: dataGData.weaknesses || [],
+      data_g_recommendation: dataGData.recommendations || [],
+      mgt_strength: mgtData.strengths || [],
+      mgt_weakness: mgtData.weaknesses || [],
+      mgt_recommendation: mgtData.recommendations || [],
+      conversation: conversationData,
+      time: time,
+    };
+
+    if (mock !== undefined) {
+      insertObj.mock_id = mock;
+    }
+
     const { data, error } = await supabase
-      .from('completed_sessions')
-      .insert([
-        {
-          user: userId,
-          module: moduleId,
-          station: stationId,
-          total: totalScore,
-
-          // Domain scores
-          ips_score:  ipsData.score || 0,
-          data_g_score: dataGData.score || 0,
-          mgt_score:  mgtData.score || 0,
-
-          // IPS
-          ips_strength: ipsData.strengths || [],
-          ips_weakness: ipsData.weaknesses || [],
-          ips_recommendation: ipsData.recommendations || [],
-
-          // Data Gathering
-          data_g_strength: dataGData.strengths || [],
-          data_g_weakness: dataGData.weaknesses || [],
-          data_g_recommendation: dataGData.recommendations || [],
-
-          // Management
-          mgt_strength: mgtData.strengths || [],
-          mgt_weakness: mgtData.weaknesses || [],
-          mgt_recommendation: mgtData.recommendations || [],
-
-          // Optional fields
-          conversation: conversationData,
-
-          // Example: manually supplied time or any other field
-          time: time,
-        }
-      ])
-      .select('id');
+      .from(where)
+      .insert([insertObj])
+      .select("id");
 
     if (error) {
       throw new Error(`Error inserting row: ${error.message}`);
     }
 
-    // Return the inserted row’s ID
     return data?.[0]?.id;
   } catch (err) {
-    console.error('Failed to insert completed session:', err);
+    console.error("Failed to insert completed session:", err);
     throw err;
   }
 }
@@ -523,4 +510,22 @@ export async function getMocksCompletedByUser(userId) {
     .single();
   if (error) console.log(error);
   return data.mocks;
+}
+
+
+export async function addUniqueMockForUser(userId, mock) {
+  const { data, error } = await supabase
+    .from("users")
+    .select("mocks")
+    .eq("id", userId)
+    .single();
+  if (error) throw error;
+  const currentMocks = data?.mocks || [];
+  if (currentMocks.includes(mock)) return;
+  const newMocks = [...currentMocks, mock];
+  const { error: updateError } = await supabase
+    .from("users")
+    .update({ mocks: newMocks })
+    .eq("id", userId);
+  if (updateError) throw updateError;
 }
