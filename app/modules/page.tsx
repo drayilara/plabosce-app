@@ -2,7 +2,7 @@
 import Modules from "@/components/modules/Modules";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import supabase from "@/lib/supabaseClient";
+import {supabase} from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import {getModulePageMap} from "@/lib/db/prod";
 import FullPageLoading from "@/components/shared/FullPageLoading";
