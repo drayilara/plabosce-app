@@ -1,4 +1,4 @@
-import {supabase, supabaseAdmin} from "@/lib/supabaseClient";
+import {supabase} from "@/lib/supabaseClient";
 
 export async function updateUserField(
   userId: string,
@@ -255,10 +255,14 @@ export async function getStationMap(stationIdString, userId) {
 
   // 6) Build a public URL for the file if filename exists
   let imageUrl = null;
+  /* @ts-ignore */
   if (stationData.cms_media?.filename) {
+    /* @ts-ignore */
     const filePath = `cms_media/${stationData.cms_media.filename}`;
 
     // For a public bucket:
+
+    /* @ts-ignore */
     const { data: publicData, error: publicError } = await supabase.storage
       .from("payload-cms") // your bucket name
       .getPublicUrl(filePath);
@@ -281,6 +285,7 @@ export async function getStationMap(stationIdString, userId) {
     diagnosis: stationData.metadata_diagnosis,
     knowledge: stationData.metadata_knowledge,
     imageId: stationData.metadata_images_id,
+    /* @ts-ignore */
     imageName: stationData.cms_media?.filename ?? null,
     vetoCriteria: stationData.metadata_veto_veto_criteria,
     vetoScore: stationData.metadata_veto_max_veto_score,
@@ -378,6 +383,7 @@ export async function insertCompletedSession(
     };
 
     if (mock !== undefined) {
+      /* @ts-ignore */
       insertObj.mock_id = mock;
     }
 
