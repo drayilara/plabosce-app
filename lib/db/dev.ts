@@ -1,9 +1,9 @@
-import supabaseClient from "@/lib/supabaseClient";
+import {supabase} from "@/lib/supabaseClient";
 
 
 export async function getAllStations() {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabase
       .from("stations")
       .select(`
         station_id,
@@ -50,7 +50,7 @@ export async function getAllStations() {
 
 export async function getStationForAssessment(stationId: string) {
   // 1. Query the `stations` table, plus all related child tables
-  const { data, error } = await supabaseClient
+  const { data, error } = await supabase
     .from("stations")
     .select(
       `

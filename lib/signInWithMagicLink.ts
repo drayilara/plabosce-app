@@ -1,4 +1,4 @@
-import supabase from "./supabaseClient";
+import {supabase} from "./supabaseClient";
 
 export default async function signInWithMagicLink(email) {
   const { error, data } = await supabase.auth.signInWithOtp({ 

@@ -21,10 +21,10 @@ const EndMockConfirmationModal = ({
       <div className="w-full max-w-3xl">
         <div className=" flex flex-col justify-start items-center gap-6">
           <h3 className="relative text-center justify-start text-[#0c0d00] text-[26px] font-bold ">
-            End mock?
+            End mock
           </h3>
           <div className="relative text-center justify-start text-[#767676] text-sm font-medium  leading-tight">
-            Terminating the mock early result in the forfeiture of your scores.
+            This mock will not be scored until you complete all stations.
           </div>
         </div>
 

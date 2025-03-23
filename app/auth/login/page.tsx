@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import signInWithMagicLink from "@/lib/signInWithMagicLink";
 import {toast} from "react-hot-toast";
-import supabase from "@/lib/supabaseClient";
+import {supabase} from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 
 const Page = () => {
