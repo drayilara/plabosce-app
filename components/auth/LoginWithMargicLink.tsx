@@ -17,7 +17,7 @@ const LoginWithMagicLink = ({
       <div className="text-center text-[#0c0d00] text-sm leading-tight">
         Practice smarter, boost your confidence, and ace the exam with Plabosce.
       </div>
-      <div className="flex justify-between items-center h-[43px] mt-10 w-full">
+      {/* <div className="flex justify-between items-center h-[43px] mt-10 w-full">
         <input
           {...register("email", {
             required: "Email is required",
@@ -39,7 +39,7 @@ const LoginWithMagicLink = ({
         onClick={handleSubmit}
       >
         Send magic link
-      </Button>
+      </Button> */}
     </form>
   );
 };

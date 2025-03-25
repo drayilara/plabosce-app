@@ -7,7 +7,7 @@ const Login = ({ register, fieldPopulated, errors, handleSubmit, handleClear, si
   return (
     <AuthAndOnboardingLayout>
       <section className="flex flex-col justify-between items-center h-full px-[24px] pt-[64px] pb-[16px]">
-        <div>
+        <div className="flex flex-col items-center justify-center gap-[100px]">
           <LoginWithMagicLink
             handleClear={handleClear}
             register={register}
@@ -15,9 +15,9 @@ const Login = ({ register, fieldPopulated, errors, handleSubmit, handleClear, si
             errors={errors}
             handleSubmit={handleSubmit}
           />
-          <span className=" justify-center items-center flex text-center text-[#9896b1] text-xs  leading-none my-3">
+          {/* <span className=" justify-center items-center flex text-center text-[#9896b1] text-xs  leading-none my-3">
             OR
-          </span>
+          </span> */}
           <LoginWithGoogle signInWithGoogle={signInWithGoogle} />
         </div>
         <TermsAndPolicy />
