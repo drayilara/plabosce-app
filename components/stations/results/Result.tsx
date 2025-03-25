@@ -8,6 +8,7 @@ import IpsHandIcon, {
 import CountDown from "@/components/icons/Countdown";
 import Button from "@/components/shared/Button";
 import _ from "lodash";
+import { useRouter } from "next/navigation";
 
 const Result = ({
   station,
@@ -25,11 +26,16 @@ const Result = ({
   handleManagement,
 }) => {
   const maxChars = 500;
+
+  const router = useRouter();
   return (
     <div className=" bg-white bg-[url('/assets/celebration.svg')] bg-contain bg-no-repeat p-6 ">
-      <section className="flex justify-center items-center mb-[45px] max-w-5xl w-full mx-auto">
-        <div className="w-9 h-9"></div>
+      <section className="flex justify-between items-center mb-[45px] w-full mx-auto">
+        <button onClick={() => router.back()}>
+          <BackIcon />
+        </button>
         <h3 className="text-[#0c0d00] text-xl font-bold">Results</h3>
+        <div className="w-9 h-9"></div>
       </section>
       <section className="self-stretch flex flex-col justify-center gap-2 w-full">
         <div className="flex flex-col justify-center items-center">
@@ -125,5 +131,16 @@ const Result = ({
     </div>
   );
 };
+
+
+const BackIcon = () => {
+  return (
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0.5" y="0.5" width="35" height="35" rx="17.5" fill="white"/>
+    <rect x="0.5" y="0.5" width="35" height="35" rx="17.5" stroke="#EFEFEF"/>
+    <path d="M24.5625 18.6429L11.4375 18.6429M11.4375 18.6429L17.0625 24.2679M11.4375 18.6429L17.0625 13.0179" stroke="#777777" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  )
+}
 
 export default Result;

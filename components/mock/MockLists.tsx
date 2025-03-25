@@ -2,7 +2,12 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 import PreviousIcon from "../icons/PreviousIcon";
 import MocksCard from "./MocksCard";
 
-const MockLists = ({ handleNavigateBack, mocks, navigateToMock }) => {
+const MockLists = ({
+  handleNavigateBack,
+  mocks,
+  navigateToMock,
+  navigateToResult,
+}) => {
   return (
     <DashboardLayout navItemActive={"mocks"}>
       <div className="bg-[#f6f6f6]  w-full h-full flex flex-col">
@@ -21,7 +26,12 @@ const MockLists = ({ handleNavigateBack, mocks, navigateToMock }) => {
         </div>
         <div className="max-lg:px-6 pb-6 flex flex-col gap-3 max-w-5xl mx-auto w-full  overflow-y-scroll scrollbar-hide">
           {mocks.map((item, idx) => (
-            <MocksCard key={idx} mock={item} navigateToMock={navigateToMock} />
+            <MocksCard
+              key={idx}
+              mock={item}
+              navigateToMock={navigateToMock}
+              navigateToResult={navigateToResult}
+            />
           ))}
         </div>
       </div>

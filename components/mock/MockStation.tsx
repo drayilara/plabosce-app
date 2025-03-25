@@ -1,16 +1,15 @@
-import AIIcon from "../icons/AIIcon";
-import PreviousIcon from "../icons/PreviousIcon";
 import _ from "lodash";
-
 import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
-import CountDown from "../icons/Countdown";
-import FindingsLine from "../stations/FindingsLine";
-import Findings from "../stations/Findings";
 import StationMenu from "../stations/StationMenu";
 import StationProgressBar from "./StationProgressBar";
+import InstructionContainer from "./Instruction";
 import { motion } from "framer-motion";
 
 const MockStation = ({
+  mock,
+  instructionTimeLeft,
+  removeStartButton,
+  canShowInstruction,
   displayTime,
   state,
   requestMicrophoneAccess,
@@ -18,11 +17,11 @@ const MockStation = ({
   data,
   showFindings,
   openFindings,
+  hideFindingsToggler,
   handleImageFindings,
   handleLabFindings,
   handlePhysicalFindings,
   handleStart,
-  handleVoice,
   handleStop,
   currentStation,
   totalStations,
@@ -57,91 +56,39 @@ const MockStation = ({
       </div>
 
       {/* Middle Content -  scrollable */}
-      <div className="flex-grow overflow-y-scroll w-full max-lg:p-6 py-6 flex justify-center scrollbar-hide">
-        <div className="w-full max-w-5xl relative md:flex md:flex-col md:items-center">
-          <div className="flex flex-col items-end">
-            <div className="h-[26px] pl-2 pr-3 py-1 bg-white rounded-tl-2xl rounded-tr-2xl justify-start items-center gap-0.5 flex">
-              <CountDown />
-              <div className="text-center text-[#0c0d00] text-xs font-bold leading-none">
-                {displayTime}
-              </div>
-            </div>
-            <div className="w-full max-w-lg p-3 bg-white rounded-tl-2xl rounded-bl-2xl rounded-br-2xl flex-col justify-start items-start gap-4 flex">
-              <span className="text-[#767676] text-xs font-medium leading-none">
-                Instructions
-              </span>
-              <div className="w-8 h-8 rounded-full bg-[#F6F6F6]"></div>
-              <div className="space-y-2">
-                <div className="space-y-1">
-                  <h5>Where You Are</h5>
-                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm  leading-tight">
-                    {whereYouAre}
-                  </p>
-                </div>
+      <InstructionContainer
+        canShowInstruction={canShowInstruction}
+        displayTime={displayTime}
+        whereYouAre={whereYouAre}
+        whoThePatientIs={whoThePatientIs}
+        additionalInfo={additionalInfo}
+        specialNote={specialNote}
+        whatYouMustDo={whatYouMustDo}
+        showFindings={showFindings}
+        openFindings={openFindings}
+        hideFindingsToggler={hideFindingsToggler}
+        labs={labs}
+        exams={exams}
+        imageUrl={imageUrl}
+        handleImageFindings={handleImageFindings}
+        handleLabFindings={handleLabFindings}
+        handlePhysicalFindings={handlePhysicalFindings}
+        instructionTimeLeft={instructionTimeLeft}
+      />
 
-                <div className="space-y-1">
-                  <h5>Who the patient is</h5>
-                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
-                    {whoThePatientIs}
-                  </p>
-                </div>
-
-                <div className="space-y-1">
-                  <h5>Additional Information</h5>
-                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
-                    {additionalInfo}
-                  </p>
-                </div>
-
-                <div className="space-y-1">
-                  <h5>Special Note</h5>
-                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
-                    {specialNote || "None"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="self-stretch space-y-1">
-                <div className="flex items-center gap-1">
-                  <AIIcon />
-                  <h5>What You Must Do</h5>
-                </div>
-                <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
-                  {whatYouMustDo}
-                </p>
-              </div>
-            </div>
-          </div>
-          <FindingsLine
-            showFindings={showFindings}
-            openFindings={openFindings}
-          />
-          {showFindings && (
-            <div className="w-full items-center justify-center flex">
-              <Findings
-                labs={labs}
-                exams={exams}
-                imageUrl={imageUrl}
-                handleImageFindings={handleImageFindings}
-                handleLabFindings={handleLabFindings}
-                handlePhysicalFindings={handlePhysicalFindings}
-              />
-            </div>
-          )}
-          <MicrophoneAccessModal
-            micPermissionState={micPermissionState}
-            onRequestAccess={requestMicrophoneAccess}
-          />
-        </div>
-      </div>
+      <MicrophoneAccessModal
+        micPermissionState={micPermissionState}
+        onRequestAccess={requestMicrophoneAccess}
+      />
 
       {/* Bottom Fixed Section */}
       <div className="w-full flex flex-col items-center mb-[50px]">
         <StationMenu
+          removeStartButton={removeStartButton}
           micPermissionState={micPermissionState}
           state={state}
+          mock={mock}
           handleStart={handleStart}
-          handleVoice={handleVoice}
           handleStop={handleStop}
         />
       </div>

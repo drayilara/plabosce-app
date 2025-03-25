@@ -8,7 +8,7 @@ import getAssessment from "@/lib/getAssessment";
 import getDeduplicatedConversation from "@/lib/getDeduplicatedConversation";
 
 export default function Studio() {
-  const { startSession, stopSession, isSessionActive, conversation } = useWebRTCSession();
+/*   const { startSession, stopSession, isSessionActive, conversation } = useWebRTCSession();
   const [assessment, setAssessment] = useState(null)
     const [activeStation, setActiveStation] = useState(null);
 
@@ -41,9 +41,9 @@ export default function Studio() {
 
   const handleBackToStations = () => {
     setView("stations");
-  };
+  }; */
 
-  if (view === "loading") {
+  /* if (view === "loading") {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <p className="text-gray-600 text-lg">Loading Assessment...</p>
@@ -53,15 +53,10 @@ export default function Studio() {
 
   if (view === "assessment") {
     return <Assessment onBack={handleBackToStations} assessment={assessment} />;
-  }
+  } */
 
   return (
-    <StationsList
-      activeStation={activeStation}
-      setActiveStation={ setActiveStation}
-      isSessionActive={isSessionActive}
-      startSession={handleStartStation}
-      stopSession={handleStopStation}
-    />
+    null
   );
 }
+

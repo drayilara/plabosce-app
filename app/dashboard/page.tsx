@@ -21,10 +21,11 @@ const Page = () => {
     setCompletedStations,
     totalStations,
     setTotalStations,
+    chartData,
+    setChartData,
   } = useNavContext();
   const [fieldUpdated, setFieldUpdated] = useState("");
   const [display, setDisplay] = useState("dashboard");
-  const [chartData, setChartData] = useState([]);
   const [mode, setMode] = useState("week");
   const [isTodayExamDate, setIsTodayExamDate] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -82,13 +83,13 @@ const Page = () => {
   ).getTime();
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(targetDate));
 
-  // useEffect(() => {
-  //   const timer = setInterval(() => {
-  //     setTimeLeft(calculateTimeLeft(targetDate));
-  //   }, 1000);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft(targetDate));
+    }, 1000);
 
-  //   return () => clearInterval(timer); // Cleanup on unmount
-  // }, [targetDate]);
+    return () => clearInterval(timer); // Cleanup on unmount
+  }, [targetDate]);
 
   const handleSelect = (date) => {
     if (!date) return "";
@@ -132,15 +133,18 @@ const Page = () => {
   //telegram
   const joinChannel = async () => {
     try {
-      setLoading(true);
       await updateUserField(user?.id, "telegram", true);
       setFieldUpdated(`telegram true`);
     } catch (error) {
       console.error("A problem occurred:", error);
-    } finally {
-      setLoading(false);
     }
   };
+
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   return (
     <>
       {display === "dashboard" && (
