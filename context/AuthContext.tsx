@@ -11,6 +11,8 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const router = useRouter();
 
+  console.log("session: ", session);
+
   useEffect(() => {
     // 1. On mount, check for an existing session
     const getInitialSession = async () => {
