@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import supabase from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
+import { checkSubscriptionStatus } from "@/lib/db/prod";
 
 const AuthContext = createContext(null);
 
@@ -20,6 +21,10 @@ export const AuthProvider = ({ children }) => {
 
       setSession(session);
       setUser(session?.user ?? null);
+      // Check subscription if user exists
+      if (session?.user) {
+        await checkSubscriptionStatus(session.user.id, router);
+      }
     };
 
     getInitialSession();

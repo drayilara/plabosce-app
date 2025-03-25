@@ -1,3 +1,4 @@
+import DashboardLayout from "@/layouts/DashboardLayout";
 import AIIcon from "../icons/AIIcon";
 import RightArrow from "../icons/RightArrow";
 import NavBar from "../shared/NavBar";
@@ -14,8 +15,8 @@ const Settings = ({
   user,
 }) => {
   return (
-    <div className="h-svh flex flex-col bg-[#E5E5E5] lg:flex-row-reverse">
-      <div className="flex-grow overflow-y-scroll scrollbar-hide w-full">
+    <DashboardLayout navItemActive={"settings"}>
+      <div className="w-full">
         <div className="w-full bg-white">
           <div className="max-xl:px-4 py-6  flex flex-col  gap-6 w-full max-w-5xl mx-auto">
             <h2 className=" text-[#0c0d00] text-[26px] font-bold ">Settings</h2>
@@ -44,7 +45,9 @@ const Settings = ({
                 </span>
               </div>
             </div>
-            {!field?.plan || field?.plan === "trial" ? (
+            {!field?.subscription ||
+            field?.subscription.status === "trial" ||
+            field?.subscription.status === "expired" ? (
               <div
                 className="p-3 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer"
                 onClick={navigateToPayWall}
@@ -62,7 +65,7 @@ const Settings = ({
                 <div className="flex  items-center gap-2 ">
                   <AIIcon />
                   <div className=" text-[#0c0d00] text-xs font-bold  leading-none">
-                    {field?.plan}
+                    {field?.subscription.plan}
                   </div>
                 </div>
               </div>
@@ -80,9 +83,7 @@ const Settings = ({
           <Logout openLogoutModal={openLogoutModal} />
         </div>
       </div>
-
-      <NavBar active="settings" />
-    </div>
+    </DashboardLayout>
   );
 };
 

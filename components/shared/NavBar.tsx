@@ -1,28 +1,65 @@
 "use client";
 
+import { useNavContext } from "@/context/NavContext";
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const NavBar = ({ active }) => {
+  const { collapsed, setCollapsed } = useNavContext();
+  const router = useRouter();
   const NavItems = [
-    { label: "Dashboard", icon: Home, id: "dashboard" },
-    { label: "Mock", icon: Zap, id: "mock" },
-    { label: "Settings", icon: Settings, id: "settings" },
+    {
+      label: "Dashboard",
+      icon: Home,
+      id: "dashboard",
+      onClick: () => {
+        router.push("/dashboard");
+      },
+    },
+    {
+      label: "Modules",
+      icon: Folder,
+      id: "modules",
+      onClick: () => {
+        router.push("/modules");
+      },
+    },
+    {
+      label: "Mocks",
+      icon: Zap,
+      id: "mocks",
+      onClick: () => {
+        router.push("/mocks");
+      },
+    },
+    {
+      label: "Settings",
+      icon: Settings,
+      id: "settings",
+      onClick: () => {
+        router.push("/settings");
+      },
+    },
   ];
-  const [collapsed, setCollapsed] = useState(false);
+
   return (
     <>
       {/*mobile */}
       <div className="bg-white lg:hidden">
-        <div className="px-[80px] py-4 flex justify-between items-center max-w-5xl w-full mx-auto">
-          {NavItems.map(({ label, icon: Icon, id }) => (
-            <button key={id} className="group">
-              {id === "settings" ? (
+        <div className="px-[60px] py-4 flex justify-between items-center max-w-5xl w-full mx-auto">
+          {NavItems.map(({ label, icon: Icon, id, onClick }) => (
+            <button key={id} className="group" onClick={onClick}>
+              {id === "settings" || id === "modules" ? (
                 <Icon
                   fill={active === id ? "fill-[#0627EE]" : "fill-[#A2A2A2]"}
+                  groupHover="group-hover:fill-[#0627EE]"
                 />
               ) : (
-                <Icon fill={active === id ? "#0627EE" : "#A2A2A2"} />
+                <Icon
+                  fill={active === id ? "#0627EE" : "#A2A2A2"}
+                  groupHover="group-hover:fill-[#0627EE]"
+                />
               )}
             </button>
           ))}
@@ -35,20 +72,23 @@ const NavBar = ({ active }) => {
         transition={{ duration: 0.3, ease: "easeInOut" }}
         className="bg-white flex flex-col border-r-[0.5px] border-[#7676765b] justify-between overflow-hidden max-lg:hidden w-[250px]"
       >
-        <div className=" flex flex-col gap-7 px-[24px] pt-8 justify-between items-start max-w-5xl w-full mx-auto font-medium">
-          {NavItems.map(({ label, icon: Icon, id }) => (
+        <div className=" flex flex-col gap-3 px-3 pt-8 justify-between items-start max-w-5xl w-full mx-auto font-medium">
+          {NavItems.map(({ label, icon: Icon, id, onClick }) => (
             <button
               key={id}
-              className={`group flex items-center transition-all duration-300 gap-3 hover:text-[#0627EE] text-sm ${
-                active === id ? "text-[#0627EE]" : "text-[#A2A2A2]"
+              className={`group flex items-center transition-all duration-300 gap-3 px-3 py-2 hover:bg-[#0627EE] hover:text-[#ffffff] w-full rounded-lg text-sm ${
+                active === id
+                  ? "text-[#ffffff] bg-[#0627EE] w-full"
+                  : "text-[#A2A2A2]"
               }`}
+              onClick={onClick}
             >
-              {id === "settings" ? (
+              {id === "settings" || id === "modules" ? (
                 <Icon
-                  fill={active === id ? "fill-[#0627EE]" : "fill-[#A2A2A2]"}
+                  fill={active === id ? "fill-[#ffffff]" : "fill-[#A2A2A2]"}
                 />
               ) : (
-                <Icon fill={active === id ? "#0627EE" : "#A2A2A2"} />
+                <Icon fill={active === id ? "#ffffff" : "#A2A2A2"} />
               )}
               <motion.span
                 animate={{ opacity: collapsed ? 0 : 1, x: collapsed ? -10 : 0 }}
@@ -72,14 +112,14 @@ const NavBar = ({ active }) => {
 
 export default NavBar;
 
-const Home = ({ fill }) => (
+const Home = ({ fill, groupHover = "group-hover:fill-[#ffffff]" }) => (
   <svg
     width="24"
     height="24"
     viewBox="0 0 24 24"
     fill={fill}
     xmlns="http://www.w3.org/2000/svg"
-    className="transition-all duration-300 group-hover:fill-[#0627EE]"
+    className={`transition-all duration-300  shrink-0 ${groupHover}`}
   >
     <path
       fillRule="evenodd"
@@ -89,37 +129,56 @@ const Home = ({ fill }) => (
   </svg>
 );
 
-const Zap = ({ fill }) => (
+const Zap = ({ fill, groupHover = "group-hover:fill-[#ffffff]" }) => (
   <svg
     width="25"
     height="24"
     viewBox="0 0 25 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="lucide lucide-zap transition-all duration-300"
+    className="lucide lucide-zap transition-all duration-300 shrink-0"
   >
     <path
       d="M6.16953 9.91436L9.23167 5.77133C11.211 3.09327 12.2007 1.75425 13.1241 2.03721C14.0474 2.32018 14.0474 3.96249 14.0474 7.24712V7.55682C14.0474 8.74151 14.0474 9.33386 14.426 9.70541L14.446 9.72466C14.8327 10.0884 15.4492 10.0884 16.6822 10.0884C18.9011 10.0884 20.0106 10.0884 20.3855 10.7613C20.3917 10.7724 20.3977 10.7837 20.4036 10.795C20.7576 11.4784 20.1152 12.3475 18.8304 14.0857L15.7683 18.2287C13.7889 20.9067 12.7992 22.2458 11.8758 21.9628C10.9525 21.6798 10.9525 20.0375 10.9525 16.7528L10.9526 16.4433C10.9526 15.2585 10.9526 14.6662 10.574 14.2946L10.554 14.2754C10.1673 13.9117 9.55079 13.9117 8.31775 13.9117C6.09888 13.9117 4.98945 13.9117 4.6145 13.2387C4.60829 13.2276 4.60225 13.2164 4.59639 13.205C4.24244 12.5217 4.8848 11.6526 6.16953 9.91436Z"
       fill={fill}
-      className={`transition-all duration-300  group-hover:fill-[#0627EE]`}
+      className={`transition-all duration-300  ${groupHover}`}
     />
   </svg>
 );
 
-const Settings = ({ fill }) => (
+const Settings = ({ fill, groupHover = "group-hover:fill-[#ffffff]" }) => (
   <svg
     width="24"
     height="24"
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="transition-all duration-300"
+    className="transition-all duration-300 shrink-0"
   >
     <path
       fillRule="evenodd"
       clipRule="evenodd"
       d="M14.2788 2.15224C13.9085 2 13.439 2 12.5 2C11.561 2 11.0915 2 10.7212 2.15224C10.2274 2.35523 9.83509 2.74458 9.63056 3.23463C9.53719 3.45834 9.50065 3.7185 9.48635 4.09799C9.46534 4.65568 9.17716 5.17189 8.69017 5.45093C8.20318 5.72996 7.60864 5.71954 7.11149 5.45876C6.77318 5.2813 6.52789 5.18262 6.28599 5.15102C5.75609 5.08178 5.22018 5.22429 4.79616 5.5472C4.47814 5.78938 4.24339 6.1929 3.7739 6.99993C3.30441 7.80697 3.06967 8.21048 3.01735 8.60491C2.94758 9.1308 3.09118 9.66266 3.41655 10.0835C3.56506 10.2756 3.77377 10.437 4.0977 10.639C4.57391 10.936 4.88032 11.4419 4.88029 12C4.88026 12.5581 4.57386 13.0639 4.0977 13.3608C3.77372 13.5629 3.56497 13.7244 3.41645 13.9165C3.09108 14.3373 2.94749 14.8691 3.01725 15.395C3.06957 15.7894 3.30432 16.193 3.7738 17C4.24329 17.807 4.47804 18.2106 4.79606 18.4527C5.22008 18.7756 5.75599 18.9181 6.28589 18.8489C6.52778 18.8173 6.77305 18.7186 7.11133 18.5412C7.60852 18.2804 8.2031 18.27 8.69012 18.549C9.17714 18.8281 9.46533 19.3443 9.48635 19.9021C9.50065 20.2815 9.53719 20.5417 9.63056 20.7654C9.83509 21.2554 10.2274 21.6448 10.7212 21.8478C11.0915 22 11.561 22 12.5 22C13.439 22 13.9085 22 14.2788 21.8478C14.7726 21.6448 15.1649 21.2554 15.3694 20.7654C15.4628 20.5417 15.4994 20.2815 15.5137 19.902C15.5347 19.3443 15.8228 18.8281 16.3098 18.549C16.7968 18.2699 17.3914 18.2804 17.8886 18.5412C18.2269 18.7186 18.4721 18.8172 18.714 18.8488C19.2439 18.9181 19.7798 18.7756 20.2038 18.4527C20.5219 18.2105 20.7566 17.807 21.2261 16.9999C21.6956 16.1929 21.9303 15.7894 21.9827 15.395C22.0524 14.8691 21.9088 14.3372 21.5835 13.9164C21.4349 13.7243 21.2262 13.5628 20.9022 13.3608C20.4261 13.0639 20.1197 12.558 20.1197 11.9999C20.1197 11.4418 20.4261 10.9361 20.9022 10.6392C21.2263 10.4371 21.435 10.2757 21.5836 10.0835C21.9089 9.66273 22.0525 9.13087 21.9828 8.60497C21.9304 8.21055 21.6957 7.80703 21.2262 7C20.7567 6.19297 20.522 5.78945 20.2039 5.54727C19.7799 5.22436 19.244 5.08185 18.7141 5.15109C18.4722 5.18269 18.2269 5.28136 17.8887 5.4588C17.3915 5.71959 16.7969 5.73002 16.3099 5.45096C15.8229 5.17191 15.5347 4.65566 15.5136 4.09794C15.4993 3.71848 15.4628 3.45833 15.3694 3.23463C15.1649 2.74458 14.7726 2.35523 14.2788 2.15224ZM12.5 15C14.1695 15 15.5228 13.6569 15.5228 12C15.5228 10.3431 14.1695 9 12.5 9C10.8305 9 9.47716 10.3431 9.47716 12C9.47716 13.6569 10.8305 15 12.5 15Z"
-      className={`transition-all duration-300 ${fill} group-hover:fill-[#0627EE]`}
+      className={`transition-all duration-300 ${fill} ${groupHover}`}
+    />
+  </svg>
+);
+
+const Folder = ({ fill, groupHover = "group-hover:fill-[#ffffff]" }) => (
+  <svg
+    width="25"
+    height="24"
+    viewBox="0 0 25 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className="shrink-0"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M2.5 12C2.5 7.28595 2.5 4.92893 3.96447 3.46447C5.42893 2 7.78595 2 12.5 2C17.214 2 19.5711 2 21.0355 3.46447C22.5 4.92893 22.5 7.28595 22.5 12C22.5 16.714 22.5 19.0711 21.0355 20.5355C19.5711 22 17.214 22 12.5 22C7.78595 22 5.42893 22 3.96447 20.5355C2.5 19.0711 2.5 16.714 2.5 12ZM5.5 8.49982V7.5C5.5 6.67157 6.17157 6 7 6H18C18.8284 6 19.5 6.67157 19.5 7.5V8.49982C19.0822 8.18597 18.5628 8 18 8H7C6.4372 8 5.91783 8.18597 5.5 8.49982ZM5.5 10.5V11.4998C5.91783 11.186 6.4372 11 7 11H18C18.5628 11 19.0822 11.186 19.5 11.4998V10.5C19.5 9.67157 18.8284 9 18 9H7C6.17157 9 5.5 9.67157 5.5 10.5ZM20.5 14.2502C20.9142 14.2502 21.25 14.5859 21.25 15.0002C21.25 15.4144 20.9142 15.7502 20.5 15.7502H18.1569C17.2782 15.7502 17.0477 15.7634 16.8501 15.8453C16.6524 15.9272 16.4801 16.0807 15.8588 16.7021L15.5543 17.0066C15.1223 17.4393 14.7811 17.7811 14.3467 17.9864C14.2658 18.0247 14.183 18.059 14.0987 18.0892C13.6464 18.2511 13.1634 18.2507 12.552 18.2502L12.4462 18.2502L12.334 18.2502C11.6877 18.2508 11.1771 18.2512 10.7035 18.0718C10.6153 18.0384 10.5289 18.0005 10.4446 17.9582C9.99191 17.7311 9.64654 17.3551 9.20937 16.879L9.09805 16.7579C8.50971 16.1184 8.34554 15.9591 8.15508 15.8694C8.13492 15.8599 8.1145 15.8509 8.09386 15.8425C7.89887 15.7631 7.67044 15.7502 6.80147 15.7502H4.5C4.08579 15.7502 3.75 15.4144 3.75 15.0002C3.75 14.5859 4.08579 14.2502 4.5 14.2502L5.52051 14.2501V13.2503C5.63939 12.5407 6.25646 12 6.99983 12H17.9998C18.7432 12 19.3603 12.5407 19.4791 13.2503V14.2501L20.5 14.2502Z"
+      fill="#A2A2A2"
+      className={`transition-all duration-300 ${fill} ${groupHover}`}
     />
   </svg>
 );

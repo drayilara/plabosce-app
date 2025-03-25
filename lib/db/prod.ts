@@ -1,4 +1,5 @@
 import supabase from "@/lib/supabaseClient";
+import { useRouter } from "next/navigation";
 
 export async function updateUserField(
   userId: string,
@@ -338,7 +339,6 @@ export async function getStationById(stationId) {
   }
 }
 
-
 export async function insertCompletedSession(
   apiResponse,
   userId,
@@ -352,16 +352,21 @@ export async function insertCompletedSession(
     const parsedData = apiResponse;
 
     // 2. Extract domain objects
-    const ipsData  = parsedData.domains.find(d => d.domain === 'Interpersonal Skills') || {};
-    const dataGData = parsedData.domains.find(d => d.domain === 'Data Gathering') || {};
-    const mgtData  = parsedData.domains.find(d => d.domain === 'Management') || {};
+    const ipsData =
+      parsedData.domains.find((d) => d.domain === "Interpersonal Skills") || {};
+    const dataGData =
+      parsedData.domains.find((d) => d.domain === "Data Gathering") || {};
+    const mgtData =
+      parsedData.domains.find((d) => d.domain === "Management") || {};
 
     // 3. Calculate total score
-    const totalScore = Math.round((ipsData.score || 0) + (dataGData.score || 0) + (mgtData.score || 0));
+    const totalScore = Math.round(
+      (ipsData.score || 0) + (dataGData.score || 0) + (mgtData.score || 0)
+    );
 
     // 4. Insert record
     const { data, error } = await supabase
-      .from('completed_sessions')
+      .from("completed_sessions")
       .insert([
         {
           user: userId,
@@ -370,9 +375,9 @@ export async function insertCompletedSession(
           total: totalScore,
 
           // Domain scores
-          ips_score:  ipsData.score || 0,
+          ips_score: ipsData.score || 0,
           data_g_score: dataGData.score || 0,
-          mgt_score:  mgtData.score || 0,
+          mgt_score: mgtData.score || 0,
 
           // IPS
           ips_strength: ipsData.strengths || [],
@@ -394,9 +399,9 @@ export async function insertCompletedSession(
 
           // Example: manually supplied time or any other field
           time: time,
-        }
+        },
       ])
-      .select('id');
+      .select("id");
 
     if (error) {
       throw new Error(`Error inserting row: ${error.message}`);
@@ -405,38 +410,37 @@ export async function insertCompletedSession(
     // Return the inserted row’s ID
     return data?.[0]?.id;
   } catch (err) {
-    console.error('Failed to insert completed session:', err);
+    console.error("Failed to insert completed session:", err);
     throw err;
   }
 }
 
-
 export async function getResult(sessionId) {
   const { data, error } = await supabase
-    .from('completed_sessions')
-    .select(`
+    .from("completed_sessions")
+    .select(
+      `
       *,
       stations ( station_name, station_id ),
       modules ( name, id )
-    `)
-    .eq('id', sessionId)
+    `
+    )
+    .eq("id", sessionId)
     .single();
 
-    console.log(data)
+  console.log(data);
   if (error) throw new Error(error.message);
   return data;
 }
 
 export async function updateResult(sessionId, text) {
   const { data, error } = await supabase
-      .from("completed_sessions")
-      .update({ notes: text })
-      .eq("id", sessionId);
+    .from("completed_sessions")
+    .update({ notes: text })
+    .eq("id", sessionId);
 
   if (error) console.error("Failed to update notes:", error.message);
 }
-
-
 
 export async function addStationAttempt(userId, moduleId, stationId) {
   // 1) Check if there's already a row for this user + module
@@ -450,7 +454,7 @@ export async function addStationAttempt(userId, moduleId, stationId) {
   if (error && error.code !== "PGRST116") {
     // "PGRST116" => no rows returned from single().
     // If the error is something else, we handle/throw it.
-    console.log("Eror: ", error)
+    console.log("Eror: ", error);
     throw new Error(error.message);
   }
 
@@ -466,7 +470,7 @@ export async function addStationAttempt(userId, moduleId, stationId) {
       .single();
 
     if (insertErr) {
-      console.log("Eror: ", insertErr)
+      console.log("Eror: ", insertErr);
       throw new Error(insertErr.message);
     }
     return newAttempt;
@@ -515,3 +519,74 @@ export async function getCompletedSessionsForStation(userId, stationId) {
   return data;
 }
 
+export async function getAllCompletedStations(userId) {
+  const { data, error } = await supabase
+    .from("completed_sessions")
+    .select(
+      `
+      *,
+      station_table:station (
+        station_name
+      )
+    `
+    )
+    .eq("user", userId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data;
+}
+
+// export async function getAllStations() {
+//   const { data, error } = await supabase.from("stations").select("*");
+
+//   if (error) {
+//     console.error("Error fetching stations:", error);
+//     return null;
+//   }
+
+//   return data;
+// }
+
+export async function checkSubscriptionStatus(userId: string, router: any) {
+  if (!userId) {
+    console.error("No user ID provided.");
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("users")
+    .select("subscription")
+    .eq("id", userId)
+    .single();
+
+  if (error) {
+    console.error("Error fetching subscription:", error);
+    return;
+  }
+
+  if (!data?.subscription) {
+    console.log("No subscription found for user.");
+    router.push("/paywall");
+    return;
+  }
+
+  const { expiration_date, status } = data.subscription;
+  const expirationDate = new Date(expiration_date);
+  const now = new Date();
+
+  if (status === "expired" || now > expirationDate) {
+    console.log("Subscription expired.");
+
+    await supabase
+      .from("users")
+      .update({ subscription: { ...data.subscription, status: "expired" } })
+      .eq("id", userId);
+
+    router.push("/paywall");
+    return;
+  }
+
+  console.log("Subscription active.");
+}
