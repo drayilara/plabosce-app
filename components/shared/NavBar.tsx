@@ -5,8 +5,8 @@ import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-const NavBar = ({ active }) => {
-  const { collapsed, setCollapsed } = useNavContext();
+const NavBar = () => {
+  const { collapsed, setCollapsed, active, setActive } = useNavContext();
   const router = useRouter();
   const NavItems = [
     {
@@ -15,6 +15,7 @@ const NavBar = ({ active }) => {
       id: "dashboard",
       onClick: () => {
         router.push("/dashboard");
+        setActive("dashboard");
       },
     },
     {
@@ -23,6 +24,7 @@ const NavBar = ({ active }) => {
       id: "modules",
       onClick: () => {
         router.push("/modules");
+        setActive("modules");
       },
     },
     {
@@ -31,6 +33,7 @@ const NavBar = ({ active }) => {
       id: "mocks",
       onClick: () => {
         router.push("/mocks");
+        setActive("mocks");
       },
     },
     {
@@ -39,6 +42,7 @@ const NavBar = ({ active }) => {
       id: "settings",
       onClick: () => {
         router.push("/settings");
+        setActive("settings");
       },
     },
   ];

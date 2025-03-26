@@ -1,13 +1,15 @@
 "use client";
 import type { Metadata } from "next";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Oswald, Inter } from "next/font/google";
 import "./globals.css";
 import MobileLayout from "@/layouts/MobileLayout";
 import { Toaster } from "react-hot-toast";
-import { AuthProvider } from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { MockProvider } from "@/context/MockContext";
 import { NavProvider } from "@/context/NavContext";
+import { usePathname, useRouter } from "next/navigation";
+import DashboardLayout from "@/layouts/DashboardLayout";
 
 const oswald = Oswald({
   subsets: ["latin"],
@@ -24,13 +26,25 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const path = usePathname();
+
+  const pagesWithNavbar = ["/dashboard", "/settings", "/modules", "/mocks"];
+
+  const shouldWrapWithLayout = pagesWithNavbar.includes(path);
+
   return (
     <html lang="en" className={`${inter.variable} ${oswald.variable}`}>
       <body>
         <AuthProvider>
           <NavProvider>
             <MockProvider>
-              <MobileLayout>{children}</MobileLayout>
+              <MobileLayout>
+                {shouldWrapWithLayout ? (
+                  <DashboardLayout>{children}</DashboardLayout>
+                ) : (
+                  children
+                )}
+              </MobileLayout>
               <Toaster position="top-center" reverseOrder={false} />
             </MockProvider>
           </NavProvider>

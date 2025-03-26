@@ -30,7 +30,7 @@ const Page = () => {
   const [isTodayExamDate, setIsTodayExamDate] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
-  const [showTelegram, setShowTelegram] = useState(false);
+  const [showWhatsapp, setShowWhatsapp] = useState(false);
 
   //fetching fields
   useEffect(() => {
@@ -39,7 +39,7 @@ const Page = () => {
       const fields = await getUserFields(user.id);
       if (fields) {
         setUserFields(fields);
-        setShowTelegram(fields.telegram === false);
+        setShowWhatsapp(fields.whatsapp === false);
       }
     };
 
@@ -130,11 +130,11 @@ const Page = () => {
     getChartData();
   }, [user]);
 
-  //telegram
+  //Whatsapp
   const joinChannel = async () => {
     try {
-      await updateUserField(user?.id, "telegram", true);
-      setFieldUpdated(`telegram true`);
+      await updateUserField(user?.id, "whatsapp", true);
+      setFieldUpdated(`Whatsapp true`);
     } catch (error) {
       console.error("A problem occurred:", error);
     }
@@ -159,8 +159,8 @@ const Page = () => {
           setMode={setMode}
           completedStations={completedStations}
           totalStations={totalStations}
-          closeTelegram={() => setShowTelegram(false)}
-          showTelegram={showTelegram}
+          closeWhatsapp={() => setShowWhatsapp(false)}
+          showWhatsapp={showWhatsapp}
           joinChannel={joinChannel}
         />
       )}

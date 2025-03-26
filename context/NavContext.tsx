@@ -10,6 +10,7 @@ export const NavProvider = ({ children }) => {
   const [totalStations, setTotalStations] = useState(0);
   const [completedStations, setCompletedStations] = useState(0);
   const [chartData, setChartData] = useState([]);
+  const [active, setActive] = useState("dashboard");
   const value = {
     collapsed,
     setCollapsed,
@@ -21,6 +22,8 @@ export const NavProvider = ({ children }) => {
     setCompletedStations,
     chartData,
     setChartData,
+    active,
+    setActive,
   };
 
   return <NavContext.Provider value={value}>{children}</NavContext.Provider>;
