@@ -1,3 +1,4 @@
+"use client"
 
 import { createContext, useContext, useState, useEffect } from "react";
 import useWebRTCSession from "@/hooks/useWebRTCSession";
@@ -17,8 +18,6 @@ const totalStations = 5;
 TO DO:
 - effect bug that resets state on tabbing
 - first station fetching twice
-- assessment
-{ station, module, 8min, conversation, user, timeSpent, mock_id } for each station
 */
 export function MockProvider({ children }) {
   // States used in your page
@@ -78,6 +77,7 @@ export function MockProvider({ children }) {
   useEffect(() => {
     if (isTimeExpended) {
 
+      console.log("isTimeExpended is called..");
       // Append the assessment data for the current station before moving on.
       const currentMock = mockData.find((m) => m.id === mock);
 
@@ -98,16 +98,16 @@ export function MockProvider({ children }) {
         },
       ]);
 
+      stopSession();
       setIsNextStation(true);
       resetTimer();
-      stopSession();
-      setMockDisplay("station");
-      setShowFindings(false);
       resetInstructionTimer();
+      setShowFindings(false);
     }
   }, [isTimeExpended, resetTimer, stopSession, resetInstructionTimer]);
 
  useEffect(() => {
+  console.log("Effect triggered:", { user, mock, currentStation, hasStarted });
     if (!user || !mock) return;
     const fetchStationData = async () => {
       try {
@@ -120,7 +120,6 @@ export function MockProvider({ children }) {
             router.push(`/mocks/result/${mock}`);
           }
 
-        setIsLoading(true);
         const currentMock = mockData.find((m) => m.id === mock);
         if (!currentMock) {
           setIsLoading(false);
@@ -145,6 +144,7 @@ export function MockProvider({ children }) {
           setSubsequentStationInfo(stationInfo);
           setIsInstructionTimerOn(true);
         }
+        setIsLoading(false);
       } catch (error) {
         console.error("Failed to fetch station data:", error);
       } finally {
@@ -152,7 +152,8 @@ export function MockProvider({ children }) {
       }
     };
     fetchStationData();
-  }, [user, mock, currentStation, hasStarted]);
+ }, [user, mock, currentStation, hasStarted]);
+  
 
 
 
