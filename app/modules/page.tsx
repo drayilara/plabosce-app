@@ -16,7 +16,6 @@ const ModulesPage = () => {
   const {user} = useAuth();
   const router = useRouter();
 
-  console.log("user: ", user);
 
   useEffect(() => {
       const loadData = async () => {

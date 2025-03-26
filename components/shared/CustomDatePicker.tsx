@@ -9,7 +9,9 @@ const CustomDatePicker = ({
   selectedDate,
   closeDatePicker,
   isOpen,
-  setIsOpen,
+  setIsOpen = "",
+  loading = false,
+  disabled = false,
   handleSelect,
 }) => {
   const [currentMonth, setCurrentMonth] = useState(new Date()); // Define currentMonth state
@@ -91,6 +93,8 @@ const CustomDatePicker = ({
               colorScheme={"yellow"}
               extraStyles="font-bold leading-tight my-6"
               onClick={closeDatePicker}
+              disabled={disabled}
+              loading={loading}
             >
               Select
             </Button>

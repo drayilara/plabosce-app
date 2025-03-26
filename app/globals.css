@@ -99,7 +99,19 @@ h6 {
   .slider-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  .slider-scrollbar{
+  .slider-scrollbar {
     scrollbar-width: none;
+  }
+}
+
+/* dashboard layout */
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .dashboard-layout {
+    flex-direction: row-reverse;
   }
 }
