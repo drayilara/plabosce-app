@@ -21,6 +21,7 @@ export const AuthProvider = ({ children }) => {
     "/modules",
     "/mocks",
     "/past-attempts",
+    "/onboarding",
     "/results",
   ];
   const publicPages = ["/", "/auth/login"];
@@ -49,11 +50,14 @@ export const AuthProvider = ({ children }) => {
         setSession(session);
         setUser(session?.user ?? null);
 
+        setAuthInitialized(true);
+
         if (event === "SIGNED_IN" && session?.user) {
           await createUserIfNew(session.user);
+          router.push("/onboarding");
         }
 
-        setAuthInitialized(true);
+        
       }
     );
 

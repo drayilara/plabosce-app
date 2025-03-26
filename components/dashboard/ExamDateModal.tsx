@@ -21,7 +21,7 @@ const ExamDateModal = ({
         y: { type: "spring", stiffness: 100, damping: 15 },
         opacity: { delay: 0.1 },
       }}
-      className="max-w-md p-6 mx-auto"
+      className="flex items-center justify-center"
     >
       <CustomDatePicker
         selectedDate={selectedDate}
