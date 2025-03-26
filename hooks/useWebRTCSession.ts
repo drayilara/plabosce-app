@@ -9,7 +9,7 @@ export default function useWebRTCSession() {
   const peerConnection: any = useRef(null);
   const audioElement: any = useRef(null);
   const [sessionDurations, setSessionDurations] = useState([]);
-  // State to hold the conversation turns (each turn contains a user and ai transcript)
+
   const [conversation, setConversation] = useState([]);
   // Temporary state to track the current turn (one voice prompt and its corresponding AI response)
   const [currentTurn, setCurrentTurn] = useState({ user: "", ai: "" });
@@ -195,11 +195,25 @@ export default function useWebRTCSession() {
     }
   }
 
+  function handlePushToTalk() {
+    sendClientEvent({ type: "session.update", session: { turn_detection: null } });
+    sendClientEvent({"type": "input_audio_buffer.commit"})
+    sendClientEvent({ type: "response.create" });
+  }
+
   useEffect(() => {
     if (dataChannel) {
       dataChannel.addEventListener("message", (e) => {
         const eventData = JSON.parse(e.data);
         setEvents((prev: any) => [eventData, ...prev]);
+
+        if(eventData.type === "response.done") {
+          sendClientEvent({ type: "session.update", session: { turn_detection: {
+          type: "server_vad",
+          silence_duration_ms: 1000,
+          create_response: true,
+          }}});
+        }
 
         // --- CONVERSATION TURN LOGIC ---
         // 1. If the event is the user transcription completion event:
@@ -245,6 +259,7 @@ export default function useWebRTCSession() {
     startSession,
     stopSession,
     sendTextMessage,
+    handlePushToTalk,
     micPermissionState,
     requestMicrophoneAccess,
     micError,

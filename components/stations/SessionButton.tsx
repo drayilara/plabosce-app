@@ -1,5 +1,6 @@
 import LoadingIcon from "@/components/icons/Loading";
 import StartIcon from "@/components/icons/Start";
+import Button from "@/components/shared/Button";
 
 export default function SessionButton({
   mock,
@@ -8,6 +9,8 @@ export default function SessionButton({
   handleStart,
   handleStop,
   micPermissionState,
+  handlePushToTalk,
+  isSessionActive,
 }) {
   if (state === "start" && mock && removeStartButton) {
     return null;
@@ -33,8 +36,8 @@ export default function SessionButton({
       break;
     case "stop":
       buttonClass +=
-        " bg-[#E9340C] text-white hover:brightness-110 active:scale-95";
-      content = <>End session</>;
+        " bg-[#E9340C] text-white hover:brightness-110 active:scale-95 min-w-max";
+      content = <span>End session</span>;
       onClick = handleStop;
       break;
     default:
@@ -51,13 +54,28 @@ export default function SessionButton({
   }
 
   return (
-    <button
-      type="button"
-      disabled={isDisabled}
-      onClick={onClick}
-      className={buttonClass}
-    >
-      {content}
-    </button>
+    <section className="flex flex-col justify-center items-center">
+    <div className="flex items-center justify-center gap-2 max-w-full">
+      <button
+        type="button"
+        disabled={isDisabled}
+        onClick={onClick}
+        className={buttonClass}
+      >
+        {content}
+      </button>
+
+      {isSessionActive && (
+        <button
+          className={`"inline-flex items-center justify-center gap-[10px] px-[32px] py-[16px] text-[16px] font-[700] rounded-[100px] transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed text-[#0c0d00] bg-white`}
+          onClick={handlePushToTalk}
+        >
+          Force to speak
+        </button>
+      )}
+    </div>
+
+    {isSessionActive && <p className="mt-4 text-xs">Use the "Force" button only if you don´t get a response after about 5s.</p>}
+    </section>
   );
 }

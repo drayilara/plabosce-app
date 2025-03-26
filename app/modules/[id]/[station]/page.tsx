@@ -34,6 +34,7 @@ const Page = () => {
     micPermissionState,
     requestMicrophoneAccess,
     micError,
+    handlePushToTalk,
   } = useWebRTCSession();
 
   const router = useRouter();
@@ -163,6 +164,8 @@ const Page = () => {
           handlePhysicalFindings={handlePhysicalFindings}
           handleStart={handleStart}
           handleStop={openConfirmationModal}
+          handlePushToTalk={handlePushToTalk}
+          isSessionActive={isSessionActive}
         />
       )}
       {/*image modal*/}

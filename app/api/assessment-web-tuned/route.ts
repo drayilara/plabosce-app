@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
           module,
           station,
           timeSpent,
-          null,
+          undefined,
           conversation,
           "completed_sessions"
         );

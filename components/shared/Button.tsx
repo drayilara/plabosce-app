@@ -29,6 +29,7 @@ const Button = ({
   disabled = false,
   loading = false,
   loadingIconClassName,
+  handlePushToTalk = () => {},
 }: PropsWithChildren<ButtonProps>) => {
   const getColorSchemeStyles = (scheme: string) => {
     switch (scheme) {
