@@ -386,7 +386,7 @@ export async function insertCompletedSession(
       time: time,
     };
 
-    if (mock !== undefined) {
+    if (mock) {
       /* @ts-ignore */
       insertObj.mock_id = mock;
     }
