@@ -11,6 +11,7 @@ import { useState, useEffect } from "react";
 import transformSessionsToChartData from "@/lib/transformSessionsToChartData";
 import { getAllStations } from "@/lib/db/dev";
 import calculateTimeLeft from "@/lib/calculateTimeLeft";
+import Link from "next/link";
 
 const Page = () => {
   const { user } = useAuth();

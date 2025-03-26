@@ -27,6 +27,12 @@ const Page = () => {
 
   const emailValue = watch("email", "");
 
+  useEffect(() => {
+    if(user) {
+      router.push("/dashboard");
+    }
+  }, [user]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const response = await signInWithMagicLink(emailValue);
