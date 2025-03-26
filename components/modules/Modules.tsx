@@ -1,3 +1,4 @@
+import DashboardLayout from "@/layouts/DashboardLayout";
 import { ModulesCancelIcon } from "../icons/CancelIcon";
 import ModulesCard from "./ModulesCard";
 import ModulesHeader from "./ModulesHeader";
@@ -17,7 +18,7 @@ const Modules = ({
   handleNavigateBack,
 }) => {
   return (
-    <div className="h-svh flex flex-col items-center  w-full bg-[#E5E5E5] ">
+    <div className=" flex flex-col items-center  w-full bg-[#E5E5E5] ">
       <div className="p-6 bg-white  w-full  flex flex-col items-center ">
         <ModulesNav
           activeSearch={activeSearch}

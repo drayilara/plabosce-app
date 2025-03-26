@@ -3,12 +3,27 @@ import CancelIcon from "../icons/CancelIcon";
 import Button from "../shared/Button";
 import Check from "../icons/Check";
 
-const Paywall = ({ onClick = () => {}, selected = "trial", handleSelect,paymentPlans, handleCancel }) => {
-
+const Paywall = ({
+  onClick,
+  selected = "trial",
+  handleSelect,
+  paymentPlans,
+  handleCancel,
+  showCouponInput,
+  discountCode,
+  setDiscountCode,
+  validateCoupon,
+  setShowCouponInput,
+  discountMessage,
+  loading,
+}) => {
   return (
     <OnboardingLayout>
       <div className="flex flex-col items-center justify-between h-full px-6 pb-6">
-        <div className="flex w-full justify-end mt-6 cursor-pointer" onClick={handleCancel}>
+        <div
+          className="flex w-full justify-end mt-6 cursor-pointer"
+          onClick={handleCancel}
+        >
           <CancelIcon />
         </div>
         <div>
@@ -45,10 +60,57 @@ const Paywall = ({ onClick = () => {}, selected = "trial", handleSelect,paymentP
                 </div>
               </button>
             ))}
+            {/* Apply Coupon Section */}
+            <div className="mt-2 w-full text-[#0c0d00] ">
+              {showCouponInput ? (
+                <div className="w-full ">
+                  <p className="text-center font-medium mb-2">
+                    Apply coupon code
+                  </p>
+                  <div className="flex gap-3 w-full justify-center">
+                    <input
+                      type="text"
+                      placeholder="Enter coupon code"
+                      value={discountCode || ""}
+                      onChange={(e) => setDiscountCode(e.target.value)}
+                      className=" p-2 rounded  outline-none placeholder:text-sm"
+                    />
+                    <button
+                      onClick={validateCoupon}
+                      className="bg-elements-accent  h-[42px] text-sm font-bold px-2 rounded "
+                    >
+                      Apply
+                    </button>
+                  </div>
+                  {discountMessage && (
+                    <p
+                      className={`${
+                        discountMessage === "error" && "text-red-500"
+                      } ${
+                        discountMessage === "success" && "text-green-600"
+                      } text-center mt-1 text-xs`}
+                    >
+                      {discountMessage === "error" &&
+                        "The coupon code entered is not valid."}
+                      {discountMessage === "success" &&
+                        "50% off Coupon Applied."}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <button
+                  onClick={() => setShowCouponInput(true)}
+                  className="text-[#0c0d00] text-sm font-bold leading-tight underline flex mx-auto"
+                >
+                  Apply Coupon
+                </button>
+              )}
+            </div>
             <Button
               colorScheme={"yellow"}
               extraStyles="font-bold leading-tight mt-2"
               onClick={onClick}
+              loading={loading}
             >
               Continue
             </Button>

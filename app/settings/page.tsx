@@ -9,11 +9,12 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { getUserFields, updateUserField } from "@/lib/db/prod";
 import { useRouter } from "next/navigation";
+import { useNavContext } from "@/context/NavContext";
 
 const page = () => {
   const { user, session, logout } = useAuth();
 
-  const [userFields, setUserFields] = useState(null);
+  const { userFields, setUserFields } = useNavContext();
   const [settingsDisplay, setSettingsDisplay] = useState("settings");
   const [selectedweeklyTarget, setSelectedWeeklyTarget] = useState(null);
   const [fieldUpdated, setFieldUpdated] = useState("");
