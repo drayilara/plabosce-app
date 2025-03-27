@@ -24,6 +24,7 @@ const Result = ({
   handleInterPersonal,
   handleDataGathering,
   handleManagement,
+  handleUpdateText,
 }) => {
   const maxChars = 500;
 
@@ -104,12 +105,7 @@ const Result = ({
               className="w-full h-full text-[#767676] font-medium  bg-transparent border-none outline-none resize-none"
             />
             <div className=" text-right">
-              <span className="text-[#767676] text-xs font-medium leading-none">
-                {text.length}
-              </span>
-              <span className="text-[#767676] text-[10px] font-medium leading-[14px]">
-                /{maxChars}
-              </span>
+              <button onClick={handleUpdateText} className="text-sm text text-[#0c0d00] bg-elements-accent rounded-md px-2 py-1">Submit note</button>
             </div>
           </div>
         </div>

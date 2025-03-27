@@ -5,16 +5,19 @@ export default function transformCompletedSession(session: any) {
         strength: session.ips_strength || [],
         weakness: session.ips_weakness || [],
         recommendation: session.ips_recommendation || [],
+        score: String(session.ips_score || 0),
       },
       data_g: {
         strength: session.data_g_strength || [],
         weakness: session.data_g_weakness || [],
         recommendation: session.data_g_recommendation || [],
+        score: String(session.data_g_score || 0),
       },
       mgt: {
         strength: session.mgt_strength || [],
         weakness: session.mgt_weakness || [],
         recommendation: session.mgt_recommendation || [],
+        score: String(session.mgt_score || 0),
       },
     },
 

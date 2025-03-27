@@ -8,6 +8,7 @@ interface PerformanceDetailsProps {
   detailHeading: string;
   displayResult: () => void;
   performanceObject: {
+    score: string;
     strength: string[];
     weakness: string[];
     recommendation: string[];
@@ -46,7 +47,7 @@ export default function PerformanceDetails({
         </h4>
         <div className="flex flex-col items-center text-[#767676] gap-1">
           <div className="text-center">
-            <span className="text-[#0c0d00] text-5xl font-bold">1</span>
+            <span className="text-[#0c0d00] text-5xl font-bold">{performanceObject.score}</span>
             <span className="text-sm font-medium">/4</span>
           </div>
         </div>

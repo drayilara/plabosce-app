@@ -7,6 +7,7 @@ import Result from "@/components/stations/results/Result";
 import PerfomanceDetails from "@/components/stations/results/PerfomanceDetails";
 import {getResult, updateResult} from "@/lib/db/prod";
 import transformCompletedSession from "@/lib/transformResult";
+import {toast} from "react-hot-toast";
 
 
 
@@ -37,14 +38,12 @@ const PageContent = () => {
     }
   }, [id])
 
-  useEffect(() => {
-   const handler = setTimeout(async () => {
-      if (!id) return;
-      await updateResult(id, text, sessionTable);
-    }, 100);
 
-    return () => clearTimeout(handler);
-}, [text, id]);
+
+  const handleUpdateText = async () => {
+    await updateResult(id, text, sessionTable);
+    toast.success("Note updated");
+  };
 
 
   const router = useRouter();
@@ -55,7 +54,6 @@ const PageContent = () => {
 
 
   const navigateToModules = () => {
-    
     router.push(`/modules/${data.moduleId}`);
   };
 
@@ -84,6 +82,8 @@ const PageContent = () => {
     setDetailHeading("Management")
     setPerformanceObject(data?.performanceDetails.mgt);
   };
+
+  console.log("data: ", data)
   
   if(!data) {
     return <div>Loading...</div>
@@ -106,6 +106,7 @@ const PageContent = () => {
           handleInterPersonal={handleInterPersonal}
           handleDataGathering={handleDataGathering}
           handleManagement={handleManagement}
+          handleUpdateText={handleUpdateText}
         />
       )}
       <AnimatePresence>
