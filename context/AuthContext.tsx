@@ -25,8 +25,6 @@ export const AuthProvider = ({ children }) => {
   ];
   const publicPages = ["/", "/auth/login"];
 
-  console.log("session: ", session);
-
   useEffect(() => {
     const getInitialSession = async () => {
       const {

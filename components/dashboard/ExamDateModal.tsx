@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import CustomDatePicker from "../shared/CustomDatePicker";
+import { CancelIconWithBorder } from "../icons/CancelIcon";
 
 const ExamDateModal = ({
   selectedDate,
@@ -8,6 +9,7 @@ const ExamDateModal = ({
   display,
   loading = false,
   disabled = false,
+  closeDateModal,
 }) => {
   return (
     <motion.div
@@ -21,16 +23,21 @@ const ExamDateModal = ({
         y: { type: "spring", stiffness: 100, damping: 15 },
         opacity: { delay: 0.1 },
       }}
-      className="max-w-md p-6 mx-auto"
+      className="w-full bg-white h-full relative "
     >
-      <CustomDatePicker
-        selectedDate={selectedDate}
-        closeDatePicker={closeDatePicker}
-        isOpen={true}
-        handleSelect={handleSelect}
-        loading={loading}
-        disabled={disabled}
-      />
+      <button className="absolute top-7 right-6 z-10" onClick={closeDateModal}>
+        <CancelIconWithBorder />
+      </button>
+      <div className="max-w-md p-6 mx-auto">
+        <CustomDatePicker
+          selectedDate={selectedDate}
+          closeDatePicker={closeDatePicker}
+          isOpen={true}
+          handleSelect={handleSelect}
+          loading={loading}
+          disabled={disabled}
+        />
+      </div>
     </motion.div>
   );
 };

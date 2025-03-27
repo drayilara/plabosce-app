@@ -174,6 +174,7 @@ const Page = () => {
             display={display}
             loading={loading}
             disabled={loading}
+            closeDateModal={() => setDisplay("dashboard")}
           />
         )}
       </AnimatePresence>

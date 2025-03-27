@@ -2,12 +2,24 @@
 
 import { useNavContext } from "@/context/NavContext";
 import { motion } from "framer-motion";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const NavBar = () => {
   const { collapsed, setCollapsed, active, setActive } = useNavContext();
   const router = useRouter();
+  const path = usePathname();
+  useEffect(() => {
+    const pathMapping = {
+      "/dashboard": "dashboard",
+      "/modules": "modules",
+      "/mocks": "mocks",
+      "/settings": "settings",
+    };
+
+    setActive(pathMapping[path]);
+  }, [path]);
+
   const NavItems = [
     {
       label: "Dashboard",
@@ -57,12 +69,12 @@ const NavBar = () => {
               {id === "settings" || id === "modules" ? (
                 <Icon
                   fill={active === id ? "fill-[#0627EE]" : "fill-[#A2A2A2]"}
-                  groupHover="group-hover:fill-[#0627EE]"
+                  groupHover=""
                 />
               ) : (
                 <Icon
                   fill={active === id ? "#0627EE" : "#A2A2A2"}
-                  groupHover="group-hover:fill-[#0627EE]"
+                  groupHover=""
                 />
               )}
             </button>
