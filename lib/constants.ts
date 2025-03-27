@@ -145,3 +145,18 @@ export const mockData = [
     completed: false,
   }
 ];
+
+
+export const voices = [
+  "alloy",
+  "ash",
+  "ballad",
+  "coral",
+  "echo",
+  "fable",
+  "onyx",
+  "nova",
+  "sage",
+  "shimmer",
+  "verse"
+]

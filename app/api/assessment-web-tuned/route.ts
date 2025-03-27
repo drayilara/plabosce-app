@@ -119,6 +119,8 @@ export async function POST(req: NextRequest) {
           conversation,
           "completed_sessions"
         );
+
+        console.log("id: ", id);
         await addStationAttempt(user, module, station);
         return NextResponse.json({ id }, { status: 200 });
       }
