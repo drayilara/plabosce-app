@@ -54,7 +54,7 @@ const Settings = ({
               <div className="flex  items-center gap-2 ">
                 <AIIcon />
                 <div className=" text-[#0c0d00] text-xs font-bold  leading-none">
-                  Use Plabosce+
+                  Subscribe to Plabosce and have full access
                 </div>
               </div>
               <SettingsRightArrow />

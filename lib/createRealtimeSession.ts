@@ -17,7 +17,11 @@ export async function createRealtimeSession(stationInformation) {
       },
       body: JSON.stringify({
         model: REALTIME_MODEL,
-        turn_detection: { type: "server_vad" },
+        turn_detection: {
+          type: "server_vad",
+          silence_duration_ms: 1000,
+          create_response: true,
+        },
         modalities: ["text", "audio"],
         instructions,
         voice: "alloy",

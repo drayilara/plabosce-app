@@ -7,6 +7,7 @@ import _ from "lodash";
 import StationMenu from "./StationMenu";
 import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
 import CountDown from "../icons/Countdown";
+import Button from "@/components/shared/Button";
 
 const Station = ({
   displayTime,
@@ -23,6 +24,8 @@ const Station = ({
   handlePhysicalFindings,
   handleStart,
   handleStop,
+  handlePushToTalk,
+  isSessionActive,
 }) => {
   const {
     name,
@@ -144,13 +147,16 @@ const Station = ({
       </div>
 
       {/* Bottom Fixed Section */}
-      <div className="w-full flex flex-col items-center mb-[50px]">
+      <div className="w-full flex justify-center items-center mb-[50px]">
         <StationMenu
           micPermissionState={micPermissionState}
           state={state}
           handleStart={handleStart}
           handleStop={handleStop}
+          handlePushToTalk={handlePushToTalk}
+          isSessionActive={isSessionActive}
         />
+        
       </div>
     </div>
   );

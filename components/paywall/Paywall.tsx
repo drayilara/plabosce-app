@@ -31,8 +31,7 @@ const Paywall = ({
             Choose your plan
           </h3>
           <p className="text-center text-[#767676] text-sm font-medium leading-tight mb-10">
-            Have all access to 100+ resource materials to enable you ace your
-            next PLAB2 exam.
+            Access to over 400+ PLAB 2 stations and 2 full mocks to ace your exam.
           </p>
           <div className="w-full bg-[#f6f6f6] gap-2 p-2 flex flex-col items-center rounded-3xl">
             {paymentPlans.map((paymentPlan, index) => (
