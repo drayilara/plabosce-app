@@ -18,6 +18,11 @@ const page = () => {
     setSelectedPlan(plan);
   };
 
+  const handleSkipPayment = () => {
+    router.push("/dashboard");
+  }
+
+
   const paymentPlans = [
     {
       plan: "3 Months Access",
@@ -78,7 +83,7 @@ const page = () => {
         handleSelect={handleSelect}
         selected={selectedPlan}
         paymentPlans={paymentPlans}
-        handleCancel={() => router.push("/settings")}
+        handleCancel={handleSkipPayment}
         onClick={checkOutToStripe}
         showCouponInput={showCouponInput}
         discountCode={discountCode}

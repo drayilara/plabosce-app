@@ -108,7 +108,7 @@ const Page = () => {
         "weekly_practice_target",
         selectedweeklyTarget
       );
-      router.push("/dashboard");
+      router.push("/paywall");
     }
   };
 
