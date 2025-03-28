@@ -27,6 +27,8 @@ const MockStation = ({
   totalStations,
   isLoading,
   isNextStation,
+  handlePushToTalk,
+  isSessionActive,
 }) => {
   const {
     whereYouAre,
@@ -85,11 +87,13 @@ const MockStation = ({
       <div className="w-full flex flex-col items-center mb-[50px]">
         <StationMenu
           removeStartButton={removeStartButton}
+          handlePushToTalk={handlePushToTalk}
           micPermissionState={micPermissionState}
           state={state}
           mock={mock}
           handleStart={handleStart}
           handleStop={handleStop}
+          isSessionActive={isSessionActive}
         />
       </div>
     </motion.div>

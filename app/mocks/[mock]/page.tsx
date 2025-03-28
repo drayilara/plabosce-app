@@ -60,6 +60,8 @@ const Page = () => {
     handlePhysicalFindings,
     handleLabFindings,
     closeModal,
+    handlePushToTalk,
+    isSessionActive,
   } = useMockContext();
 
 
@@ -93,6 +95,8 @@ const Page = () => {
               totalStations={totalStations}
               isLoading={isLoading}
               isNextStation={isNextStation}
+              handlePushToTalk={handlePushToTalk}
+              isSessionActive={isSessionActive}
             />
           </AnimatePresence>
         ))}
