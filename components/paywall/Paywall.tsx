@@ -3,6 +3,7 @@ import CancelIcon from "../icons/CancelIcon";
 import Button from "../shared/Button";
 import Check from "../icons/Check";
 
+
 const Paywall = ({
   onClick,
   selected = "trial",
@@ -19,14 +20,14 @@ const Paywall = ({
 }) => {
   return (
     <OnboardingLayout>
-      <div className="flex flex-col items-center justify-between h-full px-6 pb-6">
+      <div className="flex flex-col items-center  h-full px-6 pb-6">
         <div
           className="flex w-full justify-end mt-6 cursor-pointer"
           onClick={handleCancel}
         >
           <CancelIcon />
         </div>
-        <div>
+        <div className="mt-[150px]">
           <h3 className="text-center text-[#0c0d00] text-[26px] font-bold mb-3">
             Choose your plan
           </h3>
@@ -111,7 +112,14 @@ const Paywall = ({
               onClick={onClick}
               loading={loading}
             >
-              Continue
+              Continue to payment
+            </Button>
+            <Button
+              colorScheme={"white"}
+              extraStyles="font-bold leading-tight mt-2"
+              onClick={handleCancel}
+            >
+              Skip payment for now
             </Button>
           </div>
         </div>

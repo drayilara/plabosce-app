@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter, usePathname } from "next/navigation";
-import { checkSubscriptionStatus } from "@/lib/db/prod";
+import { checkIfUserHasSubscription, createUserIfNew } from "@/lib/db/prod";
 
 const AuthContext = createContext(null);
 
@@ -27,37 +27,45 @@ export const AuthProvider = ({ children }) => {
   const publicPages = ["/", "/auth/login"];
 
   useEffect(() => {
-    const getInitialSession = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+  const { data: authListener } = supabase.auth.onAuthStateChange(
+  async (event, session) => {
+    console.log({ event });
+
+    if (event === "INITIAL_SESSION") {
       setSession(session);
-      setUser(session?.user ?? null);
-
-      if (session?.user) {
-        await checkSubscriptionStatus(session.user.id, router);
-      }
-
+      setUser(session?.user?? null);
       setAuthInitialized(true);
-    };
+      return;
+    }
 
-    getInitialSession();
+    // For SIGNED_IN (or any other event) we set our session/user state
+    setSession(session);
+    setUser(session?.user ?? null);
+    setAuthInitialized(true);
 
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
+    // Check if it's a new user
+    const isNewUser = await createUserIfNew(session?.user);
 
-        setAuthInitialized(true);
+    if (isNewUser) {
+      // Brand-new user => go to onboarding
+      router.push("/onboarding");
+      return;
+    }
 
-        if (event === "SIGNED_IN" && session?.user) {
-          await createUserIfNew(session.user);
-          router.push("/onboarding");
-        }
+    // Otherwise, if it's a SIGNED_IN event for an existing user => check subscription
+    if (event === "SIGNED_IN" && !isNewUser) {
+      const isSubbed = await checkIfUserHasSubscription(session?.user.id);
+      console.log({ isSubbed });
 
-        
+      if (isSubbed) {
+        router.push("/dashboard");
+      } else {
+        router.push("/paywall");
       }
-    );
+    }
+  }
+);
+
 
     return () => {
       authListener.subscription.unsubscribe();
@@ -78,18 +86,6 @@ export const AuthProvider = ({ children }) => {
     }
   }, [user, path, authInitialized]);
 
-  const createUserIfNew = async (newUser) => {
-    try {
-      const { error } = await supabase.from("users").upsert({
-        id: newUser.id,
-        email: newUser.email,
-      });
-
-      if (error) throw error;
-    } catch (error) {
-      console.error("Error creating/updating user:", error);
-    }
-  };
 
   const logout = async () => {
     try {
