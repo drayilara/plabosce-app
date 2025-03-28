@@ -45,6 +45,7 @@ export function MockProvider({ children }) {
     stopSession,
     micPermissionState,
     requestMicrophoneAccess,
+    handlePushToTalk
   } = useWebRTCSession();
 
   const {
@@ -264,6 +265,8 @@ export function MockProvider({ children }) {
         handlePhysicalFindings,
         handleLabFindings,
         closeModal,
+        handlePushToTalk,
+        isSessionActive,
       }}
     >
       {children}
