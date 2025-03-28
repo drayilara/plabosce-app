@@ -612,7 +612,12 @@ export async function checkIfUserHasSubscription(userId: string) {
   const expirationDate = new Date(expiration_date);
   const now = new Date();
 
-  if (status === "expired" || now > expirationDate) {
+  if(status === "expired") {
+    console.log("Subscription expired.");
+    return false;
+  }
+
+  if (now > expirationDate) {
     console.log("Subscription expired.");
 
     await supabase

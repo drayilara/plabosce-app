@@ -16,14 +16,15 @@ export const AuthProvider = ({ children }) => {
 
   // routes
   const protectedRoutes = [
-    "/dashboard",
-    "/settings",
     "/modules",
     "/mocks",
     "/past-attempts",
     "/onboarding",
     "/results",
   ];
+
+  const adminRoutes = ["/dashboard", "/settings"];
+  
   const publicPages = ["/", "/auth/login"];
 
   useEffect(() => {
@@ -72,19 +73,41 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
-  //Protect pages directly inside the AuthContext
+    // Route-guard that runs when path changes or authentication state changes
   useEffect(() => {
     if (!authInitialized) return; // Wait until authentication is ready
 
     const isProtected = protectedRoutes.includes(path);
-    const isPublicPage = publicPages.includes(path);
+    const isPublic = publicPages.includes(path);
+    const isAdmin = adminRoutes.includes(path);
 
-    if (!user && isProtected) {
+    // If no user & route is protected or admin, go to login
+    if (!user && (isProtected || isAdmin)) {
       router.replace("/auth/login");
-    } else if (user && isPublicPage) {
-      router.replace("/dashboard");
+      return;
     }
+
+    // If user is logged in but on a public route -> redirect to /dashboard
+    if (user && isPublic) {
+      router.replace("/dashboard");
+      return;
+    }
+
+    // If user is logged in & route is protected (not admin), check subscription
+    if (user && isProtected && !isAdmin) {
+      (async () => {
+        const isSubbed = await checkIfUserHasSubscription(user.id);
+        if (!isSubbed) {
+          router.replace("/paywall");
+        }
+      })();
+    }
+
+    // If user is logged in & route is admin, do nothing special (no sub check needed).
+    // The user is allowed as long as they're authenticated.
+    
   }, [user, path, authInitialized]);
+
 
 
   const logout = async () => {
