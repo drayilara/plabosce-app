@@ -5,6 +5,7 @@ import PerformanceChart from "../stations/pastAttempts/Chart";
 import ChartToggle from "../stations/pastAttempts/ChartToggle";
 import CompletedStation from "./CompletedStation";
 import WhatsappCta from "./WhatsappCta";
+import Logo from "@/components/icons/Logo";
 
 const Dashboard = ({
   user,
@@ -25,20 +26,23 @@ const Dashboard = ({
     <div className="w-full">
       <div className="w-full bg-white">
         <div className="max-xl:px-4 py-6  flex flex-col  gap-6 w-full max-w-5xl mx-auto">
-          {user?.user_metadata?.avatar_url ? (
-            <div className="w-[42px] h-[42px] rounded-full overflow-hidden">
-              <img
-                className="w-full h-full object-cover"
-                src={
-                  user?.user_metadata?.avatar_url ||
-                  "https://placehold.co/42x42"
-                }
-                alt="Profile"
-              />
-            </div>
-          ) : (
-            <div className="w-[42px] h-[42px] rounded-full overflow-hidden bg-[#E5E5E5]"></div>
-          )}
+          <div className="flex items-center justify-between gap-2">
+                {user?.user_metadata?.avatar_url ? (
+                  <div className="w-[42px] h-[42px] rounded-full overflow-hidden">
+                    <img
+                      className="w-full h-full object-cover"
+                      src={
+                        user?.user_metadata?.avatar_url ||
+                        "https://placehold.co/42x42"
+                      }
+                      alt="Profile"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-[42px] h-[42px] rounded-full overflow-hidden bg-[#E5E5E5]"></div>
+                )}
+                <Logo />
+          </div>
 
           <h2 className=" text-[#0c0d00] text-[26px] font-bold break-all">
             Hi, {field?.name ? field?.name : field?.email}

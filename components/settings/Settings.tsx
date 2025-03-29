@@ -5,6 +5,7 @@ import NavBar from "../shared/NavBar";
 import Legal from "./Legal";
 import Logout from "./Logout";
 import Preference from "./Preference";
+import Logo from "@/components/icons/Logo";
 
 const Settings = ({
   openTimerModal,
@@ -12,6 +13,8 @@ const Settings = ({
   openLogoutModal,
   field,
   navigateToPayWall,
+  openTerms,
+  openPrivacyPolicy,
   user,
 }) => {
   return (
@@ -48,11 +51,13 @@ const Settings = ({
           field?.subscription.status === "trial" ||
           field?.subscription.status === "expired" ? (
             <div
-              className="p-3 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer"
+              className="p-1 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer"
               onClick={navigateToPayWall}
             >
-              <div className="flex  items-center gap-2 ">
-                <AIIcon />
+              <div className="flex  items-center gap-1 ">
+                <div className="scale-50">
+                <Logo />
+                </div>
                 <div className=" text-[#0c0d00] text-xs font-bold  leading-none">
                   Subscribe to Plabosce and have full access
                 </div>
@@ -61,8 +66,10 @@ const Settings = ({
             </div>
           ) : (
             <div className="p-3 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer">
-              <div className="flex  items-center gap-2 ">
-                <AIIcon />
+              <div className="flex  items-center gap-1 ">
+                <div className="scale-50">
+                <Logo />
+                </div>
                 <div className=" text-[#0c0d00] text-xs font-bold  leading-none">
                   {field?.subscription.plan}
                 </div>
@@ -78,7 +85,7 @@ const Settings = ({
           openTargetModal={openTargetModal}
           field={field}
         />
-        <Legal />
+        <Legal onClickPrivacy={openPrivacyPolicy} onClickTerms={openTerms}/>
         <Logout openLogoutModal={openLogoutModal} />
       </div>
     </div>

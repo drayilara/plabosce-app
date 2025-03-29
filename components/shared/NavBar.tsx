@@ -23,6 +23,7 @@ const NavBar = () => {
   const NavItems = [
     {
       label: "Dashboard",
+      name: "Dashboard",
       icon: Home,
       id: "dashboard",
       onClick: () => {
@@ -32,6 +33,7 @@ const NavBar = () => {
     },
     {
       label: "Modules",
+      name: "Stations",
       icon: Folder,
       id: "modules",
       onClick: () => {
@@ -41,6 +43,7 @@ const NavBar = () => {
     },
     {
       label: "Mocks",
+      name: "Mocks",
       icon: Zap,
       id: "mocks",
       onClick: () => {
@@ -50,6 +53,7 @@ const NavBar = () => {
     },
     {
       label: "Settings",
+      name: "Settings",
       icon: Settings,
       id: "settings",
       onClick: () => {
@@ -63,19 +67,25 @@ const NavBar = () => {
     <>
       {/*mobile */}
       <div className="bg-white lg:hidden">
-        <div className="px-[60px] py-4 flex justify-between items-center max-w-5xl w-full mx-auto">
-          {NavItems.map(({ label, icon: Icon, id, onClick }) => (
+        <div className="px-[20px] py-4 flex justify-between items-center max-w-5xl w-full mx-auto">
+          {NavItems.map(({ label, icon: Icon, id, onClick, name }) => (
             <button key={id} className="group" onClick={onClick}>
               {id === "settings" || id === "modules" ? (
+                <div className="flex flex-col items-center justify-center gap-1">
                 <Icon
                   fill={active === id ? "fill-[#0627EE]" : "fill-[#A2A2A2]"}
                   groupHover=""
                 />
+                <p className="text-sm">{name}</p>
+                </div>
               ) : (
-                <Icon
-                  fill={active === id ? "#0627EE" : "#A2A2A2"}
-                  groupHover=""
-                />
+                <div className="flex flex-col items-center justify-center gap-1">
+                  <Icon
+                    fill={active === id ? "#0627EE" : "#A2A2A2"}
+                    groupHover=""
+                  />
+                  <p className="text-sm">{name}</p>
+                </div>
               )}
             </button>
           ))}

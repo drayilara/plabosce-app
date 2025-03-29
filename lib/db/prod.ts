@@ -585,6 +585,27 @@ export async function getAllCompletedStations(userId) {
   return data;
 }
 
+export async function getSubscription(userId: string) {
+  if (!userId) {
+    console.log("No user ID provided.");
+    return null;
+  }
+
+  const { data, error } = await supabase
+    .from("users")
+    .select("subscription")
+    .eq("id", userId)
+    .single();
+
+  if (error) {
+    console.error("Error fetching subscription:", error);
+    return null;
+  }
+
+  return data?.subscription || null;
+}
+
+
 
 export async function checkIfUserHasSubscription(userId: string) {
   if (!userId) {
@@ -664,3 +685,21 @@ export const createUserIfNew = async (newUser) => {
   }
 };
 
+export async function getUserCompletedSessions(userId: string) {
+  if (!userId) {
+    console.error("User ID is required.");
+    return [];
+  }
+
+  const { data, error } = await supabase
+    .from("completed_sessions")
+    .select("*")
+    .eq("user", userId);
+
+  if (error) {
+    console.error("Error fetching sessions:", error);
+    return [];
+  }
+
+  return data;
+}

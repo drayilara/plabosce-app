@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import useInstructionCountdownTimer from "@/hooks/useInstructionTimer";
 import { mockData } from "@/lib/constants";
 import { useAuth } from "@/context/AuthContext";
-import { getStationMap, getStationById } from "@/lib/db/prod";
+import { getStationMap, getStationById, getSubscription } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
 import getAssessment from "@/lib/getAssessment";
 
@@ -32,10 +32,21 @@ export function MockProvider({ children }) {
   const [isInStructionTimerOn, setIsInstructionTimerOn] = useState(false);
   const [subsequentStationInfo, setSubsequentStationInfo] = useState(null);
   const [assessmentData, setAssessmentData] = useState([]);
+  const [canAccessMock, setCanAccessMock] = useState(true);
 
   const router = useRouter();
   const { mock } = useParams();
   const { user } = useAuth();
+
+  useEffect(() => {
+    if (!user) return;
+    const paymentGuard = async () => {
+      const sub = await getSubscription(user.id);
+      setCanAccessMock(sub?.status === "paid");
+    }
+
+    paymentGuard();
+  }, [user]);
 
   const {
     isSessionActive,
@@ -267,6 +278,7 @@ export function MockProvider({ children }) {
         closeModal,
         handlePushToTalk,
         isSessionActive,
+        canAccessMock,
       }}
     >
       {children}

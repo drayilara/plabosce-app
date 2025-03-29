@@ -1,4 +1,5 @@
 "use client";
+
 import ModuleStations from "@/components/modules/ModuleStations";
 import { useParams, useRouter, } from "next/navigation";
 import {useEffect} from "react";
@@ -35,6 +36,9 @@ const page = () => {
 
     fetchStations()
   }, [user, params]);
+
+  console.log("stations: ", stations);
+  console.log("module: ", module);
 
   const startSearch = () => {
     setActiveSearch(true);

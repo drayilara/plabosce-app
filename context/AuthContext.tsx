@@ -39,7 +39,14 @@ export const AuthProvider = ({ children }) => {
       return;
     }
 
-    // For SIGNED_IN (or any other event) we set our session/user state
+
+    if (event === "TOKEN_REFRESHED") {
+      setSession(session);
+      setUser(session?.user?? null);
+      setAuthInitialized(true);
+      return;
+    }
+
     setSession(session);
     setUser(session?.user ?? null);
     setAuthInitialized(true);
@@ -107,8 +114,6 @@ export const AuthProvider = ({ children }) => {
     // The user is allowed as long as they're authenticated.
     
   }, [user, path, authInitialized]);
-
-
 
   const logout = async () => {
     try {

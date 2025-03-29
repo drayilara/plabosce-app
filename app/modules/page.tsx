@@ -10,7 +10,7 @@ import { useNavContext } from "@/context/NavContext";
 
 const ModulesPage = () => {
   const [activeSearch, setActiveSearch] = useState(false);
-  const { modules, setModules } = useNavContext();
+  const [modules, setModules] = useState(null);
   const [fieldPopulated, setFieldPopulated] = useState(false);
   const [filteredModules, setFilteredModules] = useState(modules);
   const [searchQuery, setSearchQuery] = useState("");
@@ -19,14 +19,20 @@ const ModulesPage = () => {
   const router = useRouter();
 
   useEffect(() => {
+    if (!user) return;
     const loadData = async () => {
-      if (!user) return;
       const fetchedModules = await getModulePageMap(user?.id);
+      console.log("fetchedModules: ", fetchedModules);
       setFilteredModules(fetchedModules);
       setModules(fetchedModules);
     };
     loadData();
-  }, [user, authInitialized]);
+  }, [user]);
+
+  console.log("modules in state: ", modules);
+
+  console.log("user: ", user);
+
   const startSearch = () => {
     setActiveSearch(true);
   };

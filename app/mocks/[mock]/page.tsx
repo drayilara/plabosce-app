@@ -1,5 +1,6 @@
 "use client";
 
+import {useEffect} from "react";
 import { AnimatePresence } from "framer-motion";
 import EndMockConfirmationModal from "@/components/mock/EndMockConfirmationModal";
 import MockStation from "@/components/mock/MockStation";
@@ -7,9 +8,7 @@ import ImageModal from "@/components/stations/ImageModal";
 import LabModal from "@/components/stations/LabModal";
 import FullPageLoading from "@/components/shared/FullPageLoading";
 import { useMockContext } from "@/context/MockContext";
-
-
-const totalStations = 5;
+import {useRouter} from "next/navigation";
 
 const Page = () => {
 
@@ -62,7 +61,16 @@ const Page = () => {
     closeModal,
     handlePushToTalk,
     isSessionActive,
+    canAccessMock
   } = useMockContext();
+
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!canAccessMock) {
+      router.push("/paywall?guard=cannot-access-mock");
+    }
+  }, [canAccessMock]);
 
 
   return (

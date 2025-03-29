@@ -45,7 +45,7 @@ const ModuleStationCard = ({ station, moduleId }) => {
         <div className="flex-col justify-center items-start gap-0.5 flex">
           <span className="text-[#0c0d00] text-sm font-medium  leading-tight capitalize">
             {_.truncate(station.name, { 
-              length: 28,
+              length:15,
               omission: "..."
             })}
           </span>

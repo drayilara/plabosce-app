@@ -146,6 +146,7 @@ export const mockData = [
   }
 ];
 
+export const FREE_STATION_COUNT = 5;
 
 export const voices = [
   "alloy",
