@@ -17,6 +17,8 @@ export default {
       screens: {
         xsm: "376px",
         xxsm: "300px",
+        lsm: "480px",
+        xlg: "1440px",
       },
     },
   },
