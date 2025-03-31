@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter, usePathname } from "next/navigation";
-import { checkSubscriptionStatus } from "@/lib/db/prod";
+import { checkIfUserHasSubscription, createUserIfNew } from "@/lib/db/prod";
 
 const AuthContext = createContext(null);
 
@@ -16,80 +16,99 @@ export const AuthProvider = ({ children }) => {
 
   // routes
   const protectedRoutes = [
-    "/dashboard",
-    "/settings",
     "/modules",
     "/mocks",
     "/past-attempts",
     "/onboarding",
     "/results",
   ];
+
+  const adminRoutes = ["/dashboard", "/settings"];
+  
   const publicPages = ["/", "/auth/login"];
 
   useEffect(() => {
-    const getInitialSession = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+  const { data: authListener } = supabase.auth.onAuthStateChange(
+  async (event, session) => {
+    console.log({ event });
+
+    if (event === "INITIAL_SESSION") {
       setSession(session);
-      setUser(session?.user ?? null);
-
-      if (session?.user) {
-        await checkSubscriptionStatus(session.user.id, router);
-      }
-
+      setUser(session?.user?? null);
       setAuthInitialized(true);
-    };
+      return;
+    }
 
-    getInitialSession();
+    // For SIGNED_IN (or any other event) we set our session/user state
+    setSession(session);
+    setUser(session?.user ?? null);
+    setAuthInitialized(true);
 
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
+    // Check if it's a new user
+    const isNewUser = await createUserIfNew(session?.user);
 
-        setAuthInitialized(true);
+    if (isNewUser) {
+      // Brand-new user => go to onboarding
+      router.push("/onboarding");
+      return;
+    }
 
-        if (event === "SIGNED_IN" && session?.user) {
-          await createUserIfNew(session.user);
-          router.push("/onboarding");
-        }
+    // Otherwise, if it's a SIGNED_IN event for an existing user => check subscription
+    if (event === "SIGNED_IN" && !isNewUser) {
+      const isSubbed = await checkIfUserHasSubscription(session?.user.id);
+      console.log({ isSubbed });
 
-        
+      if (isSubbed) {
+        router.push("/dashboard");
+      } else {
+        router.push("/paywall");
       }
-    );
+    }
+  }
+);
+
 
     return () => {
       authListener.subscription.unsubscribe();
     };
   }, []);
 
-  //Protect pages directly inside the AuthContext
+    // Route-guard that runs when path changes or authentication state changes
   useEffect(() => {
     if (!authInitialized) return; // Wait until authentication is ready
 
     const isProtected = protectedRoutes.includes(path);
-    const isPublicPage = publicPages.includes(path);
+    const isPublic = publicPages.includes(path);
+    const isAdmin = adminRoutes.includes(path);
 
-    if (!user && isProtected) {
+    // If no user & route is protected or admin, go to login
+    if (!user && (isProtected || isAdmin)) {
       router.replace("/auth/login");
-    } else if (user && isPublicPage) {
-      router.replace("/dashboard");
+      return;
     }
+
+    // If user is logged in but on a public route -> redirect to /dashboard
+    if (user && isPublic) {
+      router.replace("/dashboard");
+      return;
+    }
+
+    // If user is logged in & route is protected (not admin), check subscription
+    if (user && isProtected && !isAdmin) {
+      (async () => {
+        const isSubbed = await checkIfUserHasSubscription(user.id);
+        if (!isSubbed) {
+          router.replace("/paywall");
+        }
+      })();
+    }
+
+    // If user is logged in & route is admin, do nothing special (no sub check needed).
+    // The user is allowed as long as they're authenticated.
+    
   }, [user, path, authInitialized]);
 
-  const createUserIfNew = async (newUser) => {
-    try {
-      const { error } = await supabase.from("users").upsert({
-        id: newUser.id,
-        email: newUser.email,
-      });
 
-      if (error) throw error;
-    } catch (error) {
-      console.error("Error creating/updating user:", error);
-    }
-  };
 
   const logout = async () => {
     try {

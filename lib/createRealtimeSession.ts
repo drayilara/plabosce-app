@@ -1,7 +1,8 @@
-import { REALTIME_MODEL, REALTIME_SESSION_URL } from "./constants";
+import { REALTIME_MODEL, REALTIME_SESSION_URL, voices } from "./constants";
 import {
   simulationPrompt,
 } from "@/lib/prompts";
+import  getRandomVoice  from "./getRandomVoice";
 
 
 
@@ -22,9 +23,10 @@ export async function createRealtimeSession(stationInformation) {
           silence_duration_ms: 1000,
           create_response: true,
         },
+        temperature: 0.6,
         modalities: ["text", "audio"],
         instructions,
-        voice: "alloy",
+        voice: getRandomVoice(voices),
         input_audio_transcription: {
           model: "whisper-1",
           language: "en",

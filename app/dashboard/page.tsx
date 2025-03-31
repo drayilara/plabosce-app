@@ -146,6 +146,13 @@ const Page = () => {
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  if (!user) {
+    return (
+      <p>Loading...</p>
+    )
+  }
+  
   return (
     <>
       {display === "dashboard" && (

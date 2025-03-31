@@ -11,7 +11,7 @@ export async function updateUserField(
     .eq("id", userId);
 
   if (error) {
-    console.error("Error updating user field:", error);
+    console.log("Error updating user field:", error);
     return null;
   }
   return data;
@@ -25,7 +25,7 @@ export async function getUserFields(userId: string) {
     .single();
 
   if (error) {
-    console.error("Error fetching user data:", error);
+    console.log("Error fetching user data:", error);
     return null;
   }
 
@@ -585,21 +585,11 @@ export async function getAllCompletedStations(userId) {
   return data;
 }
 
-// export async function getAllStations() {
-//   const { data, error } = await supabase.from("stations").select("*");
 
-//   if (error) {
-//     console.error("Error fetching stations:", error);
-//     return null;
-//   }
-
-//   return data;
-// }
-
-export async function checkSubscriptionStatus(userId: string, router: any) {
+export async function checkIfUserHasSubscription(userId: string) {
   if (!userId) {
-    console.error("No user ID provided.");
-    return;
+    console.log("No user ID provided.");
+    return false;
   }
 
   const { data, error } = await supabase
@@ -610,20 +600,24 @@ export async function checkSubscriptionStatus(userId: string, router: any) {
 
   if (error) {
     console.error("Error fetching subscription:", error);
-    return;
+    return false;
   }
 
   if (!data?.subscription) {
     console.log("No subscription found for user.");
-    router.push("/paywall");
-    return;
+    return false;
   }
 
   const { expiration_date, status } = data.subscription;
   const expirationDate = new Date(expiration_date);
   const now = new Date();
 
-  if (status === "expired" || now > expirationDate) {
+  if(status === "expired") {
+    console.log("Subscription expired.");
+    return false;
+  }
+
+  if (now > expirationDate) {
     console.log("Subscription expired.");
 
     await supabase
@@ -631,9 +625,42 @@ export async function checkSubscriptionStatus(userId: string, router: any) {
       .update({ subscription: { ...data.subscription, status: "expired" } })
       .eq("id", userId);
 
-    router.push("/paywall");
-    return;
+    return false;
   }
 
   console.log("Subscription active.");
+  return true;
 }
+
+export const createUserIfNew = async (newUser) => {
+  console.log("createUserIfNew was called")
+  try {
+    // 1. Check if user row already exists
+    const { data: existingUser, error: fetchError } = await supabase
+      .from("users")
+      .select("*")
+      .eq("id", newUser.id)
+      .maybeSingle();
+
+    if (fetchError) console.log("user existence check error: ", fetchError);
+
+    console.log("existingUser: ", existingUser);
+    // 2. If user does not exist, insert them
+    if (!existingUser) {
+      const { error: insertError } = await supabase.from("users").insert({
+        id: newUser.id,
+        email: newUser.email,
+      });
+      if (insertError) console.log("User insertion error: ", insertError);
+
+      // Return true indicating we inserted a brand-new user
+      return true;
+    }
+
+    // If user already exists, return false (not new)
+    return false;
+  } catch (error) {
+    console.log("This error is expecterd:", error);
+  }
+};
+
