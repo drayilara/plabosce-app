@@ -10,6 +10,8 @@ import FullPageLoading from "@/components/shared/FullPageLoading";
 import { useMockContext } from "@/context/MockContext";
 import {useRouter} from "next/navigation";
 
+const totalStations = 10;
+
 const Page = () => {
 
   const {
