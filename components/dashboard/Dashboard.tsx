@@ -33,7 +33,6 @@ const Dashboard = ({
                   user?.user_metadata?.avatar_url ||
                   "https://placehold.co/42x42"
                 }
-                alt="Profile"
               />
             </div>
           ) : (
