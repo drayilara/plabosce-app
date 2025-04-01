@@ -23,13 +23,13 @@ const Items = [
     title: "Insightful Analysis, Smarter Progress",
     description:
       "Get detailed performance breakdowns from every assessment, pinpoint your strengths, and target areas for improvement.",
-    img: "/assets/Image4.svg",
+    img: "/assets/Image5.svg",
   },
   {
     title: "Powerful dashboard",
     description:
       "Stay on top of your PLAB 2 prep with a dynamic dashboard that tracks your progress, highlights key insights, and helps you focus on what matters most.",
-    img: "/assets/Image5.svg",
+    img: "/assets/Image4.svg",
   },
 ];
 const Features = () => {

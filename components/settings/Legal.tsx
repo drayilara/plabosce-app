@@ -1,12 +1,12 @@
-const Legal = () => {
+const Legal = ({ openPrivacyPolicy, openTerms }) => {
   return (
     <div className="flex flex-col">
       <span className=" mb-3 text-[#767676] text-[10px] font-medium leading-[14px] tracking-wide">
         LEGAL
       </span>
       <div className=" rounded-2xl flex flex-col overflow-hidden">
-        <LegalBox field={"Privacy policy"} onClick={() => {}} />
-        <LegalBox field={"Terms & Condition"} onClick={() => {}} />
+        <LegalBox field={"Privacy policy"} onClick={openPrivacyPolicy} />
+        <LegalBox field={"Terms & Condition"} onClick={openTerms} />
       </div>
     </div>
   );

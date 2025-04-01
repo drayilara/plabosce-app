@@ -13,7 +13,7 @@ const ModulesNav = ({
 }) => {
   return (
     <div className="h-9 w-full flex justify-center">
-      <div className="w-full max-w-5xl flex justify-between items-center gap-2">
+      <div className="w-full max-w-[700px] flex justify-between items-center gap-2">
         <div onClick={handleNavigateBack} className="cursor-pointer">
           <PreviousIcon />
         </div>

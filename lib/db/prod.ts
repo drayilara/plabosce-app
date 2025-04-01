@@ -40,6 +40,7 @@ export async function getModulePageMap(userId) {
         `
         id,
         name,
+        image,
         stations!metadata_module_id(count),
         attempts!left(
           stations
@@ -71,6 +72,7 @@ export async function getModulePageMap(userId) {
       return {
         moduleId: mod.id,
         module: mod.name,
+        image: mod.image,
         stats: totalStations,
         status,
       };
@@ -585,7 +587,6 @@ export async function getAllCompletedStations(userId) {
   return data;
 }
 
-
 export async function checkIfUserHasSubscription(userId: string) {
   if (!userId) {
     console.log("No user ID provided.");
@@ -612,7 +613,7 @@ export async function checkIfUserHasSubscription(userId: string) {
   const expirationDate = new Date(expiration_date);
   const now = new Date();
 
-  if(status === "expired") {
+  if (status === "expired") {
     console.log("Subscription expired.");
     return false;
   }
@@ -633,7 +634,7 @@ export async function checkIfUserHasSubscription(userId: string) {
 }
 
 export const createUserIfNew = async (newUser) => {
-  console.log("createUserIfNew was called")
+  console.log("createUserIfNew was called");
   try {
     // 1. Check if user row already exists
     const { data: existingUser, error: fetchError } = await supabase
@@ -663,4 +664,3 @@ export const createUserIfNew = async (newUser) => {
     console.log("This error is expecterd:", error);
   }
 };
-

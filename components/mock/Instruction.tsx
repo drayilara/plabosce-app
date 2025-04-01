@@ -29,7 +29,7 @@ export default function InstructionContainer({
   return (
     <div className="flex-grow overflow-y-scroll w-full max-lg:p-6 py-6 flex justify-center scrollbar-hide">
       {canShowInstruction ? (
-        <div className="w-full max-w-5xl relative md:flex md:flex-col md:items-center">
+        <div className="w-full max-w-[700px] relative md:flex md:flex-col md:items-center">
           <div className="flex flex-col items-end">
             <div className="h-[26px] pl-2 pr-3 py-1 bg-white rounded-tl-2xl rounded-tr-2xl justify-start items-center gap-0.5 flex">
               <CountDown />
@@ -88,8 +88,8 @@ export default function InstructionContainer({
             </div>
           ) : (
             <FindingsLine
-            showFindings={showFindings}
-            openFindings={openFindings}
+              showFindings={showFindings}
+              openFindings={openFindings}
             />
           )}
 
@@ -107,7 +107,7 @@ export default function InstructionContainer({
           )}
         </div>
       ) : (
-        <div className="w-full max-w-5xl relative md:flex md:flex-col md:items-center">
+        <div className="w-full max-w-[700px] relative md:flex md:flex-col md:items-center">
           <div className="w-full max-w-lg p-6 bg-white rounded-tl-2xl rounded-bl-2xl rounded-br-2xl flex flex-col items-center gap-4 shadow-md">
             <h2 className="text-2xl font-bold text-[#0c0d00] text-center">
               Press "start mock" to begin

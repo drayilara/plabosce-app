@@ -11,11 +11,10 @@ const MockResults = ({
   navigateToResult,
   results,
 }) => {
-
-  const {pass, stationsPassed} = transformResults(results)
+  const { pass, stationsPassed } = transformResults(results);
   return (
     <div className=" bg-white bg-[url('/assets/celebration.svg')] bg-contain bg-no-repeat p-6 ">
-      <section className="flex justify-between items-center mb-[42px] max-w-5xl w-full mx-auto">
+      <section className="flex justify-between items-center mb-[42px] max-w-[700px] w-full mx-auto">
         <div className="w-9 h-9"></div>
         <h3 className="text-[#0c0d00] text-xl font-bold">Results</h3>
         <button onClick={navigateToMock}>
@@ -24,13 +23,14 @@ const MockResults = ({
       </section>
       <section>
         <span className="block text-center text-[#0c0d00] text-5xl font-bold  leading-[67.20px] mb-2">
-        {pass ? "PASS": "FAIL"}
-      </span>
+          {pass ? "PASS" : "FAIL"}
+        </span>
         <span className="block text-center text-[#0c0d00] text-xs leading-[32.40px]">
-          You passed <span className="text-xl">{stationsPassed}</span>/<span className="text-xs">{results.length}</span> stations
+          You passed <span className="text-xl">{stationsPassed}</span>/
+          <span className="text-xs">{results.length}</span> stations
         </span>
       </section>
-      <section className="my-8 w-full max-w-5xl mx-auto">
+      <section className="my-8 w-full max-w-[700px] mx-auto">
         <Divider
           onClick={togglePerfomance}
           rotate={showPerformance}

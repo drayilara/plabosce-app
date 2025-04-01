@@ -15,7 +15,7 @@ const PastAttempts = ({
   return (
     <div className="  bg-[#f6f6f6]  min-h-svh">
       <div className="w-full bg-white p-6">
-        <nav className="w-full mb-6   justify-between items-center flex max-w-5xl mx-auto">
+        <nav className="w-full mb-6   justify-between items-center flex max-w-[700px] mx-auto">
           <div onClick={handleNavigateBack} className="cursor-pointer">
             <PreviousIcon />
           </div>
@@ -27,7 +27,7 @@ const PastAttempts = ({
           <div className="w-9 h-9 "></div>
         </nav>
 
-        <div className="flex flex-col justify-start items-start gap-1.5 max-w-5xl mx-auto">
+        <div className="flex flex-col justify-start items-start gap-1.5 max-w-[700px] mx-auto">
           <h3 className="text-[#0c0d00] text-[26px] font-bold ">
             {attempts[0]?.name}
           </h3>
@@ -36,16 +36,14 @@ const PastAttempts = ({
           </span>
         </div>
         {/*charts */}
-        <div className="mt-6 max-w-5xl mx-auto">
+        <div className="mt-6 max-w-[700px] mx-auto">
           {mode === "week" && <PerformanceChart data={chartData} />}
-          {mode === "month" && (
-            <PerformanceChart data={chartData} />
-          )}
+          {mode === "month" && <PerformanceChart data={chartData} />}
           <ChartToggle active={mode} setActive={setMode} />
         </div>
       </div>
 
-      <div className="max-lg:px-6 pb-6 mt-4 max-w-5xl mx-auto">
+      <div className="max-lg:px-6 pb-6 mt-4 max-w-[700px] mx-auto">
         {attempts.map((attempt, index) => (
           <PastAttemptsCard
             key={attempt.session}

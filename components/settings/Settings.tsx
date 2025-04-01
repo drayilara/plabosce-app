@@ -13,11 +13,13 @@ const Settings = ({
   field,
   navigateToPayWall,
   user,
+  openPrivacyPolicy,
+  openTerms,
 }) => {
   return (
     <div className="w-full">
       <div className="w-full bg-white">
-        <div className="max-xl:px-4 py-6  flex flex-col  gap-6 w-full max-w-5xl mx-auto">
+        <div className="max-xl:px-4 py-6  flex flex-col  gap-6 w-full max-w-[700px] mx-auto">
           <h2 className=" text-[#0c0d00] text-[26px] font-bold ">Settings</h2>
           <div className="flex  items-center gap-3">
             {user?.user_metadata?.avatar_url ? (
@@ -72,13 +74,13 @@ const Settings = ({
         </div>
       </div>
 
-      <div className="w-full max-w-5xl mx-auto pt-6 pb-[46px] max-xl:px-4 flex flex-col gap-6 ">
+      <div className="w-full max-w-[700px] mx-auto pt-6 pb-[46px] max-xl:px-4 flex flex-col gap-6 ">
         <Preference
           openTimerModal={openTimerModal}
           openTargetModal={openTargetModal}
           field={field}
         />
-        <Legal />
+        <Legal openPrivacyPolicy={openPrivacyPolicy} openTerms={openTerms} />
         <Logout openLogoutModal={openLogoutModal} />
       </div>
     </div>
