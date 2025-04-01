@@ -10,7 +10,7 @@ interface ButtonProps {
   children: ReactNode;
   disabled?: boolean;
   extraStyles?: string;
-
+  handlePushToTalk?: () => void;
   // New props for loading state:
   loading?: boolean;
   /**

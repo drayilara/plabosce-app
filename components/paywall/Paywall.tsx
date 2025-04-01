@@ -32,7 +32,8 @@ const Paywall = ({
             Choose your plan
           </h3>
           <p className="text-center text-[#767676] text-sm font-medium leading-tight mb-10">
-            Access to over 400+ PLAB 2 stations and 2 full mocks to ace your exam.
+            Access to over 400+ PLAB 2 stations and 2 full mocks to ace your
+            exam.
           </p>
           <div className="w-full bg-[#f6f6f6] gap-2 p-2 flex flex-col items-center rounded-3xl">
             {paymentPlans.map((paymentPlan, index) => (
@@ -56,7 +57,9 @@ const Paywall = ({
                   </div>
                 </div>
                 <div className="text-right text-[#0c0d00] text-xs font-medium ">
-                  {paymentPlan.price}
+                  {discountMessage === "success"
+                    ? "£" + Number(paymentPlan.price.slice(1)) / 2
+                    : paymentPlan.price}
                 </div>
               </button>
             ))}

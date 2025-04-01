@@ -1,10 +1,12 @@
-"use client"
+import LandingPage from "@/components/landingPage/LandingPage";
+import React from "react";
 
-
-export default function LandingPage() {
+const page = () => {
   return (
-    <>
-      <p>Landing page</p>
-    </>
+    <div>
+      <LandingPage />
+    </div>
   );
-}
+};
+
+export default page;
