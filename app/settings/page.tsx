@@ -91,8 +91,6 @@ const page = () => {
           field={userFields}
           navigateToPayWall={() => router.push("/paywall")}
           user={user}
-          openPrivacyPolicy={() => setSettingsDisplay("privacy")}
-          openTerms={() => setSettingsDisplay("terms")}
         />
       )}
       <AnimatePresence>
@@ -162,7 +160,7 @@ const page = () => {
       {/*terms */}
       <AnimatePresence>
         {settingsDisplay === "terms" && (
-          <TermsAndConditions
+          <Terms
             settingsDisplay={settingsDisplay}
             closeModal={() => setSettingsDisplay("settings")}
           />
