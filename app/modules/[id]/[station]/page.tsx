@@ -15,16 +15,15 @@ import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirm
 import LabModal from "@/components/stations/LabModal";
 import useMicrophone from "@/hooks/useMic";
 import getAssessment from "@/lib/getAssessment";
-import getDeduplicatedConversation from  "@/lib/getDeduplicatedConversation"
-import {FREE_STATION_COUNT} from "@/lib/constants"
-
-
+import getDeduplicatedConversation from "@/lib/getDeduplicatedConversation";
+import { FREE_STATION_COUNT } from "@/lib/constants";
+import FullPageLoading from "@/components/shared/FullPageLoading";
 
 const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
   const [map, setMap] = useState(null);
   const [sessionInfoForStation, setSessionInfoForStation] = useState(null);
-  const {muteMic, unmuteMic, isMuted} = useMicrophone();
+  const { muteMic, unmuteMic, isMuted } = useMicrophone();
   const [loadingResult, setLoadingResult] = useState(false);
   const [view, setView] = useState("station");
 
@@ -46,16 +45,12 @@ const Page = () => {
   const params = useParams();
   const { id: module, station } = params;
 
-
   const onSessionEnd = () => {
     stopSession();
   };
 
-  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent } = useCountdownTimer(
-    map?.time,
-    isSessionActive,
-    onSessionEnd,
-  );
+  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent } =
+    useCountdownTimer(map?.time, isSessionActive, onSessionEnd);
 
   const displayTime = `${String(minutes).padStart(2, "0")}:${String(
     seconds
@@ -70,9 +65,9 @@ const Page = () => {
 
   const handleStop = async () => {
     if (isSessionActive) {
-      setLoadingResult(true)
+      setLoadingResult(true);
       stopSession();
-      const {id: sessionId} = await getAssessment({
+      const { id: sessionId } = await getAssessment({
         station,
         module,
         user: user.id,
@@ -81,7 +76,7 @@ const Page = () => {
         conversation: getDeduplicatedConversation(conversation),
       });
 
-      console.log("sessionId", sessionId)
+      console.log("sessionId", sessionId);
       router.push(`/results/${sessionId}?isMockStation=false`);
     }
   };
@@ -89,7 +84,6 @@ const Page = () => {
   const openFindings = () => {
     setShowFindings((prev) => !prev);
   };
-
 
   useEffect(() => {
     if (!user || !module || !station) return;
@@ -131,38 +125,36 @@ const Page = () => {
 
   const handlePastAttempts = () => {
     router.push(`/past-attempts/${station}`);
-  }
+  };
 
   const handleResumeStation = () => {
     /* TO DO: implement a mute functionality */
     resumeTimer();
     setView("station");
-  }
+  };
 
   const handleRestartStation = async () => {
-      if(isSessionActive) {
-          stopSession();
-          resetTimer();
-          setView("station")
-      }
-  }
+    if (isSessionActive) {
+      stopSession();
+      resetTimer();
+      setView("station");
+    }
+  };
 
   useEffect(() => {
-  async function guard() {
-    if (!user) return;
-    const userCompletedSessions = await getUserCompletedSessions(user.id);
-    console.log("userCompletedSessions", userCompletedSessions);
-    if (userCompletedSessions.length > FREE_STATION_COUNT) {
-      router.push("/paywall?guard=exceeded-station-limit");
+    async function guard() {
+      if (!user) return;
+      const userCompletedSessions = await getUserCompletedSessions(user.id);
+      console.log("userCompletedSessions", userCompletedSessions);
+      if (userCompletedSessions.length > FREE_STATION_COUNT) {
+        router.push("/paywall?guard=exceeded-station-limit");
+      }
     }
-  }
-  guard();
-}, [user]);
-
-
+    guard();
+  }, [user]);
 
   if (!map) {
-    return <div>Loading...</div>;
+    return <FullPageLoading text="We are getting some information..." />;
   }
 
   return (

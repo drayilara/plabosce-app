@@ -74,6 +74,7 @@ export async function getModulePageMap(userId) {
         module: mod.name,
         image: mod.image,
         stats: totalStations,
+        completed: userStations,
         status,
       };
     });
@@ -607,8 +608,6 @@ export async function getSubscription(userId: string) {
   return data?.subscription || null;
 }
 
-
-
 export async function checkIfUserHasSubscription(userId: string) {
   if (!userId) {
     console.log("No user ID provided.");
@@ -706,16 +705,15 @@ export async function getUserCompletedSessions(userId: string) {
   return data;
 }
 
-
 export async function createMockStations(stationIds, mockId) {
   // Query the stations table to fetch the module value for each station.
   const { data, error } = await supabase
-    .from('stations')
-    .select('station_id, metadata_module_id')
-    .in('station_id', stationIds);
+    .from("stations")
+    .select("station_id, metadata_module_id")
+    .in("station_id", stationIds);
 
   if (error) {
-    console.error('Error fetching stations:', error);
+    console.error("Error fetching stations:", error);
     throw error;
   }
 
@@ -730,7 +728,7 @@ export async function createMockStations(stationIds, mockId) {
     station: `${stationId}`, // Append "STN-" prefix.
     mock_id: mockId,
     module: stationMap[stationId] || null, // Fallback to null if not found.
-    position: index + 1
+    position: index + 1,
   }));
 
   // Return the final payload object.

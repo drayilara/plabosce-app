@@ -12,6 +12,7 @@ import transformSessionsToChartData from "@/lib/transformSessionsToChartData";
 import { getAllStations } from "@/lib/db/dev";
 import calculateTimeLeft from "@/lib/calculateTimeLeft";
 import Link from "next/link";
+import FullPageLoading from "@/components/shared/FullPageLoading";
 
 const Page = () => {
   const { user } = useAuth();
@@ -35,7 +36,7 @@ const Page = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [showWhatsapp, setShowWhatsapp] = useState(false);
 
-  console.log("user: ", user)
+  console.log("user: ", user);
 
   //fetching fields
   useEffect(() => {
@@ -152,11 +153,9 @@ const Page = () => {
   }, []);
 
   if (!user) {
-    return (
-      <p>Loading...</p>
-    )
+    return <FullPageLoading text="Loading..." />;
   }
-  
+
   return (
     <>
       {display === "dashboard" && (
