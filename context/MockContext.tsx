@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import useInstructionCountdownTimer from "@/hooks/useInstructionTimer";
 import { mockData } from "@/lib/constants";
 import { useAuth } from "@/context/AuthContext";
-import { getStationMap, getStationById } from "@/lib/db/prod";
+import { getStationMap, getStationById, getSubscription } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
 import getAssessment from "@/lib/getAssessment";
 
@@ -32,10 +32,22 @@ export function MockProvider({ children }) {
   const [isInStructionTimerOn, setIsInstructionTimerOn] = useState(false);
   const [subsequentStationInfo, setSubsequentStationInfo] = useState(null);
   const [assessmentData, setAssessmentData] = useState([]);
+  const [canAccessMock, setCanAccessMock] = useState(true);
+  const [isMockInProgress, setIsMockInProgress] = useState(false);
 
   const router = useRouter();
   const { mock } = useParams();
   const { user } = useAuth();
+
+  useEffect(() => {
+    if (!user) return;
+    const paymentGuard = async () => {
+      const sub = await getSubscription(user.id);
+      setCanAccessMock(sub?.status === "paid");
+    }
+
+    paymentGuard();
+  }, [user]);
 
   const {
     isSessionActive,
@@ -48,36 +60,7 @@ export function MockProvider({ children }) {
     handlePushToTalk
   } = useWebRTCSession();
 
-  const {
-    isTimeExpended,
-    resumeTimer,
-    pauseTimer,
-    timeSpent,
-    resetTimer,
-    timeLeft,
-  } = useCountdownTimer(stationTimeInMin, isSessionActive, undefined);
-
-  const {
-    timeLeft: instructionTimeLeft,
-    startInstructionTimer,
-    stopInstructionTimer,
-    resetInstructionTimer,
-    isInstructionComplete,
-    isInstructionRunning,
-  } = useInstructionCountdownTimer(instructionTimeInSecs, isInStructionTimerOn);
-
-  // Advance station when triggered
-  useEffect(() => {
-    if (isNextStation) {
-      setCurrentStation((prev) => prev + 1);
-      setIsNextStation(false);
-    }
-  }, [isNextStation]);
-
-  // When the session timer expires, prepare to move to the next station
-  useEffect(() => {
-    if (isTimeExpended) {
-
+  const onTimeExpire = () => {
       console.log("isTimeExpended is called..");
       // Append the assessment data for the current station before moving on.
       const currentMock = mockData.find((m) => m.id === mock);
@@ -104,8 +87,42 @@ export function MockProvider({ children }) {
       resetTimer();
       resetInstructionTimer();
       setShowFindings(false);
+  }
+
+  const {
+    isTimeExpended,
+    resumeTimer,
+    pauseTimer,
+    timeSpent,
+    resetTimer,
+    timeLeft,
+  } = useCountdownTimer(stationTimeInMin, isSessionActive, onTimeExpire);
+
+  const {
+    timeLeft: instructionTimeLeft,
+    startInstructionTimer,
+    stopInstructionTimer,
+    resetInstructionTimer,
+    isInstructionComplete,
+    isInstructionRunning,
+  } = useInstructionCountdownTimer(instructionTimeInSecs, isInStructionTimerOn);
+  
+
+  // Advance station when triggered
+  useEffect(() => {
+    if (isNextStation) {
+      setCurrentStation((prev) => prev + 1);
+      setIsNextStation(false);
     }
-  }, [isTimeExpended, resetTimer, stopSession, resetInstructionTimer]);
+  }, [isNextStation]);
+
+  // When the session timer expires, prepare to move to the next station
+/*   useEffect(() => {
+    if (isTimeExpended) {
+
+      
+    }
+  }, [isTimeExpended, resetTimer, stopSession, resetInstructionTimer]); */
 
  useEffect(() => {
   console.log("Effect triggered:", { user, mock, currentStation, hasStarted });
@@ -182,9 +199,11 @@ export function MockProvider({ children }) {
   // Functions that the page uses
   const handleStartFirstStation = () => {
     setIsInstructionTimerOn(true);
+
   };
 
   const handleAutoStart = () => {
+    setIsMockInProgress(true);
     if (firstStationInfo) {
       startSession(firstStationInfo);
       setHasStarted(true);
@@ -222,6 +241,7 @@ export function MockProvider({ children }) {
         showFindings,
         setShowFindings,
         isLoading,
+        isMockInProgress,
         setIsLoading,
         map,
         setMap,
@@ -267,6 +287,7 @@ export function MockProvider({ children }) {
         closeModal,
         handlePushToTalk,
         isSessionActive,
+        canAccessMock,
       }}
     >
       {children}

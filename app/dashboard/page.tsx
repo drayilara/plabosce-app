@@ -15,6 +15,7 @@ import Link from "next/link";
 
 const Page = () => {
   const { user } = useAuth();
+
   const {
     userFields,
     setUserFields,
@@ -25,6 +26,7 @@ const Page = () => {
     chartData,
     setChartData,
   } = useNavContext();
+
   const [fieldUpdated, setFieldUpdated] = useState("");
   const [display, setDisplay] = useState("dashboard");
   const [mode, setMode] = useState("week");
@@ -32,6 +34,8 @@ const Page = () => {
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [showWhatsapp, setShowWhatsapp] = useState(false);
+
+  console.log("user: ", user)
 
   //fetching fields
   useEffect(() => {

@@ -10,10 +10,20 @@ const StartMock = ({ handleOnclick }) => {
             <h3 className=" text-center w-full  text-[#0c0d00] text-[26px] font-bold ">
               Mocks
             </h3>
-            <p className=" text-center  text-[#767676] text-sm font-medium  leading-tight">
+            <p className=" text-center  text-[#767676] text-sm font-medium  leading-tight mb-4">
               Simulate a real-world PLAB2 examination and challenge yourself
               with 16 stations non-stop.
             </p>
+
+            <div className="flex items-center justify-center flex-col gap-2">
+              <h3>Some grand rules</h3>
+              <ul className="space-y-2">
+                <li>- You must be ready to complete 16 mocks at once, no breaks.</li>
+                <li>- You cannot open another browser tab during your mock, if you do, your mock will terminate immediately.</li>
+                <li>- Your time is always running, there is NO PAUSE in the mock.</li>
+              </ul>
+            </div>
+
           </div>
         </div>
         <Button

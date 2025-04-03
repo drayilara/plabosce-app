@@ -587,6 +587,28 @@ export async function getAllCompletedStations(userId) {
   return data;
 }
 
+export async function getSubscription(userId: string) {
+  if (!userId) {
+    console.log("No user ID provided.");
+    return null;
+  }
+
+  const { data, error } = await supabase
+    .from("users")
+    .select("subscription")
+    .eq("id", userId)
+    .single();
+
+  if (error) {
+    console.error("Error fetching subscription:", error);
+    return null;
+  }
+
+  return data?.subscription || null;
+}
+
+
+
 export async function checkIfUserHasSubscription(userId: string) {
   if (!userId) {
     console.log("No user ID provided.");
@@ -664,3 +686,53 @@ export const createUserIfNew = async (newUser) => {
     console.log("This error is expecterd:", error);
   }
 };
+
+export async function getUserCompletedSessions(userId: string) {
+  if (!userId) {
+    console.error("User ID is required.");
+    return [];
+  }
+
+  const { data, error } = await supabase
+    .from("completed_sessions")
+    .select("*")
+    .eq("user", userId);
+
+  if (error) {
+    console.error("Error fetching sessions:", error);
+    return [];
+  }
+
+  return data;
+}
+
+
+export async function createMockStations(stationIds, mockId) {
+  // Query the stations table to fetch the module value for each station.
+  const { data, error } = await supabase
+    .from('stations')
+    .select('station_id, metadata_module_id')
+    .in('station_id', stationIds);
+
+  if (error) {
+    console.error('Error fetching stations:', error);
+    throw error;
+  }
+
+  // Create a lookup map from station_id to its module (metadata_module_id).
+  const stationMap = data.reduce((map, item) => {
+    map[item.station_id] = item.metadata_module_id;
+    return map;
+  }, {});
+
+  // Build the stations array with the "STN-" prefix, progressive position, and module.
+  const stations = stationIds.map((stationId, index) => ({
+    station: `${stationId}`, // Append "STN-" prefix.
+    mock_id: mockId,
+    module: stationMap[stationId] || null, // Fallback to null if not found.
+    position: index + 1
+  }));
+
+  // Return the final payload object.
+  return { stations, mockId };
+}

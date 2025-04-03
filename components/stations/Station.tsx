@@ -8,6 +8,7 @@ import StationMenu from "./StationMenu";
 import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
 import CountDown from "../icons/Countdown";
 import Button from "@/components/shared/Button";
+import InstructionIcon from "@/components/icons/Instruction";
 
 const Station = ({
   displayTime,
@@ -58,12 +59,13 @@ const Station = ({
               {moduleName}
             </span>
           </div>
-          <div
+          <div></div>
+          {/* <div
             onClick={handlePastAttempts}
             className="cursor-pointer w-9 h-9 rounded-full border border-[#EFEFEF] flex items-center justify-center"
           >
             <img src="/assets/History.png" />
-          </div>
+          </div> */}
         </nav>
       </div>
 
@@ -81,7 +83,9 @@ const Station = ({
               <span className="text-[#767676] text-xs font-medium leading-none">
                 Instructions
               </span>
-              <div className="w-8 h-8 rounded-full bg-[#F6F6F6]"></div>
+              <div className="w-8 h-8 flex items-center justify-center rounded-full bg-[#F6F6F6]">
+                <InstructionIcon />
+              </div>
               <div className="space-y-2">
                 <div className="space-y-1">
                   <h5>Where You Are</h5>
@@ -114,7 +118,6 @@ const Station = ({
 
               <div className="self-stretch space-y-1">
                 <div className="flex items-center gap-1">
-                  <AIIcon />
                   <h5>What You Must Do</h5>
                 </div>
                 <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">

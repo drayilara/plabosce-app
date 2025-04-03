@@ -9,6 +9,7 @@ const PLAB_INSTRUCTION_TIME_IN_SECS = 90;
 
 export default function InstructionContainer({
   canShowInstruction,
+  isMockInProgress,
   displayTime,
   whereYouAre,
   whoThePatientIs,
@@ -29,7 +30,8 @@ export default function InstructionContainer({
   return (
     <div className="flex-grow overflow-y-scroll w-full max-lg:p-6 py-6 flex justify-center scrollbar-hide">
       {canShowInstruction ? (
-        <div className="w-full max-w-[700px] relative md:flex md:flex-col md:items-center">
+        <div className="w-full max-w-5xl relative md:flex md:flex-col md:items-center">
+          {/* Your instructions UI */}
           <div className="flex flex-col items-end">
             <div className="h-[26px] pl-2 pr-3 py-1 bg-white rounded-tl-2xl rounded-tr-2xl justify-start items-center gap-0.5 flex">
               <CountDown />
@@ -107,7 +109,21 @@ export default function InstructionContainer({
           )}
         </div>
       ) : (
-        <div className="w-full max-w-[700px] relative md:flex md:flex-col md:items-center">
+        // Only show BeginInstruction if isMockInProgress is false
+        !isMockInProgress && <BeginInstruction />
+      )}
+    </div>
+  );
+}
+
+
+
+
+
+
+const BeginInstruction = () => {
+  return (
+    <div className="w-full max-w-5xl relative md:flex md:flex-col md:items-center">
           <div className="w-full max-w-lg p-6 bg-white rounded-tl-2xl rounded-bl-2xl rounded-br-2xl flex flex-col items-center gap-4 shadow-md">
             <h2 className="text-2xl font-bold text-[#0c0d00] text-center">
               Press "start mock" to begin
@@ -117,7 +133,5 @@ export default function InstructionContainer({
             </p>
           </div>
         </div>
-      )}
-    </div>
-  );
+  )
 }

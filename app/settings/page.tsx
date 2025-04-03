@@ -10,17 +10,18 @@ import { useAuth } from "@/context/AuthContext";
 import { getUserFields, updateUserField } from "@/lib/db/prod";
 import { useRouter } from "next/navigation";
 import { useNavContext } from "@/context/NavContext";
-import PrivacyPolicy from "@/components/settings/PrivacyPolicy";
-import TermsAndConditions from "@/components/settings/TermsAndCondition";
+import PrivacyPolicy from "@/components/settings/PrivacyModal";
+import Terms from "@/components/settings/Terms";
 
 const page = () => {
   const { user, session, logout } = useAuth();
-
   const { userFields, setUserFields } = useNavContext();
   const [settingsDisplay, setSettingsDisplay] = useState("settings");
   const [selectedweeklyTarget, setSelectedWeeklyTarget] = useState(null);
   const [fieldUpdated, setFieldUpdated] = useState("");
   const router = useRouter();
+
+
   useEffect(() => {
     const fetchUserFields = async () => {
       if (!user?.id) return;
@@ -85,13 +86,31 @@ const page = () => {
           openTimerModal={() => setSettingsDisplay("timermodal")}
           openTargetModal={() => setSettingsDisplay("setTarget")}
           openLogoutModal={() => setSettingsDisplay("logout")}
+          openPrivacyPolicy={() => setSettingsDisplay("privacy-policy")}
+          openTerms={() => setSettingsDisplay("terms")}
           field={userFields}
           navigateToPayWall={() => router.push("/paywall")}
           user={user}
-          openPrivacyPolicy={() => setSettingsDisplay("privacy")}
-          openTerms={() => setSettingsDisplay("terms")}
         />
       )}
+      <AnimatePresence>
+        {settingsDisplay === "privacy-policy" && (
+          <PrivacyPolicy
+            closeModal={() => setSettingsDisplay("settings")}
+            settingsDisplay={settingsDisplay}
+          />
+        )}
+      </AnimatePresence>
+
+        <AnimatePresence>
+        {settingsDisplay === "terms" && (
+          <Terms
+            closeModal={() => setSettingsDisplay("settings")}
+            settingsDisplay={settingsDisplay}
+          />
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {settingsDisplay === "timermodal" && (
           <TimerModal
@@ -141,7 +160,7 @@ const page = () => {
       {/*terms */}
       <AnimatePresence>
         {settingsDisplay === "terms" && (
-          <TermsAndConditions
+          <Terms
             settingsDisplay={settingsDisplay}
             closeModal={() => setSettingsDisplay("settings")}
           />

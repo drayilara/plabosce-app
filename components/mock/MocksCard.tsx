@@ -8,7 +8,9 @@ const MocksCard = ({ mock, navigateToMock, navigateToResult }) => {
       className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer"
     >
       <div className="justify-start items-center gap-2.5  flex">
-        <div className="w-9 h-9 rounded-full bg-[#F6F6F6]"></div>
+        <div className="flex items-center justify-center w-9 h-9 rounded-full bg-[#DAFC08]">
+            {<ZapIcon />}
+        </div>
         <div className="flex-col justify-center items-start gap-0.5 flex">
           <span className="text-[#0c0d00] text-sm font-medium  leading-tight capitalize">
             {mock.label}
@@ -70,3 +72,11 @@ const AiIcon = () => {
     </svg>
   );
 };
+
+const ZapIcon = () => {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none">
+  <path d="M3.78635 6.0761L5.36116 3.9454C6.37912 2.56811 6.8881 1.87947 7.36297 2.025C7.83784 2.17052 7.83784 3.01514 7.83784 4.70438V4.86365C7.83784 5.47292 7.83784 5.77756 8.03252 5.96864L8.04282 5.97854C8.2417 6.16559 8.55876 6.16559 9.19288 6.16559C10.334 6.16559 10.9046 6.16559 11.0974 6.51167C11.1006 6.5174 11.1037 6.52318 11.1067 6.529C11.2888 6.88044 10.9584 7.32741 10.2977 8.22135L8.72286 10.352C7.70488 11.7293 7.1959 12.418 6.72102 12.2724C6.24615 12.1269 6.24616 11.2823 6.24619 9.59302L6.24619 9.43382C6.2462 8.82454 6.2462 8.5199 6.05153 8.32881L6.04123 8.31891C5.84235 8.13186 5.52528 8.13186 4.89115 8.13186C3.75002 8.13186 3.17945 8.13186 2.98662 7.78578C2.98343 7.78005 2.98032 7.77427 2.97731 7.76845C2.79528 7.41701 3.12563 6.97004 3.78635 6.0761Z" fill="#0C0D00"/>
+</svg>
+  )
+}

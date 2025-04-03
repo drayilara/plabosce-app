@@ -1,4 +1,5 @@
 "use client";
+
 import Station from "@/components/stations/Station";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -6,7 +7,7 @@ import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getStationMap } from "@/lib/db/prod";
 import useWebRTCSession from "@/hooks/useWebRTCSession";
-import { getStationById } from "@/lib/db/prod";
+import { getStationById, getUserCompletedSessions } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
 import { AnimatePresence } from "framer-motion";
 import ImageModal from "@/components/stations/ImageModal";
@@ -15,6 +16,9 @@ import LabModal from "@/components/stations/LabModal";
 import useMicrophone from "@/hooks/useMic";
 import getAssessment from "@/lib/getAssessment";
 import getDeduplicatedConversation from  "@/lib/getDeduplicatedConversation"
+import {FREE_STATION_COUNT} from "@/lib/constants"
+
+
 
 const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
@@ -142,6 +146,19 @@ const Page = () => {
           setView("station")
       }
   }
+
+  useEffect(() => {
+  async function guard() {
+    if (!user) return;
+    const userCompletedSessions = await getUserCompletedSessions(user.id);
+    console.log("userCompletedSessions", userCompletedSessions);
+    if (userCompletedSessions.length > FREE_STATION_COUNT) {
+      router.push("/paywall?guard=exceeded-station-limit");
+    }
+  }
+  guard();
+}, [user]);
+
 
 
   if (!map) {

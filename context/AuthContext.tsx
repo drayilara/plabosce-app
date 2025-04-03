@@ -27,10 +27,23 @@ export const AuthProvider = ({ children }) => {
   
   const publicPages = ["/", "/auth/login"];
 
+  console.log("user from context: ", user);
+  console.log("session from context: ", session);
+
+
+
+   const getInitialSession = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    setSession(session);
+    setUser(session?.user ?? null);
+    setAuthInitialized(true);
+  };
+
   useEffect(() => {
   const { data: authListener } = supabase.auth.onAuthStateChange(
   async (event, session) => {
     console.log({ event });
+
 
     if (event === "INITIAL_SESSION") {
       setSession(session);
@@ -39,10 +52,16 @@ export const AuthProvider = ({ children }) => {
       return;
     }
 
-    // For SIGNED_IN (or any other event) we set our session/user state
+
+    if (event === "TOKEN_REFRESHED") {
+      setSession(session);
+      setUser(session?.user?? null);
+      setAuthInitialized(true);
+      return;
+    }
+
     setSession(session);
     setUser(session?.user ?? null);
-    setAuthInitialized(true);
 
     // Check if it's a new user
     const isNewUser = await createUserIfNew(session?.user);
@@ -50,6 +69,7 @@ export const AuthProvider = ({ children }) => {
     if (isNewUser) {
       // Brand-new user => go to onboarding
       router.push("/onboarding");
+      setAuthInitialized(true);
       return;
     }
 
@@ -63,6 +83,8 @@ export const AuthProvider = ({ children }) => {
       } else {
         router.push("/paywall");
       }
+
+      setAuthInitialized(true);
     }
   }
 );
@@ -107,8 +129,6 @@ export const AuthProvider = ({ children }) => {
     // The user is allowed as long as they're authenticated.
     
   }, [user, path, authInitialized]);
-
-
 
   const logout = async () => {
     try {

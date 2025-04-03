@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 
 const MockStation = ({
   mock,
+  isMockInProgress,
   instructionTimeLeft,
   removeStartButton,
   canShowInstruction,
@@ -59,6 +60,7 @@ const MockStation = ({
 
       {/* Middle Content -  scrollable */}
       <InstructionContainer
+        isMockInProgress={isMockInProgress}
         canShowInstruction={canShowInstruction}
         displayTime={displayTime}
         whereYouAre={whereYouAre}
