@@ -143,12 +143,6 @@ export const mockData = [
                 "position": 3
             },
             {
-                "station": "STN-99LGW70F",
-                "mock_id": "mock_one",
-                "module": null,
-                "position": 4
-            },
-            {
                 "station": "STN-GBN3BLJ4",
                 "mock_id": "mock_one",
                 "module": 20,
@@ -219,6 +213,12 @@ export const mockData = [
                 "mock_id": "mock_one",
                 "module": 2,
                 "position": 16
+            },
+            {
+                "station": "STN-99LGW70F",
+                "mock_id": "mock_one",
+                "module": null,
+                "position": 4
             }
         ],
     completed: false,
