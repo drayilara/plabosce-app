@@ -148,24 +148,7 @@ const page = () => {
           />
         )}
       </AnimatePresence>
-      {/*privacy */}
-      <AnimatePresence>
-        {settingsDisplay === "privacy" && (
-          <PrivacyPolicy
-            settingsDisplay={settingsDisplay}
-            closeModal={() => setSettingsDisplay("settings")}
-          />
-        )}
-      </AnimatePresence>
-      {/*terms */}
-      <AnimatePresence>
-        {settingsDisplay === "terms" && (
-          <Terms
-            settingsDisplay={settingsDisplay}
-            closeModal={() => setSettingsDisplay("settings")}
-          />
-        )}
-      </AnimatePresence>
+
     </>
   );
 };
