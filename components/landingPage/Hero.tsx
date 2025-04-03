@@ -49,11 +49,11 @@ const Hero = () => {
       </div>
       <img
         src="/assets/vectorleft.svg"
-        className="absolute top-0 left-[-300px] opacity-80 max-lg:opacity-50"
+        className="absolute top-0 left-[-300px] opacity-80 max-lg:opacity-50 max-sm:hidden"
       />
       <img
         src="/assets/vectorright.svg"
-        className="absolute top-0 right-0 opacity-80 max-lg:opacity-50"
+        className="absolute top-0 right-0 opacity-80 max-lg:opacity-50 max-sm:hidden"
       />
       <div>
         <div className="w-full">

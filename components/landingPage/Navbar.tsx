@@ -38,7 +38,7 @@ const Navbar = () => {
       <div className="py-6 flex justify-between items-center px-6 bg-white w-full relative sm:hidden">
         <button
           onClick={() => setIsOpen(true)}
-          className={isOpen ? "hidden" : "z-50"}
+          className={isOpen ? "opacity-0" : "z-50"}
         >
           <Menu size={24} color="#0627ee" />
         </button>
