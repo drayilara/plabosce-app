@@ -45,7 +45,7 @@ const Navbar = () => {
         <FullLogoSmall />
         {isOpen && (
           <div
-            className="fixed inset-0 bg-black/50 z-30"
+            className="fixed inset-0 bg-black/50 z-[100]"
             onClick={() => setIsOpen(false)}
           />
         )}
@@ -57,7 +57,7 @@ const Navbar = () => {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -250, opacity: 0 }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="fixed top-0 left-0 w-[80%] max-w-[320px] h-screen bg-white shadow-lg flex flex-col items-start p-6 gap-6 z-40 text-[#0c0d00]"
+            className="fixed top-0 left-0 w-[80%] max-w-[320px] h-screen bg-white shadow-lg flex flex-col items-start p-6 gap-6 z-[100] text-[#0c0d00]"
           >
             {/* Close Button Inside Menu */}
             <button
