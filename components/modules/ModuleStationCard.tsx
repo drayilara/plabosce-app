@@ -41,11 +41,11 @@ const ModuleStationCard = ({ station, moduleId }) => {
   return (
     <div onClick={() => router.push(`/modules/${moduleId}/${station.id}`)} className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer">
       <div className="justify-start items-center gap-2.5 flex">
-        <StationIcon />
+        {/* <StationIcon /> */}
         <div className="flex-col justify-center items-start gap-0.5 flex">
           <span className="text-[#0c0d00] text-sm font-medium  leading-tight capitalize">
             {_.truncate(station.name, { 
-              length:15,
+              length: 25,
               omission: "..."
             })}
           </span>

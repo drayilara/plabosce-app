@@ -33,7 +33,7 @@ const PrivacyPolicy = ({
           </section>
         </div>
 
-        <div className="flex flex-col gap-4 overflow-scroll py-4">
+        <div className="flex flex-col gap-4 overflow-y-scroll py-4">
            <p>
     At <strong>Plabosce</strong>, your privacy is important to us. This Privacy Policy outlines how we collect, use, and protect your personal information when you use our platform.
   </p>
