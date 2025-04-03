@@ -1,9 +1,9 @@
 import ResultMaker from "@/components/icons/ResultMaker";
 
 const ScoreIndicator = ({ score }) => {
-  const totalBoxes = 12; // Total divisions in the bar
-  const boxWidth = 100 / totalBoxes; // Percentage width per box
-  const markerPosition = (score - 1) * boxWidth + boxWidth / 2; 
+  const totalBoxes = 12;
+  const boxWidth = 100 / totalBoxes;
+  const markerPosition = (score / totalBoxes) * 100;
 
   return (
     <div className="flex flex-col items-center w-full mt-4">

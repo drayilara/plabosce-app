@@ -17,7 +17,7 @@ const Terms = ({
       transition={{
         y: { type: "spring", stiffness: 100, damping: 15 },
       }}
-      className="fixed inset-0 bg-white h-svh p-6 flex justify-center lg:items-center"
+      className=" bg-white p-6 flex justify-center lg:items-center"
     >
       <div className="w-full max-w-3xl flex flex-col gap-8">
         <div className=" flex flex-col justify-start items-center gap-6">
@@ -33,7 +33,7 @@ const Terms = ({
           </section>
         </div>
 
-        <div className="prose prose-base max-w-none text-gray-800 overflow-scroll py-4">
+        <div className="prose prose-base max-w-none text-gray-800 py-4">
 
   <p>Welcome to <strong>Plabosce</strong>. By accessing or using this platform, you agree to the following terms and conditions. Please read them carefully. If you do not agree, you must not use the app.</p>
 
@@ -72,7 +72,7 @@ const Terms = ({
   <p>All content on <strong>Plabosce</strong>, including simulations, UI, feedback text, and NHS-linked resources, is protected by copyright and intellectual property law. You may not reproduce, distribute, or reuse content outside personal use without written permission.</p>
 
   <h2 className="text-xl font-semibold mt-6">7. Data & Privacy</h2>
-  <p>Your use of the platform is also governed by our <a href="/privacy-policy" className="text-blue-600 underline">Privacy Policy</a>. We take reasonable measures to protect your data, but no system is completely secure.</p>
+  <p>Your use of the platform is also governed by our <span className="text-blue-600 underline">Privacy Policy</span>. We take reasonable measures to protect your data, but no system is completely secure.</p>
 
   <h2 className="text-xl font-semibold mt-6">8. Payment & Subscriptions</h2>
   <p>If you purchase access to <strong>Plabosce</strong>, you agree to our pricing and subscription terms. No refunds will be issued for partial usage or failure to use the service during an active subscription.</p>
