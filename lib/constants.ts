@@ -123,118 +123,209 @@ export const mockData = [
   {
     id: "mock_one",
     label: "Mock #1",
-    "stations": [
-            {
-                "station": "STN-72NEGYXX",
-                "mock_id": "mock_one",
-                "module": 23,
-                "position": 1
-            },
-            {
-                "station": "STN-GUI83G95",
-                "mock_id": "mock_one",
-                "module": 22,
-                "position": 2
-            },
-            {
-                "station": "STN-EN4MIL5Y",
-                "mock_id": "mock_one",
-                "module": 21,
-                "position": 3
-            },
-            {
-                "station": "STN-GBN3BLJ4",
-                "mock_id": "mock_one",
-                "module": 20,
-                "position": 4
-            },
-            {
-                "station": "STN-P9LOLFGF",
-                "mock_id": "mock_one",
-                "module": 18,
-                "position": 5
-            },
-            {
-                "station": "STN-1DQTWO56",
-                "mock_id": "mock_one",
-                "module": 19,
-                "position": 6
-            },
-            {
-                "station": "STN-JDYVVN9Y",
-                "mock_id": "mock_one",
-                "module": 13,
-                "position": 7
-            },
-            {
-                "station": "STN-NL6HSWKL",
-                "mock_id": "mock_one",
-                "module": 16,
-                "position": 9
-            },
-            {
-                "station": "STN-TE44RCJA",
-                "mock_id": "mock_one",
-                "module": 15,
-                "position": 10
-            },
-            {
-                "station": "STN-BKBQNYB9",
-                "mock_id": "mock_one",
-                "module": 14,
-                "position": 11
-            },
-            {
-                "station": "STN-WNKA2KE8",
-                "mock_id": "mock_one",
-                "module": 14,
-                "position": 12
-            },
-            {
-                "station": "STN-AXA8MBLL",
-                "mock_id": "mock_one",
-                "module": 10,
-                "position": 13
-            },
-            {
-                "station": "STN-9VB0B2PJ",
-                "mock_id": "mock_one",
-                "module": 7,
-                "position": 14
-            },
-            {
-                "station": "STN-SNASNGTZ",
-                "mock_id": "mock_one",
-                "module": 6,
-                "position": 15
-            },
-            {
-                "station": "STN-A9M22RDC",
-                "mock_id": "mock_one",
-                "module": 2,
-                "position": 16
-            },
-            {
-                "station": "STN-99LGW70F",
-                "mock_id": "mock_one",
-                "module": null,
-                "position": 4
-            }
-        ],
+    stations: [
+      {
+        station: "STN-72NEGYXX",
+        mock_id: "mock_one",
+        module: 23,
+        position: 1,
+      },
+      {
+        station: "STN-GUI83G95",
+        mock_id: "mock_one",
+        module: 22,
+        position: 2,
+      },
+      {
+        station: "STN-EN4MIL5Y",
+        mock_id: "mock_one",
+        module: 21,
+        position: 3,
+      },
+      {
+        station: "STN-B7QOGZCU",
+        mock_id: "mock_one",
+        module: 17,
+        position: 4,
+      },
+      {
+        station: "STN-GBN3BLJ4",
+        mock_id: "mock_one",
+        module: 20,
+        position: 5,
+      },
+      {
+        station: "STN-P9LOLFGF",
+        mock_id: "mock_one",
+        module: 18,
+        position: 6,
+      },
+      {
+        station: "STN-1DQTWO56",
+        mock_id: "mock_one",
+        module: 19,
+        position: 7,
+      },
+      {
+        station: "STN-JDYVVN9Y",
+        mock_id: "mock_one",
+        module: 13,
+        position: 8,
+      },
+      {
+        station: "STN-NL6HSWKL",
+        mock_id: "mock_one",
+        module: 16,
+        position: 9,
+      },
+      {
+        station: "STN-TE44RCJA",
+        mock_id: "mock_one",
+        module: 15,
+        position: 10,
+      },
+      {
+        station: "STN-BKBQNYB9",
+        mock_id: "mock_one",
+        module: 14,
+        position: 11,
+      },
+      {
+        station: "STN-WNKA2KE8",
+        mock_id: "mock_one",
+        module: 14,
+        position: 12,
+      },
+      {
+        station: "STN-AXA8MBLL",
+        mock_id: "mock_one",
+        module: 10,
+        position: 13,
+      },
+      {
+        station: "STN-9VB0B2PJ",
+        mock_id: "mock_one",
+        module: 7,
+        position: 14,
+      },
+      {
+        station: "STN-SNASNGTZ",
+        mock_id: "mock_one",
+        module: 6,
+        position: 15,
+      },
+      {
+        station: "STN-A9M22RDC",
+        mock_id: "mock_one",
+        module: 2,
+        position: 16,
+      },
+    ],
     completed: false,
   },
   {
     id: "mock_two",
     label: "Mock #2",
     stations: [
-      { station: "STN-CZJR2G4F", mock_id: "mock_two", module: 7, position: 1 },
-      { station: "STN-5BTC0R1O", mock_id: "mock_two", module: 8, position: 2  },
-      { station: "STN-807GPQMY", mock_id: "mock_two", module: 7, position: 3  },
-      { station: "STN-UATGSH0N", mock_id: "mock_two", module: 8, position: 4 },
-      { station: "STN-KBH494QE", mock_id: "mock_two", module: 7,  position: 5 },
+      {
+        station: "STN-8DTCLVZB",
+        mock_id: "mock_two",
+        module: 23,
+        position: 1,
+      },
+      {
+        station: "STN-HLX4HZHX",
+        mock_id: "mock_two",
+        module: 24,
+        position: 2,
+      },
+      {
+        station: "STN-ZJI570FS",
+        mock_id: "mock_two",
+        module: 21,
+        position: 3,
+      },
+      {
+        station: "STN-2921CDLJ",
+        mock_id: "mock_two",
+        module: 19,
+        position: 4,
+      },
+      {
+        station: "STN-HGAYD6NJ",
+        mock_id: "mock_two",
+        module: 20,
+        position: 5,
+      },
+      {
+        station: "STN-4WFIODAQ",
+        mock_id: "mock_two",
+        module: 19,
+        position: 6,
+      },
+      {
+        station: "STN-AJDXBX3D",
+        mock_id: "mock_two",
+        module: 19,
+        position: 7,
+      },
+      {
+        station: "STN-QZMQLU00",
+        mock_id: "mock_two",
+        module: 19,
+        position: 8,
+      },
+      {
+        station: "STN-NQ9H7DXW",
+        mock_id: "mock_two",
+        module: 18,
+        position: 9,
+      },
+      {
+        station: "STN-B8FCWOQE",
+        mock_id: "mock_two",
+        module: 15,
+        position: 10,
+      },
+      {
+        station: "STN-P3C7G9MK",
+        mock_id: "mock_two",
+        module: 13,
+        position: 11,
+      },
+      {
+        station: "STN-6PQ718PW",
+        mock_id: "mock_two",
+        module: 14,
+        position: 12,
+      },
+      {
+        station: "STN-VA4GN24P",
+        mock_id: "mock_two",
+        module: 10,
+        position: 13,
+      },
+      {
+        station: "STN-CBO826CE",
+        mock_id: "mock_two",
+        module: 7,
+        position: 14,
+      },
+      {
+        station: "STN-1IKPUZ3Q",
+        mock_id: "mock_two",
+        module: 6,
+        position: 15,
+      },
+      {
+        station: "STN-R7IXOC61",
+        mock_id: "mock_two",
+        module: 3,
+        position: 16,
+      },
     ],
     completed: false,
-  }
+  },
 ];
 
 export const FREE_STATION_COUNT = 5;

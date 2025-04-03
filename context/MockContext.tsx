@@ -11,9 +11,9 @@ import useCountdownTimer from "@/hooks/useCountdownTimer";
 import getAssessment from "@/lib/getAssessment";
 
 const MockContext = createContext(null);
-const instructionTimeInSecs = 2;
-const stationTimeInMin = 0.1;
-const totalStations = 5;
+const instructionTimeInSecs = 90;
+const stationTimeInMin = 8;
+const totalStations = 16;
 /* 
 TO DO:
 - effect bug that resets state on tabbing
