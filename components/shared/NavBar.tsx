@@ -98,7 +98,7 @@ const NavBar = () => {
         transition={{ duration: 0.3, ease: "easeInOut" }}
         className="bg-white flex flex-col border-r-[0.5px] border-[#7676765b] justify-between overflow-hidden max-lg:hidden w-[250px]"
       >
-        <div className=" flex flex-col gap-3 px-3 pt-8 justify-between items-start max-w-5xl w-full mx-auto font-medium">
+        <div className=" flex flex-col gap-3 px-3 pt-8 justify-between items-start max-w-[700px] w-full mx-auto font-medium">
           {NavItems.map(({ label, icon: Icon, id, onClick }) => (
             <button
               key={id}

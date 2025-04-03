@@ -44,7 +44,7 @@ const Station = ({
     <div className="bg-[url('/assets/Medical-Items-background.svg')] bg-[#E5E5E5] h-svh flex flex-col items-center w-full">
       {/* Top Navigation */}
       <div className="bg-white w-full ">
-        <nav className="w-full max-w-5xl  mx-auto max-lg:px-6 pb-3 pt-[22px]  justify-between items-center flex">
+        <nav className="w-full max-w-[700px]  mx-auto max-lg:px-6 pb-3 pt-[22px]  justify-between items-center flex">
           <div onClick={handleNavigateBack} className="cursor-pointer">
             <PreviousIcon />
           </div>
@@ -71,7 +71,7 @@ const Station = ({
 
       {/* Middle Content -  scrollable */}
       <div className="flex-grow overflow-y-scroll w-full max-lg:p-6 py-6 flex justify-center scrollbar-hide">
-        <div className="w-full max-w-5xl relative md:flex md:flex-col md:items-center">
+        <div className="w-full max-w-[700px] relative md:flex md:flex-col md:items-center">
           <div className="flex flex-col items-end">
             <div className="h-[26px] pl-2 pr-3 py-1 bg-white rounded-tl-2xl rounded-tr-2xl justify-start items-center gap-0.5 flex">
               <CountDown />
@@ -159,7 +159,6 @@ const Station = ({
           handlePushToTalk={handlePushToTalk}
           isSessionActive={isSessionActive}
         />
-        
       </div>
     </div>
   );

@@ -91,6 +91,8 @@ const page = () => {
           field={userFields}
           navigateToPayWall={() => router.push("/paywall")}
           user={user}
+          openPrivacyPolicy={() => setSettingsDisplay("privacy")}
+          openTerms={() => setSettingsDisplay("terms")}
         />
       )}
       <AnimatePresence>
@@ -145,6 +147,24 @@ const page = () => {
             settingsDisplay={settingsDisplay}
             closeLogoutModal={() => setSettingsDisplay("settings")}
             handleLogout={logout}
+          />
+        )}
+      </AnimatePresence>
+      {/*privacy */}
+      <AnimatePresence>
+        {settingsDisplay === "privacy" && (
+          <PrivacyPolicy
+            settingsDisplay={settingsDisplay}
+            closeModal={() => setSettingsDisplay("settings")}
+          />
+        )}
+      </AnimatePresence>
+      {/*terms */}
+      <AnimatePresence>
+        {settingsDisplay === "terms" && (
+          <TermsAndConditions
+            settingsDisplay={settingsDisplay}
+            closeModal={() => setSettingsDisplay("settings")}
           />
         )}
       </AnimatePresence>
