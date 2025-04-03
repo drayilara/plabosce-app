@@ -34,7 +34,7 @@ const Modules = ({
         <ModulesHeader />
       </div>
       <section className="w-full bg-[#E5E5E5]">
-        <section className="my-3 max-lg:px-6  grid grid-cols-2 gap-3 md:grid-cols-3 w-full max-w-5xl mx-auto">
+        <section className="my-3 max-lg:px-6  grid grid-cols-2 gap-3 md:grid-cols-3 w-full max-w-[700px] mx-auto">
           {modules.map((module, index) => (
             <ModulesCard key={index} module={module} onClick={onClick} />
           ))}

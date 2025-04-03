@@ -1,4 +1,4 @@
-import FindingsButton from "./FindingsButton"
+import FindingsButton from "./FindingsButton";
 
 export default function Findings({
   labs = [],
@@ -9,17 +9,19 @@ export default function Findings({
   handlePhysicalFindings,
 }) {
   // Decide if each category has data
-  const hasImage = Boolean(imageUrl) 
-  const hasLabs = labs.length > 0
-  const hasExams = exams.length > 0
+  const hasImage = Boolean(imageUrl);
+  const hasLabs = labs.length > 0;
+  const hasExams = exams.length > 0;
 
   // If none exist, you can render a fallback
-  const noFindings = !hasImage && !hasLabs && !hasExams
+  const noFindings = !hasImage && !hasLabs && !hasExams;
 
   return (
-    <div className="mt-5 w-full max-w-xl">
+    <div className="mt-5 w-full max-w-[700px]">
       {noFindings ? (
-        <p className="text-md text-gray-500 text-center">No findings available.</p>
+        <p className="text-md text-gray-500 text-center">
+          No findings available.
+        </p>
       ) : (
         <div className="grid max-xxsm:grid-cols-1 grid-cols-2 sm:grid-cols-3 gap-3">
           {hasImage && (
@@ -49,9 +51,8 @@ export default function Findings({
         </div>
       )}
     </div>
-  )
+  );
 }
-
 
 const ImageIcon = () => {
   return (

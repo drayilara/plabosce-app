@@ -10,7 +10,12 @@ const ModulesCard = ({ module, onClick }) => {
       className="h-[150px] p-4 bg-white rounded-3xl flex-col justify-between items-center flex cursor-pointer"
       onClick={() => onClick(module.moduleId)}
     >
-      <div className="w-9 h-9 rounded-full bg-[#F6F6F6]"></div>
+      <div className=" ">
+        <img
+          src={`/assets/modules/${module.image}`}
+          className="w-[24px] h-[24px] object-contain"
+        />
+      </div>
 
       <div className="self-stretch h-[39px] flex-col justify-center items-center gap-0.5 flex">
         <span className="text-center text-[#0c0d00] text-sm font-medium  leading-tight capitalize">

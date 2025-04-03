@@ -49,7 +49,7 @@ const MockStation = ({
     >
       {/* Top Navigation */}
       <div className="bg-white w-full ">
-        <div className="w-full max-w-5xl mx-auto flex justify-center  lg:px-0 p-6">
+        <div className="w-full max-w-[700px] mx-auto flex justify-center  lg:px-0 p-6">
           <StationProgressBar
             currentStation={currentStation}
             totalStations={totalStations}

@@ -3,7 +3,7 @@ import { DefaultCancelIcon } from "../icons/CancelIcon";
 const ImageGrid = ({ images, handleCancel }) => {
   return (
     <div className="w-full h-svh justify-center flex p-6">
-      <div className=" bg-white   w-full max-w-5xl">
+      <div className=" bg-white   w-full max-w-[700px]">
         {/* Header Section */}
         <div className="flex w-full justify-between">
           <div className="w-9 h-9"></div>

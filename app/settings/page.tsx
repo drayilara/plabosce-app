@@ -10,6 +10,8 @@ import { useAuth } from "@/context/AuthContext";
 import { getUserFields, updateUserField } from "@/lib/db/prod";
 import { useRouter } from "next/navigation";
 import { useNavContext } from "@/context/NavContext";
+import PrivacyPolicy from "@/components/settings/PrivacyPolicy";
+import TermsAndConditions from "@/components/settings/TermsAndCondition";
 
 const page = () => {
   const { user, session, logout } = useAuth();
@@ -86,6 +88,8 @@ const page = () => {
           field={userFields}
           navigateToPayWall={() => router.push("/paywall")}
           user={user}
+          openPrivacyPolicy={() => setSettingsDisplay("privacy")}
+          openTerms={() => setSettingsDisplay("terms")}
         />
       )}
       <AnimatePresence>
@@ -122,6 +126,24 @@ const page = () => {
             settingsDisplay={settingsDisplay}
             closeLogoutModal={() => setSettingsDisplay("settings")}
             handleLogout={logout}
+          />
+        )}
+      </AnimatePresence>
+      {/*privacy */}
+      <AnimatePresence>
+        {settingsDisplay === "privacy" && (
+          <PrivacyPolicy
+            settingsDisplay={settingsDisplay}
+            closeModal={() => setSettingsDisplay("settings")}
+          />
+        )}
+      </AnimatePresence>
+      {/*terms */}
+      <AnimatePresence>
+        {settingsDisplay === "terms" && (
+          <TermsAndConditions
+            settingsDisplay={settingsDisplay}
+            closeModal={() => setSettingsDisplay("settings")}
           />
         )}
       </AnimatePresence>

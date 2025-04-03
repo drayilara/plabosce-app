@@ -24,7 +24,7 @@ const Dashboard = ({
   return (
     <div className="w-full">
       <div className="w-full bg-white">
-        <div className="max-xl:px-4 py-6  flex flex-col  gap-6 w-full max-w-5xl mx-auto">
+        <div className="max-xl:px-4 py-6  flex flex-col  gap-6 w-full max-w-[700px] mx-auto">
           {user?.user_metadata?.avatar_url ? (
             <div className="w-[42px] h-[42px] rounded-full overflow-hidden">
               <img
@@ -44,7 +44,7 @@ const Dashboard = ({
           </h2>
         </div>
       </div>
-      <div className="w-full max-w-5xl mx-auto pt-6 pb-[46px] max-xl:px-4 flex flex-col gap-6 ">
+      <div className="w-full max-w-[700px] mx-auto pt-6 pb-[46px] max-xl:px-4 flex flex-col gap-6 ">
         <CountDown
           timeLeft={timeLeft}
           openDateModal={openDateModal}
@@ -55,7 +55,7 @@ const Dashboard = ({
             weeklyGoal={field?.weekly_practice_target?.title}
             emoji={field?.weekly_practice_target?.emoji}
           /> */}
-        <div className="max-w-5xl mx-auto bg-white w-full rounded-2xl overflow-hidden p-3 flex flex-col">
+        <div className="max-w-[700px] mx-auto bg-white w-full rounded-2xl overflow-hidden p-3 flex flex-col">
           <span className=" text-center  text-[#767676] text-[10px] font-medium  leading-[14px] mb-1">
             Your Performance
           </span>
