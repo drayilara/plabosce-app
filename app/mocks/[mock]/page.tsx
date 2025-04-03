@@ -63,7 +63,8 @@ const Page = () => {
     closeModal,
     handlePushToTalk,
     isSessionActive,
-    canAccessMock
+    canAccessMock,
+    isMockInProgress
   } = useMockContext();
 
   const router = useRouter();
@@ -73,6 +74,21 @@ const Page = () => {
       router.push("/paywall?guard=cannot-access-mock");
     }
   }, [canAccessMock]);
+
+
+  useEffect(() => {
+  const onVisibilityChange = () => {
+    if (document.hidden) {
+      handleStopMock();
+    }
+  };
+
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
+  return () => {
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+  };
+}, []);
 
 
   return (
@@ -85,6 +101,7 @@ const Page = () => {
           <AnimatePresence>
             <MockStation
               mock={true}
+              isMockInProgress={isMockInProgress}
               instructionTimeLeft={instructionTimeLeft}
               removeStartButton={currentStation > 1 || isInstructionRunning}
               canShowInstruction={isInstructionRunning || isInstructionComplete}

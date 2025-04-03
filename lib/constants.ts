@@ -146,25 +146,25 @@ export const mockData = [
                 "station": "STN-GBN3BLJ4",
                 "mock_id": "mock_one",
                 "module": 20,
-                "position": 5
+                "position": 4
             },
             {
                 "station": "STN-P9LOLFGF",
                 "mock_id": "mock_one",
                 "module": 18,
-                "position": 6
+                "position": 5
             },
             {
                 "station": "STN-1DQTWO56",
                 "mock_id": "mock_one",
                 "module": 19,
-                "position": 7
+                "position": 6
             },
             {
                 "station": "STN-JDYVVN9Y",
                 "mock_id": "mock_one",
                 "module": 13,
-                "position": 8
+                "position": 7
             },
             {
                 "station": "STN-NL6HSWKL",
@@ -240,15 +240,5 @@ export const mockData = [
 export const FREE_STATION_COUNT = 5;
 
 export const voices = [
-  "alloy",
-  "ash",
-  "ballad",
-  "coral",
-  "echo",
-  "fable",
-  "onyx",
-  "nova",
-  "sage",
-  "shimmer",
-  "verse"
+  'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse'
 ]
