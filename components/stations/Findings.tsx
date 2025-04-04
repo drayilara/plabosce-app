@@ -17,7 +17,7 @@ export default function Findings({
   const noFindings = !hasImage && !hasLabs && !hasExams;
 
   return (
-    <div className="mt-5 w-full max-w-[700px]">
+    <div className="mt-5 w-full max-w-[700px] pb-6">
       {noFindings ? (
         <p className="text-md text-gray-500 text-center">
           No findings available.

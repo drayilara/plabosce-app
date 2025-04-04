@@ -125,7 +125,6 @@ export function MockProvider({ children }) {
   }, [isTimeExpended, resetTimer, stopSession, resetInstructionTimer]); */
 
  useEffect(() => {
-  console.log("Effect triggered:", { user, mock, currentStation, hasStarted });
     if (!user || !mock) return;
     const fetchStationData = async () => {
       try {

@@ -150,7 +150,7 @@ const Station = ({
       </div>
 
       {/* Bottom Fixed Section */}
-      <div className="w-full flex justify-center items-center mb-[50px]">
+      <div className="w-full flex justify-center items-center mb-[30px]">
         <StationMenu
           micPermissionState={micPermissionState}
           state={state}

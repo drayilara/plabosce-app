@@ -19,7 +19,7 @@ export default function SessionButton({
   const isDisabled = state === "loading" || micPermissionState !== "granted";
 
   let buttonClass =
-    "inline-flex items-center justify-center gap-[10px] px-[32px] py-[16px] text-[16px] font-[700] rounded-[100px] transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-[10px] px-[28px] py-[12px] text-[16px] font-[700] rounded-[100px] transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed";
 
   let content;
   let onClick;
@@ -67,7 +67,7 @@ export default function SessionButton({
 
       {isSessionActive && (
         <button
-          className={`"inline-flex items-center justify-center gap-[10px] px-[32px] py-[16px] text-[16px] font-[700] rounded-[100px] transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed text-[#0c0d00] bg-white`}
+          className={`"inline-flex items-center justify-center gap-[10px] px-[28px] py-[12px] text-[16px] font-[700] rounded-[100px] transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed text-[#0c0d00] bg-white`}
           onClick={handlePushToTalk}
         >
           Force to speak
@@ -75,7 +75,7 @@ export default function SessionButton({
       )}
     </div>
 
-    {isSessionActive && <p className="mt-4 text-xs">Use the "Force" button only if you don´t get a response after about 5s.</p>}
+    {isSessionActive && <p className="mt-4 text-xs text-center">Use the "Force" button only if you don´t get a response after about 5s.</p>}
     </section>
   );
 }

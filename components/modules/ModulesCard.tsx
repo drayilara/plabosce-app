@@ -7,7 +7,6 @@ import _ from "lodash";
 const ModulesCard = ({ module, onClick }) => {
   const progress =
     module.stats > 0 ? (module.completed / module.stats) * 100 : 0;
-  console.log("progress: ", progress, `${module.completed}/${module.stats}`);
   return (
     <div
       className="h-[150px] p-4 bg-white rounded-3xl flex-col justify-between items-center flex cursor-pointer"
