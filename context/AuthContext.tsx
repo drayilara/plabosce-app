@@ -27,11 +27,6 @@ export const AuthProvider = ({ children }) => {
   
   const publicPages = ["/", "/auth/login"];
 
-  console.log("user from context: ", user);
-  console.log("session from context: ", session);
-
-
-
    const getInitialSession = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     setSession(session);
