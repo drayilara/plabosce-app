@@ -83,9 +83,6 @@ const Station = ({
               <span className="text-[#767676] text-xs font-medium leading-none">
                 Instructions
               </span>
-              <div className="w-8 h-8 flex items-center justify-center rounded-full bg-[#F6F6F6]">
-                <InstructionIcon />
-              </div>
               <div className="space-y-2">
                 <div className="space-y-1">
                   <h5>Where You Are</h5>
