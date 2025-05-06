@@ -38,14 +38,14 @@ const Navbar = () => {
       <div className="py-6 flex justify-between items-center px-6 bg-white w-full relative sm:hidden">
         <button
           onClick={() => setIsOpen(true)}
-          className={isOpen ? "hidden" : "z-50"}
+          className={isOpen ? "opacity-0" : "z-50"}
         >
           <Menu size={24} color="#0627ee" />
         </button>
         <FullLogoSmall />
         {isOpen && (
           <div
-            className="fixed inset-0 bg-black/50 z-30"
+            className="fixed inset-0 bg-black/50 z-[100]"
             onClick={() => setIsOpen(false)}
           />
         )}
@@ -57,7 +57,7 @@ const Navbar = () => {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -250, opacity: 0 }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="fixed top-0 left-0 w-[80%] max-w-[320px] h-screen bg-white shadow-lg flex flex-col items-start p-6 gap-6 z-40 text-[#0c0d00]"
+            className="fixed top-0 left-0 w-[80%] max-w-[320px] h-screen bg-white shadow-lg flex flex-col items-start p-6 gap-6 z-[100] text-[#0c0d00]"
           >
             {/* Close Button Inside Menu */}
             <button

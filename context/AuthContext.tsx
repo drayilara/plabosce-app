@@ -27,10 +27,6 @@ export const AuthProvider = ({ children }) => {
   
   const publicPages = ["/", "/auth/login"];
 
-  console.log("still looping. from auth..")
-
-
-
    const getInitialSession = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     setSession(session);

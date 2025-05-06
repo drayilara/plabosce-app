@@ -5,11 +5,10 @@ import { useState, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import Result from "@/components/stations/results/Result";
 import PerfomanceDetails from "@/components/stations/results/PerfomanceDetails";
-import {getResult, updateResult} from "@/lib/db/prod";
+import { getResult, updateResult } from "@/lib/db/prod";
 import transformCompletedSession from "@/lib/transformResult";
-import {toast} from "react-hot-toast";
-
-
+import { toast } from "react-hot-toast";
+import FullPageLoading from "@/components/shared/FullPageLoading";
 
 const PageContent = () => {
   const [resultDisplay, setResultDisplay] = useState("result");
@@ -20,31 +19,28 @@ const PageContent = () => {
   const [data, setData] = useState(null);
   const { id } = useParams();
   const searchParams = useSearchParams();
-  const isMockStation = searchParams.get("isMockStation")
-  const sessionTable = isMockStation === "true" ? "mock_sessions" : "completed_sessions";
-
+  const isMockStation = searchParams.get("isMockStation");
+  const sessionTable =
+    isMockStation === "true" ? "mock_sessions" : "completed_sessions";
 
   useEffect(() => {
     const mapData = async () => {
       const result = await getResult(id, sessionTable);
-      const transformedData = transformCompletedSession(result)
+      const transformedData = transformCompletedSession(result);
       console.log("transformedData: ", transformedData);
       setData(transformedData);
       setText(transformedData?.text);
-    }
+    };
 
-    if(id) {
+    if (id) {
       mapData();
     }
-  }, [id])
-
-
+  }, [id]);
 
   const handleUpdateText = async () => {
     await updateResult(id, text, sessionTable);
     toast.success("Note updated");
   };
-
 
   const router = useRouter();
 
@@ -52,41 +48,38 @@ const PageContent = () => {
     setShowPerformance((prev) => !prev);
   };
 
-
   const navigateToModules = () => {
     router.push(`/modules/${data.moduleId}`);
   };
-
 
   const navigateToStation = () => {
     router.push(`/modules/${data.moduleId}/${data.stationId}`);
   };
 
   const handleInterPersonal = () => {
-    console.log("data: ", data.performanceDetails)
+    console.log("data: ", data.performanceDetails);
     console.log("ips", data?.performanceDetails.ips);
     setResultDisplay("performance");
-    setDetailHeading("Interpersonal skills")
+    setDetailHeading("Interpersonal skills");
     setPerformanceObject(data?.performanceDetails.ips);
   };
 
-
   const handleDataGathering = () => {
     setResultDisplay("performance");
-    setDetailHeading("Data gathering")
+    setDetailHeading("Data gathering");
     setPerformanceObject(data?.performanceDetails.data_g);
   };
 
   const handleManagement = () => {
     setResultDisplay("performance");
-    setDetailHeading("Management")
+    setDetailHeading("Management");
     setPerformanceObject(data?.performanceDetails.mgt);
   };
 
-  console.log("data: ", data)
-  
-  if(!data) {
-    return <div>Loading...</div>
+  console.log("data: ", data);
+
+  if (!data) {
+    return <FullPageLoading text="We are getting some information..." />;
   }
 
   return (

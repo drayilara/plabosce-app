@@ -70,23 +70,27 @@ const NavBar = () => {
         <div className="px-[20px] py-4 flex justify-between items-center max-w-5xl w-full mx-auto">
           {NavItems.map(({ label, icon: Icon, id, onClick, name }) => (
             <button key={id} className="group" onClick={onClick}>
-              {id === "settings" || id === "modules" ? (
-                <div className="flex flex-col items-center justify-center gap-1">
-                <Icon
-                  fill={active === id ? "fill-[#0627EE]" : "fill-[#A2A2A2]"}
-                  groupHover=""
-                />
-                <p className="text-sm">{name}</p>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center gap-1">
+              <div className="flex flex-col items-center justify-center gap-1">
+                {id === "settings" || id === "modules" ? (
+                  <Icon
+                    fill={active === id ? "fill-[#0627EE]" : "fill-[#A2A2A2]"}
+                    groupHover=""
+                  />
+                ) : (
                   <Icon
                     fill={active === id ? "#0627EE" : "#A2A2A2"}
                     groupHover=""
                   />
-                  <p className="text-sm">{name}</p>
-                </div>
-              )}
+                )}
+
+                <p
+                  className={`text-xs font-bold ${
+                    active === id ? "text-[#0627EE]" : "text-[#A2A2A2]"
+                  } `}
+                >
+                  {label}
+                </p>
+              </div>
             </button>
           ))}
         </div>

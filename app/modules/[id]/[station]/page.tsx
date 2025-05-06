@@ -25,7 +25,7 @@ const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
   const [map, setMap] = useState(null);
   const [sessionInfoForStation, setSessionInfoForStation] = useState(null);
-  const {muteMic, unmuteMic, isMuted} = useMicrophone();
+  const { muteMic, unmuteMic, isMuted } = useMicrophone();
   const [loadingResult, setLoadingResult] = useState(false);
   const [view, setView] = useState("station");
 
@@ -136,21 +136,21 @@ const Page = () => {
 
   const handlePastAttempts = () => {
     router.push(`/past-attempts/${station}`);
-  }
+  };
 
   const handleResumeStation = () => {
     /* TO DO: implement a mute functionality */
     resumeTimer();
     setView("station");
-  }
+  };
 
   const handleRestartStation = async () => {
-      if(isSessionActive) {
-          stopSession();
-          resetTimer();
-          setView("station")
-      }
-  }
+    if (isSessionActive) {
+      stopSession();
+      resetTimer();
+      setView("station");
+    }
+  };
 
   useEffect(() => {
   async function guard() {
@@ -168,7 +168,7 @@ const Page = () => {
 
 
   if (!map) {
-    return <div>Loading...</div>;
+    return <FullPageLoading text="We are getting some information..." />;
   }
 
 

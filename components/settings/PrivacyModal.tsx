@@ -17,7 +17,7 @@ const PrivacyPolicy = ({
       transition={{
         y: { type: "spring", stiffness: 100, damping: 15 },
       }}
-      className="fixed inset-0 bg-white h-svh p-6 flex justify-center lg:items-center"
+      className=" bg-white p-6 flex justify-center lg:items-center"
     >
       <div className="w-full max-w-3xl flex flex-col gap-8">
         <div className=" flex flex-col justify-start items-center gap-6">
@@ -33,7 +33,7 @@ const PrivacyPolicy = ({
           </section>
         </div>
 
-        <div className="flex flex-col gap-4 overflow-y-scroll py-4">
+        <div className="flex flex-col gap-4  py-4">
            <p>
     At <strong>Plabosce</strong>, your privacy is important to us. This Privacy Policy outlines how we collect, use, and protect your personal information when you use our platform.
   </p>

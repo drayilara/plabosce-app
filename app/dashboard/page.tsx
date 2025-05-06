@@ -13,6 +13,7 @@ import transformSessionsToChartData from "@/lib/transformSessionsToChartData";
 import { getAllStations } from "@/lib/db/dev";
 import calculateTimeLeft from "@/lib/calculateTimeLeft";
 import Link from "next/link";
+import FullPageLoading from "@/components/shared/FullPageLoading";
 
 const Page = () => {
   const { user } = useAuth();
@@ -161,11 +162,9 @@ useEffect(() => {
   };
 
   if (!user) {
-    return (
-      <p>Loading...</p>
-    )
+    return <FullPageLoading text="Loading..." />;
   }
-  
+
   return (
     <>
       {display === "dashboard" && (

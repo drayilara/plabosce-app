@@ -23,7 +23,7 @@ const ExamDateModal = ({
         y: { type: "spring", stiffness: 100, damping: 15 },
         opacity: { delay: 0.1 },
       }}
-      className="w-full bg-white h-full relative "
+      className="w-full bg-white h-full min-h-[565px] relative "
     >
       <button className="absolute top-7 right-6 z-10" onClick={closeDateModal}>
         <CancelIconWithBorder />

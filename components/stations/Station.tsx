@@ -79,35 +79,35 @@ const Station = ({
                 {displayTime}
               </div>
             </div>
-            <div className="w-full max-w-lg p-3 bg-white rounded-tl-2xl rounded-bl-2xl rounded-br-2xl flex-col justify-start items-start gap-4 flex">
+            <div className="w-full max-w-lg p-3 bg-white rounded-tl-2xl rounded-bl-2xl rounded-br-2xl flex-col justify-start items-start gap-4 flex text-sm">
               <span className="text-[#767676] text-xs font-medium leading-none">
                 Instructions
               </span>
               <div className="space-y-2">
                 <div className="space-y-1">
                   <h5>Where You Are</h5>
-                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm  leading-tight">
+                  <p className="grow shrink basis-0 text-[#0c0d00] text-xs  leading-tight">
                     {whereYouAre}
                   </p>
                 </div>
 
                 <div className="space-y-1">
                   <h5>Who the patient is</h5>
-                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
+                  <p className="grow shrink basis-0 text-[#0c0d00] text-xs leading-tight">
                     {whoThePatientIs}
                   </p>
                 </div>
 
                 <div className="space-y-1">
                   <h5>Additional Information</h5>
-                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
+                  <p className="grow shrink basis-0 text-[#0c0d00] text-xs leading-tight">
                     {additionalInfo}
                   </p>
                 </div>
 
                 <div className="space-y-1">
                   <h5>Special Note</h5>
-                  <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
+                  <p className="grow shrink basis-0 text-[#0c0d00] text-xs leading-tight">
                     {specialNote || "None"}
                   </p>
                 </div>
@@ -117,7 +117,7 @@ const Station = ({
                 <div className="flex items-center gap-1">
                   <h5>What You Must Do</h5>
                 </div>
-                <p className="grow shrink basis-0 text-[#0c0d00] text-sm leading-tight">
+                <p className="grow shrink basis-0 text-[#0c0d00] text-xs leading-tight">
                   {whatYouMustDo}
                 </p>
               </div>
@@ -147,7 +147,7 @@ const Station = ({
       </div>
 
       {/* Bottom Fixed Section */}
-      <div className="w-full flex justify-center items-center mb-[50px]">
+      <div className="w-full flex justify-center items-center sm:mb-[30px] ">
         <StationMenu
           micPermissionState={micPermissionState}
           state={state}

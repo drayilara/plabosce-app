@@ -1,20 +1,39 @@
-const InProgressCircle = () => {
+const InProgressCircle = ({ progress }) => {
+  const radius = 6; // Adjusted radius
+  const strokeWidth = 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (progress / 100) * circumference;
+
   return (
     <svg
       width="14"
-      height="15"
-      viewBox="0 0 14 15"
+      height="14"
+      viewBox="0 0 14 14"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <path
-        d="M14 7.5C14 11.366 10.866 14.5 7 14.5C3.13401 14.5 0 11.366 0 7.5C0 3.63401 3.13401 0.5 7 0.5C10.866 0.5 14 3.63401 14 7.5ZM1.75 7.5C1.75 10.3995 4.1005 12.75 7 12.75C9.8995 12.75 12.25 10.3995 12.25 7.5C12.25 4.6005 9.8995 2.25 7 2.25C4.1005 2.25 1.75 4.6005 1.75 7.5Z"
-        fill="#EB7100"
-        fillOpacity="0.1"
+      {/* Background Circle */}
+      <circle
+        cx="7"
+        cy="7"
+        r={radius}
+        fill="transparent"
+        stroke="#EB7100"
+        strokeOpacity="0.1"
+        strokeWidth={strokeWidth}
       />
-      <path
-        d="M7 1.375C7 0.891751 7.39327 0.494362 7.87275 0.554612C9.0395 0.701223 10.1556 1.14017 11.1145 1.83688C12.0734 2.53359 12.8358 3.45938 13.3358 4.52372C13.5412 4.96111 13.2848 5.45794 12.8252 5.60727C12.3656 5.7566 11.8782 5.50024 11.6547 5.07179C11.2812 4.35579 10.7456 3.73195 10.0859 3.25266C9.42618 2.77337 8.66736 2.45673 7.87098 2.32275C7.39443 2.24257 7 1.85825 7 1.375Z"
-        fill="#EB7100"
+      {/* Progress Circle */}
+      <circle
+        cx="7"
+        cy="7"
+        r={radius}
+        fill="transparent"
+        stroke="#EB7100"
+        strokeWidth={strokeWidth}
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+        strokeLinecap="round"
+        transform="rotate(-90 7 7)"
       />
     </svg>
   );
