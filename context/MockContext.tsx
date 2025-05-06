@@ -96,7 +96,8 @@ export function MockProvider({ children }) {
     timeSpent,
     resetTimer,
     timeLeft,
-  } = useCountdownTimer(stationTimeInMin, isSessionActive, onTimeExpire);
+    expired
+  } = useCountdownTimer(stationTimeInMin, isSessionActive);
 
   const {
     timeLeft: instructionTimeLeft,
@@ -115,6 +116,12 @@ export function MockProvider({ children }) {
       setIsNextStation(false);
     }
   }, [isNextStation]);
+
+  useEffect(() => {
+    if(expired) {
+      onTimeExpire();
+    }
+  }, [expired])
 
   // When the session timer expires, prepare to move to the next station
 /*   useEffect(() => {

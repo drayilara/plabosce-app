@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { checkIfUserHasSubscription, getStationMap } from "@/lib/db/prod";
+import { getStationMap, checkIfUserHasSubscription } from "@/lib/db/prod";
 import useWebRTCSession from "@/hooks/useWebRTCSession";
 import { getStationById, getUserCompletedSessions } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
@@ -15,10 +15,11 @@ import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirm
 import LabModal from "@/components/stations/LabModal";
 import useMicrophone from "@/hooks/useMic";
 import getAssessment from "@/lib/getAssessment";
-import getDeduplicatedConversation from "@/lib/getDeduplicatedConversation";
-import { FREE_STATION_COUNT } from "@/lib/constants";
-import FullPageLoading from "@/components/shared/FullPageLoading";
-import { is } from "date-fns/locale";
+import getDeduplicatedConversation from  "@/lib/getDeduplicatedConversation"
+import {FREE_STATION_COUNT} from "@/lib/constants"
+import FullPageLoading from "@/components/shared/FullPageLoading"
+
+
 
 const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
@@ -46,12 +47,29 @@ const Page = () => {
   const params = useParams();
   const { id: module, station } = params;
 
-  const onSessionEnd = () => {
-    stopSession();
+
+    const handleStop = async () => {
+    if (isSessionActive) {
+      setLoadingResult(true)
+      stopSession();
+      const {id: sessionId} = await getAssessment({
+        station,
+        module,
+        user: user.id,
+        time: displayTime,
+        timeSpent,
+        conversation: getDeduplicatedConversation(conversation),
+      });
+
+      console.log("sessionId", sessionId)
+      router.push(`/results/${sessionId}?isMockStation=false`);
+    }
   };
 
-  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent } =
-    useCountdownTimer(map?.time, isSessionActive, onSessionEnd);
+  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent, expired } = useCountdownTimer(
+    map?.time,
+    isSessionActive,
+  );
 
   const displayTime = `${String(minutes).padStart(2, "0")}:${String(
     seconds
@@ -64,27 +82,18 @@ const Page = () => {
     if (!isSessionActive) startSession(sessionInfoForStation);
   }
 
-  const handleStop = async () => {
-    if (isSessionActive) {
-      setLoadingResult(true);
-      stopSession();
-      const { id: sessionId } = await getAssessment({
-        station,
-        module,
-        user: user.id,
-        time: displayTime,
-        timeSpent,
-        conversation: getDeduplicatedConversation(conversation),
-      });
 
-      console.log("sessionId", sessionId);
-      router.push(`/results/${sessionId}?isMockStation=false`);
-    }
-  };
 
   const openFindings = () => {
     setShowFindings((prev) => !prev);
   };
+
+  useEffect(() => {
+    if(expired) {
+      handleStop();
+    }
+  }, [expired])
+
 
   useEffect(() => {
     if (!user || !module || !station) return;
@@ -143,21 +152,30 @@ const Page = () => {
   };
 
   useEffect(() => {
-    async function guard() {
-      if (!user) return;
-      const userCompletedSessions = await getUserCompletedSessions(user.id);
-      const isSubbed = await checkIfUserHasSubscription(user.id);
-      if (isSubbed) return;
-      if (userCompletedSessions.length > FREE_STATION_COUNT) {
-        router.push("/paywall?guard=exceeded-station-limit");
-      }
+  async function guard() {
+    if (!user) return;
+    const userCompletedSessions = await getUserCompletedSessions(user.id);
+    console.log("userCompletedSessions", userCompletedSessions);
+    const isSubbed = checkIfUserHasSubscription(user.id)
+    if (userCompletedSessions.length > FREE_STATION_COUNT && !isSubbed) {
+      router.push("/paywall?guard=exceeded-station-limit");
     }
-    guard();
-  }, [user]);
+  }
+  guard();
+}, [user]);
+
+
 
   if (!map) {
     return <FullPageLoading text="We are getting some information..." />;
   }
+
+
+
+  if(loadingResult) {
+    return <FullPageLoading text="We are loading your result..."/> 
+  }
+
 
   return (
     <>
