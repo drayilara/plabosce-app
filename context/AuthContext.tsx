@@ -27,8 +27,7 @@ export const AuthProvider = ({ children }) => {
   
   const publicPages = ["/", "/auth/login"];
 
-  console.log("user from context: ", user);
-  console.log("session from context: ", session);
+  console.log("still looping. from auth..")
 
 
 

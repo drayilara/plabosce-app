@@ -30,6 +30,8 @@ export default function RootLayout({
 
   const pagesWithNavbar = ["/dashboard", "/settings", "/modules", "/mocks"];
 
+  console.log("still looping. from layout..")
+
   const shouldWrapWithLayout = pagesWithNavbar.includes(path);
 
   return (

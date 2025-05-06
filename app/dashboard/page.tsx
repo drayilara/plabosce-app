@@ -1,4 +1,5 @@
 "use client";
+import {useMemo} from "react";
 import Dashboard from "@/components/dashboard/Dashboard";
 import ExamDateModal from "@/components/dashboard/ExamDateModal";
 import { useAuth } from "@/context/AuthContext";
@@ -34,8 +35,6 @@ const Page = () => {
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [showWhatsapp, setShowWhatsapp] = useState(false);
-
-  console.log("user: ", user)
 
   //fetching fields
   useEffect(() => {
@@ -81,20 +80,36 @@ const Page = () => {
 
   //calcute time left till exam date
 
-  const targetDate = new Date(
+  const targetDate = useMemo(() => {
+  const dateStr =
+    userFields?.exam_date ?? new Date().toISOString().split("T")[0];
+  return new Date(`${dateStr}T00:00:00`).getTime();
+}, [userFields?.exam_date]);
+
+/*   const targetDate = new Date(
     `${
       userFields?.exam_date || new Date().toISOString().split("T")[0]
     }T00:00:00`
-  ).getTime();
+  ).getTime(); */
+  
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(targetDate));
 
-  useEffect(() => {
+  // 2. Create the interval only once per targetDate
+useEffect(() => {
+  const timer = setInterval(() => {
+    setTimeLeft(calculateTimeLeft(targetDate));
+  }, 1000);
+
+  return () => clearInterval(timer);
+}, [targetDate]);
+
+/*   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft(calculateTimeLeft(targetDate));
     }, 1000);
 
     return () => clearInterval(timer); // Cleanup on unmount
-  }, [targetDate]);
+  }, [targetDate]); */
 
   const handleSelect = (date) => {
     if (!date) return "";
@@ -144,12 +159,6 @@ const Page = () => {
       console.error("A problem occurred:", error);
     }
   };
-
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   if (!user) {
     return (

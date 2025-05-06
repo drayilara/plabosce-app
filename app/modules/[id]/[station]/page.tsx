@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { getStationMap } from "@/lib/db/prod";
+import { getStationMap, checkIfUserHasSubscription } from "@/lib/db/prod";
 import useWebRTCSession from "@/hooks/useWebRTCSession";
 import { getStationById, getUserCompletedSessions } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
@@ -17,6 +17,7 @@ import useMicrophone from "@/hooks/useMic";
 import getAssessment from "@/lib/getAssessment";
 import getDeduplicatedConversation from  "@/lib/getDeduplicatedConversation"
 import {FREE_STATION_COUNT} from "@/lib/constants"
+import FullPageLoading from "@/components/shared/FullPageLoading"
 
 
 
@@ -47,28 +48,7 @@ const Page = () => {
   const { id: module, station } = params;
 
 
-  const onSessionEnd = () => {
-    stopSession();
-  };
-
-  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent } = useCountdownTimer(
-    map?.time,
-    isSessionActive,
-    onSessionEnd,
-  );
-
-  const displayTime = `${String(minutes).padStart(2, "0")}:${String(
-    seconds
-  ).padStart(2, "0")}`;
-
-  async function handleStart() {
-    if (micPermissionState !== "granted") {
-      return;
-    }
-    if (!isSessionActive) startSession(sessionInfoForStation);
-  }
-
-  const handleStop = async () => {
+    const handleStop = async () => {
     if (isSessionActive) {
       setLoadingResult(true)
       stopSession();
@@ -86,9 +66,34 @@ const Page = () => {
     }
   };
 
+  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent, expired } = useCountdownTimer(
+    /* map?.time, */
+    0.1,
+    isSessionActive,
+  );
+
+  const displayTime = `${String(minutes).padStart(2, "0")}:${String(
+    seconds
+  ).padStart(2, "0")}`;
+
+  async function handleStart() {
+    if (micPermissionState !== "granted") {
+      return;
+    }
+    if (!isSessionActive) startSession(sessionInfoForStation);
+  }
+
+
+
   const openFindings = () => {
     setShowFindings((prev) => !prev);
   };
+
+  useEffect(() => {
+    if(expired) {
+      handleStop();
+    }
+  }, [expired])
 
 
   useEffect(() => {
@@ -152,7 +157,8 @@ const Page = () => {
     if (!user) return;
     const userCompletedSessions = await getUserCompletedSessions(user.id);
     console.log("userCompletedSessions", userCompletedSessions);
-    if (userCompletedSessions.length > FREE_STATION_COUNT) {
+    const isSubbed = checkIfUserHasSubscription(user.id)
+    if (userCompletedSessions.length > FREE_STATION_COUNT && !isSubbed) {
       router.push("/paywall?guard=exceeded-station-limit");
     }
   }
@@ -164,6 +170,13 @@ const Page = () => {
   if (!map) {
     return <div>Loading...</div>;
   }
+
+
+
+  if(loadingResult) {
+    return <FullPageLoading text="We are loading your result..."/> 
+  }
+
 
   return (
     <>

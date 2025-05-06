@@ -2,12 +2,12 @@ import { useState, useEffect } from "react";
 
 export default function useCountdownTimer(
   initialMinutes,
-  isSessionActive,
-  onExpire
+  isSessionActive
 ) {
   // Rename our internal state to avoid confusion with the new timeLeft string
   const [secondsLeft, setSecondsLeft] = useState(initialMinutes * 60);
   const [isPaused, setIsPaused] = useState(false);
+  const [expired, setExpired] = useState(false)
 
   useEffect(() => {
     setSecondsLeft(initialMinutes * 60);
@@ -21,7 +21,7 @@ export default function useCountdownTimer(
         setSecondsLeft((prev) => {
           if (prev <= 1) {
             clearInterval(timerId);
-            if (onExpire) onExpire();
+            setExpired(true)
             return 0;
           }
           return prev - 1;
@@ -32,7 +32,7 @@ export default function useCountdownTimer(
     return () => {
       if (timerId) clearInterval(timerId);
     };
-  }, [isSessionActive, isPaused, onExpire]);
+  }, [isSessionActive, isPaused]);
 
   const resetTimer = () => {
     setSecondsLeft(initialMinutes * 60);
@@ -71,5 +71,6 @@ export default function useCountdownTimer(
     resumeTimer,
     timeLeft, 
     isTimeExpended,
+    expired
   };
 }
