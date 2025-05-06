@@ -67,8 +67,7 @@ const Page = () => {
   };
 
   const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent, expired } = useCountdownTimer(
-    /* map?.time, */
-    0.1,
+    map?.time,
     isSessionActive,
   );
 
