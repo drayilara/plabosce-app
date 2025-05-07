@@ -54,6 +54,8 @@ export async function getModulePageMap(userId) {
 
     if (error) throw error;
 
+    console.log({data})
+
     // 3) Transform each module into your desired object shape
     const modules = data.map((mod) => {
       // Total number of stations for this module
