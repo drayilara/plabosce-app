@@ -10,6 +10,7 @@ import { MockProvider } from "@/context/MockContext";
 import { NavProvider } from "@/context/NavContext";
 import { usePathname, useRouter } from "next/navigation";
 import DashboardLayout from "@/layouts/DashboardLayout";
+import { Analytics } from "@vercel/analytics/react"
 
 const oswald = Oswald({
   subsets: ["latin"],
@@ -46,6 +47,8 @@ export default function RootLayout({
                 ) : (
                   children
                 )}
+
+                 <Analytics />
               </MobileLayout>
               <Toaster position="top-center" reverseOrder={false} />
             </MockProvider>
