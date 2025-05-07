@@ -8,6 +8,8 @@ import extractAssData from "@/lib/extractAssData";
 
 const openai = new OpenAI();
 
+export const maxDuration = 300;
+
 export async function POST(req: NextRequest) {
   try {
     const payload = await req.json();
