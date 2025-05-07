@@ -25,6 +25,11 @@ const page = () => {
 
   const paymentPlans = [
     {
+      plan: "1 Month Access",
+      price: "£30",
+      priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_1MONTH,
+    },
+    {
       plan: "3 Months Access",
       price: "£80",
       priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_3MONTHS,
@@ -50,6 +55,7 @@ const page = () => {
     const selectedPlanData = paymentPlans.find(
       (plan) => plan.plan === selectedPlan
     );
+    
     if (!selectedPlanData) return console.log("Please select a valid plan");
 
     try {

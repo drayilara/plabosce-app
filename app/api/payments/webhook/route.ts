@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import stripe from "@/lib/payment-utils/stripe-client";
-
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseAdmin = createClient(
   process.env.SERVER_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY! // Service role key (never expose this in frontend!)
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
 export const config = {
@@ -65,16 +64,25 @@ async function handleSuccessfulPayment(session: any) {
       selectedPlan = "3 Months Access";
     } else if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_6MONTHS) {
       selectedPlan = "6 Months Access";
+    } else if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_1MONTH) {
+      selectedPlan = "1 Month Access";
     } else {
       console.error(`Unknown price ID: ${priceId}`);
       return;
     }
 
-    // Set expiration date based on plan duration
+    // determine months to add based on the plan
+    const monthsToAdd =
+      {
+        "1 Month Access": 1,
+        "3 Months Access": 3,
+        "6 Months Access": 6,
+      }[selectedPlan] || 0;
+
+    // Set expiration date
     const expirationDate = new Date();
-    expirationDate.setMonth(
-      expirationDate.getMonth() + (selectedPlan === "3 Months Access" ? 3 : 6)
-    );
+
+    expirationDate.setMonth(expirationDate.getMonth() + monthsToAdd);
 
     const subscriptionData = {
       plan: selectedPlan,
