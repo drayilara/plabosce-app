@@ -1,6 +1,8 @@
 "use client";
+
 import Modules from "@/components/modules/Modules";
-import { useRouter } from "next/navigation";
+import {useRef} from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
@@ -15,19 +17,40 @@ const ModulesPage = () => {
   const [filteredModules, setFilteredModules] = useState(modules);
   const [searchQuery, setSearchQuery] = useState("");
   const { user, authInitialized } = useAuth();
-
   const router = useRouter();
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+
+      timer = setTimeout(() => {
+        if (modules === null) {
+          // hard refresh after 2s of no data
+          window.location.reload();
+        }
+      }, 2000);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
+
 
   useEffect(() => {
     if (!user) return;
     const loadData = async () => {
-      const fetchedModules = await getModulePageMap(user?.id);
-      console.log("fetchedModules: ", fetchedModules);
-      setFilteredModules(fetchedModules);
-      setModules(fetchedModules);
+      try {
+        console.log("loading...");
+        const fetchedModules = await getModulePageMap(user?.id);
+        console.log("fetchedModules:", fetchedModules);
+        setFilteredModules(fetchedModules);
+        setModules(fetchedModules);
+      } catch (error) {
+        console.error("Error fetching modules:", error);
+      }
     };
+
     loadData();
-  }, [user]);
+  }, [user, authInitialized]);
 
   console.log("modules in state: ", modules);
 
@@ -69,7 +92,7 @@ const ModulesPage = () => {
   return (
     <div>
       {!modules && (
-        <FullPageLoading text="We are getting some information..." />
+        <FullPageLoading text="We are getting all modules..." />
       )}
 
       {modules && (
