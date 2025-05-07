@@ -12,6 +12,8 @@ import { usePathname, useRouter } from "next/navigation";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { Analytics } from "@vercel/analytics/react"
 
+import NavBar from "@/components/shared/NavBar";
+
 const oswald = Oswald({
   subsets: ["latin"],
   variable: "--font-oswald",
@@ -43,7 +45,9 @@ export default function RootLayout({
             <MockProvider>
               <MobileLayout>
                 {shouldWrapWithLayout ? (
-                  <DashboardLayout>{children}</DashboardLayout>
+                  <DashboardLayout>
+                    {children}
+                  </DashboardLayout>
                 ) : (
                   children
                 )}

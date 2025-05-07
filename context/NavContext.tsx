@@ -12,7 +12,6 @@ export const NavProvider = ({ children }) => {
   const [chartData, setChartData] = useState([]);
   const [active, setActive] = useState("dashboard");
 
-  console.log("still looping. from nav..")
   
   const value = {
     collapsed,

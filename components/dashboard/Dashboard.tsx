@@ -45,7 +45,7 @@ const Dashboard = ({
           </div>
 
           <h2 className=" text-[#0c0d00] text-[26px] font-bold break-all">
-            Hi, {field?.name ? field?.name : field?.email}
+            Hi {field?.name ? field?.name : field?.email},
           </h2>
         </div>
       </div>
