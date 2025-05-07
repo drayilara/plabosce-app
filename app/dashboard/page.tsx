@@ -37,6 +37,21 @@ const Page = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [showWhatsapp, setShowWhatsapp] = useState(false);
 
+    /* useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+
+      timer = setTimeout(() => {
+        if (totalStations === 0) {
+          // hard refresh after 2s of no data
+          window.location.reload();
+        }
+      }, 2000);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []); */
+
   //fetching fields
   useEffect(() => {
     const fetchUserFields = async () => {

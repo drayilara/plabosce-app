@@ -19,21 +19,6 @@ const ModulesPage = () => {
   const { user, authInitialized } = useAuth();
   const router = useRouter();
 
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-
-      timer = setTimeout(() => {
-        if (modules === null) {
-          // hard refresh after 2s of no data
-          window.location.reload();
-        }
-      }, 2000);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
-
 
   useEffect(() => {
     if (!user) return;
