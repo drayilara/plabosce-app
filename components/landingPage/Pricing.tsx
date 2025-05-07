@@ -14,11 +14,16 @@ const Pricing = () => {
           </p>
         </div>
       </div>
-      <div className="max-w-5xl w-full mx-auto grid gap-4 max-lg:gap-10 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ">
+      <div className="max-w-5xl w-full mx-auto grid gap-4 max-lg:gap-10 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <PricingCard
           title="FREE"
           price="0"
           description="Get a 3 days sneak peek of the platform."
+        />
+        <PricingCard
+          title="1 MONTH ACCESS"
+          price="30"
+          description="Exam is very close? This is a great option to save money."
         />
         <PricingCard
           price="80"
