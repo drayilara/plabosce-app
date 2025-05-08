@@ -6,9 +6,9 @@ import  getRandomVoice  from "./getRandomVoice";
 
 
 
-export async function createRealtimeSession(stationInformation) {
+export async function createRealtimeSession(stationInformation, voiceInstruction, voice) {
   try {
-    const instructions = simulationPrompt(stationInformation);
+    const instructions = simulationPrompt(stationInformation, voiceInstruction);
 
     const response = await fetch(REALTIME_SESSION_URL, {
       method: "POST",
@@ -26,7 +26,7 @@ export async function createRealtimeSession(stationInformation) {
         temperature: 0.6,
         modalities: ["text", "audio"],
         instructions,
-        voice: getRandomVoice(voices),
+        voice,
         input_audio_transcription: {
           model: "whisper-1",
           language: "en",

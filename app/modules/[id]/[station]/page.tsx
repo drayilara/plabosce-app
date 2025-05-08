@@ -62,6 +62,7 @@ const Page = () => {
       });
 
       console.log("sessionId", sessionId)
+      
       router.push(`/results/${sessionId}?isMockStation=false`);
     }
   };
@@ -109,6 +110,7 @@ const Page = () => {
   }, [user, module, station]);
 
   const handleNavigateBack = () => {
+    stopSession();
     router.back();
   };
 

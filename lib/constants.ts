@@ -328,8 +328,22 @@ export const mockData = [
   },
 ];
 
-export const FREE_STATION_COUNT = 5;
+export const FREE_STATION_COUNT = 3;
 
-export const voices = [
-  'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse'
-]
+/* "verse" is a available but ommited on purpose. */
+export type Gender = 'male' | 'female';
+
+export interface Voice {
+  name: string;
+  gender: Gender;
+}
+
+export const voices: Voice[] = [
+  { name: 'alloy',   gender: 'female'   },
+  { name: 'ash',     gender: 'male'   },
+  { name: 'ballad',  gender: 'male'   },
+  { name: 'coral',   gender: 'female' },
+  { name: 'echo',    gender: 'male' },
+  { name: 'sage',    gender: 'female' },
+  { name: 'shimmer', gender: 'female' },
+] as const;
