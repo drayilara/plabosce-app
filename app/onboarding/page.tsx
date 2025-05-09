@@ -11,6 +11,8 @@ const Page = () => {
   const [formattedInputDateValue, setFormattedInputDateValue] = useState(""); //format date to dd-mm-yyyy
   const [fieldDisplay, setFieldDisplay] = useState("onboardName");
 
+  /* "onboardName", "onboardExamDate"  */
+
   const [selectedweeklyTarget, setSelectedWeeklyTarget] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   //tracking button active background

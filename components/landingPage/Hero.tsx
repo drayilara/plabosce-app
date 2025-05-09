@@ -33,7 +33,7 @@ const Hero = () => {
             </div>
           </div>
           <h1 className=" text-center  text-[106px] max-sm:text-[50px] font-bold  leading-[116.60px] max-sm:leading-[60px]">
-            PASS PLAB2 WITH CONFIDENCE
+            PASS PLAB 2 WITH CONFIDENCE
           </h1>
           <p className="max-w-[588px] text-center   font-medium max-sm:text-sm leading-snug z-50">
             Practice real-life OSCE stations, get instant AI-driven feedback,

@@ -51,6 +51,7 @@ const Features = () => {
 };
 
 export default Features;
+
 const FeatureCard = ({ title, description, img }) => {
   const router = useRouter();
   return (

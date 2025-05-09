@@ -17,8 +17,8 @@ const OnboardingName = ({
       field={
         <input
           {...register("firstName")}
-          className="h-full py-2 placeholder-[#a0a0a0] text-[#0c0d00] text-lg font-bold font-['Oswald'] max-w-md w-full outline-none focus:border-0 "
-          placeholder="First name"
+          className="h-full py-2 placeholder-[#a0a0a0] text-[#0c0d00] text-lg font-bold font-['Oswald'] max-w-md w-full outline-none border-blue-500 border-2 rounded-lg pl-4"
+          placeholder="Enter your name here"
           type="text"
         />
       }
