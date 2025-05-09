@@ -1,8 +1,7 @@
-import { REALTIME_MODEL, REALTIME_SESSION_URL, voices } from "./constants";
+import { REALTIME_MODEL, REALTIME_SESSION_URL } from "./constants";
 import {
   simulationPrompt,
 } from "@/lib/prompts";
-import  getRandomVoice  from "./getRandomVoice";
 
 
 
