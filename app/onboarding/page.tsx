@@ -8,10 +8,8 @@ import { useAuth } from "@/context/AuthContext";
 
 const Page = () => {
   const [selectedDate, setSelectedDate] = useState(null);
-  const [formattedInputDateValue, setFormattedInputDateValue] = useState(""); //format date to dd-mm-yyyy
+  const [formattedInputDateValue, setFormattedInputDateValue] = useState("");
   const [fieldDisplay, setFieldDisplay] = useState("onboardName");
-
-  /* "onboardName", "onboardExamDate"  */
 
   const [selectedweeklyTarget, setSelectedWeeklyTarget] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
