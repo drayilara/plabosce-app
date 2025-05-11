@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     } = stationInformation;
 
     const { object } = await generateObject({
-      model: openai("gpt-4o"),
+      model: openai("gpt-4o-mini"),
       prompt: getVoiceStyle({
         script,
         ideas,
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
             })
     });
 
-    console.log(object)
+    console.log("structured outupt from models: ", object)
     
     const data = await createRealtimeSession(stationInformation, object.style, object.voice);
 
