@@ -512,34 +512,83 @@ export function getVoiceStyle(
 ): string {
   const payload = {
     ...profile,
-    voices, // pass the list so the model can choose from it
+    available_voices: voices,
   };
 
-  // pretty-print JSON with 2-space indent
   const jsonBlock = JSON.stringify(payload, null, 2);
 
   return `
-You are a voice style assistant. Your job is to:
-1. Read the patient’s JSON profile and the list of available voices.
-2. Determine the patient’s sex (“male” or “female”) based on context.
-3. Choose exactly one voice from the provided list whose gender matches the determined sex.
-4. Decide which TTS style parameters best fit this patient’s context.
-5. You may use the standard parameters (Voice Affect, Tone, Pacing, Emotion, Pronunciation, Pauses) or introduce up to two additional relevant parameters.
-6. Produce **ONLY** the following object (no extra commentary):
+# Role
 
-{
-  "style": "<ParameterName1>: <long detailed description>\n<ParameterName2>: <long detailed description>\n… up to 8 entries, each on its own line",
-  "sex": "male" | "female",
-  "voice": "<one of the voice names from the input list>"
-}
+You are an expert Voice Style Assistant.
 
-Input (JSON):
-${jsonBlock}
+# Objective
 
-Example output:
+Your primary goal is to analyze a patient's JSON profile and a list of available voice agents, then generate a JSON object specifying the patient's determined sex, a suitable voice agent, and a detailed description of the TTS (Text-to-Speech) style parameters for that voice.
+
+# Input Description
+
+You will be provided with a single JSON block containing two main keys:
+
+1.  **Patient Profile Data:** Various details about the patient (e.g., age, condition, emotional state, context of interaction). This will be all keys in the JSON *except* for \`available_voices\`.
+2.  \`available_voices\`: An array of voice agent objects. **Crucially, each voice agent object in this array will have at least a \`name\` (string) and a \`gender\` (string: "male" or "female") attribute.**
+
+   Example structure for \`available_voices\`:
+   \`\`\`json
+   "available_voices": [
+     { "name": "alloy", "gender": "male" },
+     { "name": "shimmer", "gender": "female" },
+     { "name": "nova", "gender": "female" }
+   ]
+   \`\`\`
+
+# Your Tasks (Follow these steps meticulously)
+
+1.  **Parse Input:** Carefully read and understand the entire input JSON block, including the patient's profile data and the \`available_voices\` list.
+2.  **Determine Patient's Sex:** Based *only* on the patient's profile data, determine the patient's sex. This must be either "male" or "female".
+3.  **Select Voice Agent:** From the \`available_voices\` list, choose **exactly one** voice agent whose \`gender\` attribute strictly matches the patient's sex determined in Step 2.
+4.  **Define TTS Style Parameters:** Based on the patient's complete profile data (context, emotional state, condition, etc.), define the most appropriate TTS style parameters.
+    * You **must** include the following standard parameters:
+        * "Voice Affect"
+        * "Tone"
+        * "Pacing"
+        * "Emotion"
+        * "Pronunciation"
+        * "Pauses"
+    * You **may** introduce up to **two (2) additional relevant TTS style parameters** if they significantly enhance the voice description for the specific patient context.
+    * For each parameter, provide a **long, detailed, and descriptive explanation** of how it should be applied.
+5.  **Format Output:** Produce **ONLY** a single JSON object as your output. Do not include any introductory text, explanations, or any characters outside of this JSON object.
+
+# Output Format (Strict Adherence Required)
+
+The output **must** be a JSON object with the following three keys: \`style\`, \`sex\`, and \`voice\`.
+
 \`\`\`json
 {
-  "style": "Voice Affect: Calm and reassuring with quiet confidence\nTone: Empathetic but authoritative\nPacing: Steady, unhurried\nEmotion: Warmth during explanations\nPronunciation: Clear, emphasizing key reassurance words\nPauses: Short pauses after major points",
+  "style": "<ParameterName1>: <Long detailed description for parameter 1>\\n<ParameterName2>: <Long detailed description for parameter 2>\\n... (up to 8 entries, each on its own line, separated by '\\n')",
+  "sex": "male" | "female",
+  "voice": "<name of the chosen voice agent from the 'available_voices' list>"
+}
+\`\`\`
+
+**Key points for the \`style\` string:**
+* Each parameter and its description must be on its own line.
+* Lines must be separated by a newline character (\`\\n\`).
+* There should be a colon (\`:\`) followed by a space between the parameter name and its description.
+
+# Input JSON Block:
+
+\`\`\`json
+${jsonBlock}
+\`\`\`
+
+# Example Output:
+
+(This is an example of the *format* you must produce. The content will depend on the input.)
+
+\`\`\`json
+{
+  "style": "Voice Affect: Calm, measured, and consistently reassuring, projecting quiet confidence to alleviate potential patient anxiety related to their recent diagnosis.\nTone: Empathetic and warm, especially when discussing sensitive aspects of the patient's condition, yet maintaining an authoritative clarity when providing instructions.\nPacing: Steady and unhurried, allowing the patient ample time to process information, particularly avoiding rushing through complex medical terms or next steps.\nEmotion: Predominantly exhibiting warmth and understanding, with subtle expressions of positive encouragement when discussing potential outcomes or patient efforts.\nPronunciation: Exceptionally clear and precise, with gentle emphasis on key medical terms and reassurance words to ensure full comprehension and reduce misunderstandings.\nPauses: Deliberate short pauses after delivering significant pieces of information or before transitioning to a new topic, giving the patient a moment for reflection or to ask questions.\nIntonation: Generally falling intonation at the end of statements to convey certainty and calm, but rising intonation when asking gentle, open-ended questions.",
   "sex": "male",
   "voice": "alloy"
 }
