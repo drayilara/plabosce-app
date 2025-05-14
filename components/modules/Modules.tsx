@@ -16,6 +16,7 @@ const Modules = ({
   searchQuery,
   onClick,
   handleNavigateBack,
+  nextButton,
 }) => {
   return (
     <div className=" flex flex-col items-center  w-full bg-[#E5E5E5] ">
@@ -39,7 +40,9 @@ const Modules = ({
             <ModulesCard key={index} module={module} onClick={onClick} />
           ))}
         </section>
+        
       </section>
+      {nextButton}
     </div>
   );
 };

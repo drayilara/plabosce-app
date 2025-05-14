@@ -6,6 +6,7 @@ import ChartToggle from "../stations/pastAttempts/ChartToggle";
 import CompletedStation from "./CompletedStation";
 import WhatsappCta from "./WhatsappCta";
 import Logo from "@/components/icons/Logo";
+import {getDisplayName} from "@/lib/getDisplayName";
 
 const Dashboard = ({
   user,
@@ -22,6 +23,8 @@ const Dashboard = ({
   showWhatsapp,
   joinChannel,
 }) => {
+  const displayName = getDisplayName(user);
+
   return (
     <div className="w-full">
       <div className="w-full bg-white">
@@ -45,7 +48,7 @@ const Dashboard = ({
           </div>
 
           <h2 className=" text-[#0c0d00] text-[26px] font-bold break-all">
-            Hi {field?.name ? field?.name : field?.email},
+            Hello {displayName},
           </h2>
         </div>
       </div>

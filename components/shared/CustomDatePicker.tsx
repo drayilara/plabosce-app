@@ -9,7 +9,7 @@ const CustomDatePicker = ({
   selectedDate,
   closeDatePicker,
   isOpen,
-  setIsOpen = "",
+  setIsOpen = () => {},
   loading = false,
   disabled = false,
   handleSelect,
@@ -21,10 +21,10 @@ const CustomDatePicker = ({
   };
 
   return (
-    <div className="relative mt-4 ">
+    <div className="relative flex items-center justify-center">
       {isOpen && (
-        <div className="bg-white w-full z-50">
-          <h2 className="text-lg font-bold mb-3">Choose date</h2>
+        <div className="bg-white z-50">
+          <h2 className="text-lg font-bold mb-3">Select a date</h2>
 
           {/* Custom Navigation */}
           <div className="flex items-center justify-between  my-6">
@@ -88,7 +88,7 @@ const CustomDatePicker = ({
               {selectedDate}
             </span>
           </div>
-          <div className="flex w-full justify-center">
+          <div className="flex flex-col w-full justify-center items-center">
             <Button
               colorScheme={"yellow"}
               extraStyles="font-bold leading-tight my-6"

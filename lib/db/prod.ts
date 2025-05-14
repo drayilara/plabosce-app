@@ -32,7 +32,7 @@ export async function getUserFields(userId: string) {
   return data;
 }
 
-export async function getModulePageMap(userId) {
+/* export async function getModulePageMap(userId) {
   try {
     const { data, error } = await supabase
       .from("modules")
@@ -84,9 +84,55 @@ export async function getModulePageMap(userId) {
     return modules;
   } catch (err) {
     console.error("Error fetching modules with stats:", err);
-    return [];
+    return null;
   }
+} */
+
+export async function getModulePageMap(userId, page = 1, pageSize = 10) {
+  console.log("Fetching modules with stats for user:", userId);
+  const from = (page - 1) * pageSize;
+  const to = page * pageSize - 1;
+  const { data, error, count } = await supabase
+    .from("modules")
+    .select(
+      `
+        id,
+        name,
+        image,
+        stations!metadata_module_id(count),
+        attempts!left(stations)
+      `,
+      { count: "exact" }
+    )
+    .eq("attempts.user_id", userId)
+    .order("id", { ascending: true })
+    .range(from, to);
+
+  if (error) throw error;
+
+  const modules = data.map((mod) => {
+    const total = mod.stations?.[0]?.count ?? 0;
+    const done = mod.attempts?.[0]?.stations?.length ?? 0;
+    const status =
+      done === 0
+        ? "not started"
+        : done < total
+        ? "in-progress"
+        : "complete";
+
+    return {
+      moduleId: mod.id,
+      module: mod.name,
+      image: mod.image,
+      stats: total,
+      completed: done,
+      status,
+    };
+  });
+
+  return { modules, total: count };
 }
+
 
 export async function getStationsMap(moduleId, userId) {
   try {

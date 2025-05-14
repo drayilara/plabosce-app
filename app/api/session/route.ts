@@ -30,9 +30,11 @@ export async function POST(req: NextRequest) {
             })
     });
 
-    console.log("structured outupt from models: ", object)
+    console.log("outupt from voice stying model: ", object)
     
     const data = await createRealtimeSession(stationInformation, object.style, object.voice);
+
+    console.log("session data: ", data)
 
     return NextResponse.json(data, { status: 200 });
   } catch (error) {

@@ -11,7 +11,7 @@ import { NavProvider } from "@/context/NavContext";
 import { usePathname, useRouter } from "next/navigation";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { Analytics } from "@vercel/analytics/react"
-
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import NavBar from "@/components/shared/NavBar";
 
 const oswald = Oswald({
@@ -30,6 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const path = usePathname();
+  const queryClient = new QueryClient();
 
   const pagesWithNavbar = ["/dashboard", "/settings", "/modules", "/mocks"];
 
@@ -44,6 +45,7 @@ export default function RootLayout({
           <NavProvider>
             <MockProvider>
               <MobileLayout>
+                <QueryClientProvider client={queryClient}>
                 {shouldWrapWithLayout ? (
                   <DashboardLayout>
                     {children}
@@ -51,7 +53,7 @@ export default function RootLayout({
                 ) : (
                   children
                 )}
-
+                 </QueryClientProvider>
                  <Analytics />
               </MobileLayout>
               <Toaster position="top-center" reverseOrder={false} />

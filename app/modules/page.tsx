@@ -1,102 +1,129 @@
 "use client";
 
-import Modules from "@/components/modules/Modules";
-import {useRef} from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { useState, useMemo, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getModulePageMap } from "@/lib/db/prod";
-import FullPageLoading from "@/components/shared/FullPageLoading";
-import { useNavContext } from "@/context/NavContext";
 
-const ModulesPage = () => {
-  const [activeSearch, setActiveSearch] = useState(false);
-  const [modules, setModules] = useState(null);
-  const [fieldPopulated, setFieldPopulated] = useState(false);
-  const [filteredModules, setFilteredModules] = useState(modules);
-  const [searchQuery, setSearchQuery] = useState("");
+import { useInfiniteQuery } from "@tanstack/react-query";
+import Modules from "@/components/modules/Modules";
+import FullPageLoading from "@/components/shared/FullPageLoading";
+import Button from "@/components/shared/Button";
+
+const PAGE_SIZE = 5;
+
+export default function ModulesPage() {
   const { user, authInitialized } = useAuth();
   const router = useRouter();
 
+  const [searchQuery, setSearchQuery]       = useState("");
+  const [activeSearch, setActiveSearch]     = useState(false);
+  const [fieldPopulated, setFieldPopulated] = useState(false);
 
-  useEffect(() => {
-    if (!user) return;
-    const loadData = async () => {
-      try {
-        console.log("loading...");
-        const fetchedModules = await getModulePageMap(user?.id);
-        console.log("fetchedModules:", fetchedModules);
-        setFilteredModules(fetchedModules);
-        setModules(fetchedModules);
-      } catch (error) {
-        console.error("Error fetching modules:", error);
-      }
-    };
+  const {
+    data,
+    isLoading,
+    isError,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["modules", user?.id],
+    queryFn: async ({ pageParam = 1 }) => {
+      const res = await getModulePageMap(user.id, pageParam, PAGE_SIZE);
+      return { ...res, page: pageParam };
+    },
+    getNextPageParam: (lastPage, pages) => {
+      return pages.length * PAGE_SIZE < lastPage.total
+        ? pages.length + 1
+        : undefined;
+    },
+    enabled: authInitialized && !!user?.id,
+    staleTime: 1000 * 60 * 5,   
+    initialPageParam: 1,
+  });
 
-    loadData();
-  }, [user, authInitialized]);
+  console.log("isLoading", isLoading);
+  console.log("data", data);
 
-  console.log("modules in state: ", modules);
+  const modules = useMemo(
+    () => data?.pages.flatMap((p) => p.modules) || [],
+    [data]
+  );
 
-  console.log("user: ", user);
-
-  const startSearch = () => {
-    setActiveSearch(true);
-  };
-
-  const handleSearch = (e) => {
-    const query = e.target.value.toLowerCase();
-    setSearchQuery(query);
-    setFieldPopulated(query.length > 0);
-
-    // Filter stations based on query
-    const filtered = modules.filter((module) =>
-      module.module.toLowerCase().includes(query)
+  const filteredModules = useMemo(() => {
+    if (!searchQuery.trim()) return modules;
+    const q = searchQuery.toLowerCase();
+    return modules.filter((m) =>
+      m.module.toLowerCase().includes(q)
     );
+  }, [modules, searchQuery]);
 
-    setFilteredModules(filtered);
-  };
-
-  const cancelSearch = () => {
+  const startSearch = useCallback(() => setActiveSearch(true), []);
+  const handleSearch = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const q = e.target.value;
+      setSearchQuery(q);
+      setFieldPopulated(q.length > 0);
+      setActiveSearch(true);
+    },
+    []
+  );
+  const cancelSearch = useCallback(() => {
+    setSearchQuery("");
     setFieldPopulated(false);
     setActiveSearch(false);
-    setSearchQuery("");
-    setFilteredModules(modules); // Reset to original
-  };
+  }, []);
 
-  const handleOnClick = (route) => {
-    router.push(`/modules/${route}`);
-  };
+  const handleOnClick = useCallback(
+    (route: string) => router.push(`/modules/${route}`),
+    [router]
+  );
+  const handleNavigateBack = useCallback(
+    () => router.push("/dashboard"),
+    [router]
+  );
 
-  const handleNavigateBack = () => {
-    router.back();
-  };
+  if (isLoading) {
+    return <FullPageLoading text="Loading modules…" />;
+  }
+  if (isError) {
+    return (
+      <div className="p-4 text-red-600">
+        Error loading modules.
+      </div>
+    );
+  }
 
-  console.log("modules: ", modules)
-  return (
-    <div>
-      {!modules && (
-        <FullPageLoading text="We are getting all modules..." />
-      )}
-
-      {modules && (
-        <Modules
-          modules={filteredModules}
-          activeSearch={activeSearch}
-          setActiveSearch={setActiveSearch}
-          fieldPopulated={fieldPopulated}
-          setFieldPopulated={setFieldPopulated}
-          startSearch={startSearch}
-          handleSearch={handleSearch}
-          cancelSearch={cancelSearch}
-          searchQuery={searchQuery}
-          onClick={handleOnClick}
-          handleNavigateBack={handleNavigateBack}
-        />
-      )}
+  const nextButton = hasNextPage && (
+    <div className="text-center my-4">
+      <Button
+        colorScheme="yellow"
+        onClick={() => fetchNextPage()}
+        extraStyles="min-w-[200px]"
+        disabled={isFetchingNextPage}
+      >
+        {isFetchingNextPage ? "Loading…" : "Load more"}
+      </Button>
     </div>
   );
-};
 
-export default ModulesPage;
+  return (
+    <div>
+      <Modules
+        modules={filteredModules}
+        activeSearch={activeSearch}
+        setActiveSearch={setActiveSearch}
+        fieldPopulated={fieldPopulated}
+        setFieldPopulated={setFieldPopulated}
+        startSearch={startSearch}
+        handleSearch={handleSearch}
+        cancelSearch={cancelSearch}
+        searchQuery={searchQuery}
+        onClick={handleOnClick}
+        handleNavigateBack={handleNavigateBack}
+        nextButton={nextButton}
+      />
+    </div>
+  );
+}

@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 const Page = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [formattedInputDateValue, setFormattedInputDateValue] = useState("");
-  const [fieldDisplay, setFieldDisplay] = useState("onboardName");
+  const [fieldDisplay, setFieldDisplay] = useState("onboardExamDate");
 
   const [selectedweeklyTarget, setSelectedWeeklyTarget] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -101,15 +101,15 @@ const Page = () => {
       setFieldDisplay("onboardExamDate");
     } else if (field === "onboardExamDate") {
       await updateUserField(user?.id, "exam_date", selectedDate);
-      setFieldDisplay("onboardWeeklyTarget");
+      /* setFieldDisplay("onboardWeeklyTarget"); */
     } else if (field === "onboardWeeklyTarget") {
       await updateUserField(
         user?.id,
         "weekly_practice_target",
         selectedweeklyTarget
       );
-      router.push("/paywall");
     }
+    router.push("/paywall");
   };
 
   const handleSkipOnboard = (e) => {
