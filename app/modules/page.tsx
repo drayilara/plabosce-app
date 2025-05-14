@@ -40,6 +40,7 @@ export default function ModulesPage() {
     },
     enabled: authInitialized && !!user?.id,
     staleTime: 1000 * 60 * 5,   
+    initialPageParam: 1,
   });
 
   console.log("isLoading", isLoading);
