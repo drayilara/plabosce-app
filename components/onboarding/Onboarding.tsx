@@ -33,7 +33,8 @@ const Onboarding = ({
   return (
     <OnboardingLayout>
       <section className="px-[24px] pt-[16px] pb-[24px]">
-      {fieldDisplay === "onboardName" && (
+        {/* We will now handle name from what was given to us by Google, and can also be added in settings later */}
+      {/* {fieldDisplay === "onboardName" && (
           <OnboardingName
           firstNameValue={firstNameValue}
           fieldDisplay={fieldDisplay}
@@ -42,7 +43,7 @@ const Onboarding = ({
           isFirstNameActive={isFirstNameActive}
           skipOnboard={skipOnboard}
           />
-      )}
+      )} */}
       {fieldDisplay === "onboardExamDate" && (
         <OnboardingExamDate
           formattedInputDateValue={formattedInputDateValue}
@@ -65,8 +66,9 @@ const Onboarding = ({
           setIsOpen={setIsOpen}
           handleSelect={handleSelect}
         />
-      )}
-      {fieldDisplay === "onboardWeeklyTarget" && (
+        )}
+        {/* This can be added in settings later */}
+      {/* {fieldDisplay === "onboardWeeklyTarget" && (
         <OnboardingWeeklyTarget
           fieldDisplay={fieldDisplay}
           handleSubmitFields={handleSubmitFields}
@@ -76,7 +78,7 @@ const Onboarding = ({
           isWeeklyTargetActive={isWeeklyTargetActive}
           skipOnboard={skipOnboard}
         />
-      )}
+      )} */}
       </section>
     </OnboardingLayout>
   );

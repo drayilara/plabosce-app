@@ -39,17 +39,19 @@ export default function PerformanceDetails({
       transition={{
         y: { type: "spring", stiffness: 100, damping: 15 },
       }}
-      className="p-6 fixed inset-0 bg-white overflow-y-scroll"
+      className="p-6 fixed inset-0 bg-white overflow-y-scroll flex items-center justify-center pt-6"
     >
-      <div className="flex flex-col gap-8 mx-auto max-w-4xl sm:items-center">
+      <div className="self-start flex flex-col gap-8 items-start max-w-lg mt-6">
+        <div className="flex flex-col items-center justify-center w-full space-y-6">
         <h4 className="text-center text-[#0c0d00] text-xl font-bold">
           {detailHeading}
         </h4>
-        <div className="flex flex-col items-center text-[#767676] gap-1">
+        <div className="text-[#767676] gap-1">
           <div className="text-center">
             <span className="text-[#0c0d00] text-5xl font-bold">{performanceObject.score}</span>
             <span className="text-sm font-medium">/4</span>
           </div>
+        </div>
         </div>
 
       
@@ -85,7 +87,7 @@ export default function PerformanceDetails({
             </div>
           </div>
           <div className="flex flex-col items-start gap-1 text-[#0c0d00]">
-            {renderList(performanceObject.recommendation)}
+            {renderList(performanceObject.recommendation)}   
           </div>
         </div>
 

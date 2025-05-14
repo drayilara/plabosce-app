@@ -20,7 +20,6 @@ import {FREE_STATION_COUNT} from "@/lib/constants"
 import FullPageLoading from "@/components/shared/FullPageLoading"
 
 
-
 const Page = () => {
   const [showFindings, setShowFindings] = useState(false);
   const [map, setMap] = useState(null);

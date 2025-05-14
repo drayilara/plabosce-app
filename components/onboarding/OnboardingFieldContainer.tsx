@@ -27,17 +27,21 @@ const OnboardingFieldContainer = ({
   
   return (
     <form>
-      <OnboadingProgressBar
+      {/* <OnboadingProgressBar
         totalSteps={3}
         currentStep={currentStep}
         previous={precedingField}
         prevOnClick={prevOnClick}
         skipOnboard={skipOnboard}
-      />
+      /> */}
+      
       <section className="flex flex-col  items-center h-full pt-16">
-        <h2 className="text-center text-[#0c0d00] text-[26px] font-bold mb-3">
+        <h2 className="text-center text-[#0c0d00] text-[26px] font-bold mb-1">
           {fieldCta}
         </h2>
+        <p className="text-center text-[#767676] text-sm font-medium leading-tight mb-8">
+          This is all we need to set up your account.
+        </p>
         <p className="text-center text-[#767676] text-sm font-medium leading-tight mb-8">
           {fieldText}
         </p>

@@ -20,14 +20,11 @@ const Preference = ({ openTimerModal, openTargetModal, field }) => {
         <PreferenceBox
           field={"Weekly target"}
           fieldData={
-            field?.weekly_practice_target
-              ? `${field?.weekly_practice_target?.title} ${
-                  field?.weekly_practice_target?.emoji
-                } (${
-                  field?.weekly_practice_target?.stats.split(" stations")[0]
-                } stat...`
-              : ""
-          }
+              field?.weekly_practice_target?.title
+                ? `${field.weekly_practice_target.title} ${field.weekly_practice_target.emoji}`
+                : "Create target"
+            }
+
           onClick={openTargetModal}
         />
       </div>

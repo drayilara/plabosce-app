@@ -65,7 +65,7 @@ const page = () => {
   };
 
   const handleNavigateBack = () => {
-    router.back();
+    router.push("/modules");
   };
   return (
     <div>

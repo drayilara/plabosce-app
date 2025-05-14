@@ -16,6 +16,7 @@ const Settings = ({
   openTerms,
   openPrivacyPolicy,
   user,
+  displayName,
 }) => {
   return (
     <div className="w-full">
@@ -40,10 +41,10 @@ const Settings = ({
 
             <div className="flex flex-col justify-center items-start font-medium">
               <span className=" text-[#0c0d00] text-sm   leading-tight">
-                {field?.name ? field?.name : field?.email}
+                {displayName}
               </span>
               <span className=" text-[#767676] text-xs   leading-none">
-                {field?.name ? field?.email : ""}
+                {user?.user_metadata?.email || ''}
               </span>
             </div>
           </div>

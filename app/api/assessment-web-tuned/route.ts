@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
             const { station, module, time, conversation, user, timeSpent, mock } = item;
             const data = await getStationForAssessment(station);
             const response = await openai.responses.create({
-              model: "gpt-4o-2024-08-06",
+              model: "gpt-4o-mini-2024-07-18",
               input: [
                 {
                   role: "system",
@@ -40,18 +40,6 @@ export async function POST(req: NextRequest) {
                   schema: openaiJsonSchemaForAssOutput,
                 },
               },
-              tools: [
-                {
-                  type: "web_search_preview",
-                  user_location: {
-                    type: "approximate",
-                    country: "GB",
-                    city: "London",
-                    region: "London",
-                  },
-                },
-              ],
-              tool_choice: "required",
             });
               const assData = extractAssData(response);
               const id = await insertCompletedSession(
@@ -77,7 +65,7 @@ export async function POST(req: NextRequest) {
         const { station, module, time, conversation, user, timeSpent } = payload;
         const data = await getStationForAssessment(station);
         const response = await openai.responses.create({
-          model: "gpt-4o-2024-08-06",
+          model: "gpt-4o-mini-2024-07-18",
           input: [
           
             {
@@ -97,18 +85,6 @@ export async function POST(req: NextRequest) {
               schema: openaiJsonSchemaForAssOutput,
             },
           },
-          tools: [
-            {
-              type: "web_search_preview",
-              user_location: {
-                type: "approximate",
-                country: "GB",
-                city: "London",
-                region: "London",
-              },
-            },
-          ],
-          tool_choice: "required",
         });
         const assData = extractAssData(response);
         const id = await insertCompletedSession(

@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useNavContext } from "@/context/NavContext";
 import PrivacyPolicy from "@/components/settings/PrivacyModal";
 import Terms from "@/components/settings/Terms";
+import {getDisplayName} from "@/lib/getDisplayName";
 
 const page = () => {
   const { user, session, logout } = useAuth();
@@ -20,6 +21,8 @@ const page = () => {
   const [selectedweeklyTarget, setSelectedWeeklyTarget] = useState(null);
   const [fieldUpdated, setFieldUpdated] = useState("");
   const router = useRouter();
+
+  const displayName = getDisplayName(user);
 
 
   useEffect(() => {
@@ -91,6 +94,7 @@ const page = () => {
           field={userFields}
           navigateToPayWall={() => router.push("/paywall")}
           user={user}
+          displayName={displayName}
         />
       )}
       <AnimatePresence>
