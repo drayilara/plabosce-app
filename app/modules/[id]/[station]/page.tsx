@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { getStationMap, checkIfUserHasSubscription } from "@/lib/db/prod";
+import { getStationMap, checkIfUserHasSubscription, getSubData } from "@/lib/db/prod";
 import useWebRTCSession from "@/hooks/useWebRTCSession";
 import { getStationById, getUserCompletedSessions } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
@@ -157,8 +157,8 @@ const Page = () => {
     if (!user) return;
     const userCompletedSessions = await getUserCompletedSessions(user.id);
     console.log("userCompletedSessions", userCompletedSessions);
-    const isSubbed = checkIfUserHasSubscription(user.id)
-    if (userCompletedSessions.length > FREE_STATION_COUNT && !isSubbed) {
+    const sub = await getSubData(user.id)
+    if (userCompletedSessions.length >= FREE_STATION_COUNT && sub.status === "trial" || sub.status === "expired") {
       router.push("/paywall?guard=exceeded-station-limit");
     }
   }
@@ -171,12 +171,9 @@ const Page = () => {
     return <FullPageLoading text="We are getting some information..." />;
   }
 
-
-
   if(loadingResult) {
     return <FullPageLoading text="We are loading your result..."/> 
   }
-
 
   return (
     <>

@@ -13,6 +13,7 @@ import { useNavContext } from "@/context/NavContext";
 import PrivacyPolicy from "@/components/settings/PrivacyModal";
 import Terms from "@/components/settings/Terms";
 import {getDisplayName} from "@/lib/getDisplayName";
+import { toast } from "react-hot-toast";
 
 const page = () => {
   const { user, session, logout } = useAuth();

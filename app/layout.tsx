@@ -13,6 +13,8 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 import { Analytics } from "@vercel/analytics/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import NavBar from "@/components/shared/NavBar";
+import { NetworkStatusProvider } from "@/context/NetworkContext";
+import NetworkNotifier from "@/components/shared/NetworkIndicator";
 
 const oswald = Oswald({
   subsets: ["latin"],
@@ -45,6 +47,8 @@ export default function RootLayout({
           <NavProvider>
             <MockProvider>
               <MobileLayout>
+                <NetworkStatusProvider>
+                  <NetworkNotifier />
                 <QueryClientProvider client={queryClient}>
                 {shouldWrapWithLayout ? (
                   <DashboardLayout>
@@ -54,6 +58,7 @@ export default function RootLayout({
                   children
                 )}
                  </QueryClientProvider>
+                 </NetworkStatusProvider>
                  <Analytics />
               </MobileLayout>
               <Toaster position="top-center" reverseOrder={false} />

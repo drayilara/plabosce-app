@@ -7,6 +7,12 @@ const Navbar = () => {
   const nav = ["Features", "Pricing", "Contact"];
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
+
+  const onClickItem = (item: string) => {
+  setIsOpen(false);
+  router.push(`/#${item.toLowerCase()}`); 
+};
+
   return (
     <>
       <div className="py-8 flex justify-center relative z-10 group max-sm:hidden">
@@ -14,14 +20,14 @@ const Navbar = () => {
           <div className="relative">
             <FullLogoSmall />
           </div>
-          <div className="flex justify-center items-start gap-6">
-            {nav.map((items, idx) => (
+          <div className="flex flex justify-center items-start gap-6">
+            {nav.map((item, idx) => (
               <a
-                href={`#${items.toLowerCase()}`}
                 key={idx}
+                onClick={() => onClickItem(item)}
                 className=" text-center text-[#0c0d00] text-sm font-medium leading-tight"
               >
-                {items}
+                {item}
               </a>
             ))}
           </div>

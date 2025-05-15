@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
 
 const ChartToggle = ({ active, setActive }) => {
+
+  console.log("mode: ", active)
   return (
     <div className="mt-6 w-full flex justify-center">
       <div className="border-[#eeeeee] rounded-lg border ">

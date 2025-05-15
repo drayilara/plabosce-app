@@ -4,20 +4,17 @@ import Dashboard from "@/components/dashboard/Dashboard";
 import ExamDateModal from "@/components/dashboard/ExamDateModal";
 import { useAuth } from "@/context/AuthContext";
 import { useNavContext } from "@/context/NavContext";
-import { getUserFields, updateUserField } from "@/lib/db/prod";
+import { updateUserField, getDashboardData } from "@/lib/db/prod";
 import { AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { getAllCompletedStations } from "@/lib/db/prod";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import transformSessionsToChartData from "@/lib/transformSessionsToChartData";
-import { getAllStations } from "@/lib/db/dev";
 import calculateTimeLeft from "@/lib/calculateTimeLeft";
-import Link from "next/link";
 import FullPageLoading from "@/components/shared/FullPageLoading";
+import { toast } from "react-hot-toast";
 
 const Page = () => {
   const { user } = useAuth();
-
   const {
     userFields,
     setUserFields,
@@ -36,40 +33,44 @@ const Page = () => {
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [showWhatsapp, setShowWhatsapp] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [sessions, setSessions] = useState([]);
 
-
-  //fetching fields
+  // Fetch dashboard data only once on initial load
   useEffect(() => {
-    const fetchUserFields = async () => {
+    const fetchDashboardData = async () => {
       if (!user?.id) return;
-      const fields = await getUserFields(user.id);
-      if (fields) {
-        setUserFields(fields);
-        setShowWhatsapp(fields.whatsapp === false);
+      
+      try {
+        setIsLoading(true);
+        const data = await getDashboardData(user.id);
+        
+        // Update all states at once
+        setUserFields(data.userFields);
+        setCompletedStations(data.completedStations);
+        setTotalStations(data.totalStations);
+        setShowWhatsapp(data.userFields.whatsapp === false);
+        setSessions(data.recentSessions);
+      } catch (error) {
+        toast.error("Could not load your dashboard. Please try again.")
+        console.error("Error fetching dashboard data:", error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
-    const fetchStations = async () => {
-      if (!user?.id) return;
+    fetchDashboardData();
+  }, [user?.id]); // Removed fieldUpdated dependency
 
-      const completed = await getAllCompletedStations(user.id);
-      const stations = await getAllStations();
-      // Extract unique station IDs from completed sessions
-      const uniqueCompletedStations = Array.from(
-        new Set(completed.map((session) => session.station))
-      );
-      setCompletedStations(uniqueCompletedStations.length);
-      setTotalStations(stations.length);
-    };
+  // Transform chart data when mode changes - this won't trigger a reload
+  useEffect(() => {
+    if (sessions.length > 0) {
+      const transformedData = transformSessionsToChartData(sessions, mode);
+      setChartData(transformedData);
+    }
+  }, [mode, sessions]);
 
-    fetchUserFields();
-    fetchStations();
-  }, [user?.id, fieldUpdated]);
-
-  //function for coutdown timer
-
-  // check if today is examDate
-
+  // Check if today is exam date
   useEffect(() => {
     if (userFields?.exam_date) {
       const today = new Date().toISOString().split("T")[0];
@@ -80,42 +81,24 @@ const Page = () => {
     }
   }, [userFields?.exam_date]);
 
-  //calcute time left till exam date
-
+  // Calculate time left till exam date
   const targetDate = useMemo(() => {
-  const dateStr =
-    userFields?.exam_date ?? new Date().toISOString().split("T")[0];
-  return new Date(`${dateStr}T00:00:00`).getTime();
-}, [userFields?.exam_date]);
-
-/*   const targetDate = new Date(
-    `${
-      userFields?.exam_date || new Date().toISOString().split("T")[0]
-    }T00:00:00`
-  ).getTime(); */
+    const dateStr = userFields?.exam_date ?? new Date().toISOString().split("T")[0];
+    return new Date(`${dateStr}T00:00:00`).getTime();
+  }, [userFields?.exam_date]);
   
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(targetDate));
 
-  // 2. Create the interval only once per targetDate
-useEffect(() => {
-  const timer = setInterval(() => {
-    setTimeLeft(calculateTimeLeft(targetDate));
-  }, 1000);
-
-  return () => clearInterval(timer);
-}, [targetDate]);
-
-/*   useEffect(() => {
+  useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft(calculateTimeLeft(targetDate));
     }, 1000);
 
-    return () => clearInterval(timer); // Cleanup on unmount
-  }, [targetDate]); */
+    return () => clearInterval(timer);
+  }, [targetDate]);
 
   const handleSelect = (date) => {
     if (!date) return "";
-
     const isoDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
       .toISOString()
       .split("T")[0];
@@ -139,20 +122,6 @@ useEffect(() => {
     }
   };
 
-  //chart
-  useEffect(() => {
-    const getChartData = async () => {
-      if (user) {
-        const response = await getAllCompletedStations(user.id);
-        const chartData = transformSessionsToChartData(response, mode);
-        setChartData(chartData);
-      }
-    };
-
-    getChartData();
-  }, [user]);
-
-  //Whatsapp
   const joinChannel = async () => {
     try {
       await updateUserField(user?.id, "whatsapp", true);
@@ -162,7 +131,7 @@ useEffect(() => {
     }
   };
 
-  if (!user) {
+  if (!user || isLoading) {
     return <FullPageLoading text="Loading..." />;
   }
 

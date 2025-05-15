@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getModulePageMap } from "@/lib/db/prod";
@@ -12,46 +12,48 @@ import Button from "@/components/shared/Button";
 const PAGE_SIZE = 5;
 
 export default function ModulesPage() {
-  const { user, authInitialized } = useAuth();
+  const { user, authInitialized, session } = useAuth();
   const router = useRouter();
 
-  // — UI state
-  const [searchQuery, setSearchQuery]       = useState("");
-  const [activeSearch, setActiveSearch]     = useState(false);
+  // UI state
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeSearch, setActiveSearch] = useState(false);
   const [fieldPopulated, setFieldPopulated] = useState(false);
 
-  // — Pagination & data
-  const [pages, setPages]           = useState<{ modules: any[]; total: number }[]>([]);
+  // Pagination & data state
+  const [pages, setPages] = useState<{ modules: any[]; total: number }[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [isLoading, setIsLoading]   = useState(true);
-  const [isError, setIsError]       = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
   const [isFetchingNext, setIsFetchingNext] = useState(false);
-
-  // track whether we're mounted so events don't fire too early
-  const mounted = useRef(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   const totalCount = pages.length ? pages[0].total : 0;
-  
   const modules = useMemo(
     () => pages.flatMap((p) => p.modules),
     [pages]
   );
   const hasNextPage = modules.length < totalCount;
 
-  // core page-fetcher
+  // Core fetch with retry logic
   const fetchPageData = useCallback(
     async (pageNum: number) => {
-      const { modules, total } = await getModulePageMap(
-        user!.id,
-        pageNum,
-        PAGE_SIZE
-      );
-      return { modules, total };
+      try {
+        const { modules, total } = await getModulePageMap(
+          user!.id,
+          pageNum,
+          PAGE_SIZE
+        );
+        return { modules, total };
+      } catch (err) {
+        console.error("Error fetching page data:", err);
+        throw err;
+      }
     },
     [user]
   );
 
-  // load a page (append or reset)
+  // Load a page (reset or append)
   const loadPage = useCallback(
     async (pageNum: number, append: boolean) => {
       if (append) setIsFetchingNext(true);
@@ -66,26 +68,35 @@ export default function ModulesPage() {
         setPages((prev) =>
           append ? [...prev, pageData] : [pageData]
         );
+        setRetryCount(0); // Reset retry count on successful fetch
       } catch (err) {
         console.error("Error loading page", pageNum, err);
         setIsError(true);
+        
+        // Implement retry logic
+        if (retryCount < 3) {
+          setRetryCount(prev => prev + 1);
+          setTimeout(() => {
+            loadPage(pageNum, append);
+          }, 1000 * Math.pow(2, retryCount)); // Exponential backoff
+        }
       } finally {
         setIsLoading(false);
         setIsFetchingNext(false);
       }
     },
-    [fetchPageData]
+    [fetchPageData, retryCount]
   );
 
-  // initial load when auth is ready
+  // Initial load
   useEffect(() => {
     if (!authInitialized || !user?.id) return;
-    mounted.current = true;
+
     setCurrentPage(1);
     loadPage(1, false);
-  }, [authInitialized, user, loadPage]);
+  }, [authInitialized, user, loadPage, session?.access_token]);
 
-  // load next page
+  // Load next page
   const fetchNextPage = useCallback(() => {
     if (!hasNextPage || isFetchingNext) return;
     const next = currentPage + 1;
@@ -93,50 +104,7 @@ export default function ModulesPage() {
     loadPage(next, true);
   }, [currentPage, hasNextPage, isFetchingNext, loadPage]);
 
-  // resume logic: re-fetch ALL loaded pages
-  useEffect(() => {
-    if (!mounted.current) return;
-
-    const onResume = async () => {
-      console.log("⏰ Resume event fired:", {
-        focus: document.visibilityState,
-        online: navigator.onLine,
-      });
-
-      // re-fetch every page you’ve loaded so far
-      const pageNums = Array.from({ length: currentPage }, (_, i) => i + 1);
-      setIsLoading(true);
-      setIsError(false);
-
-      try {
-        const freshPages = await Promise.all(
-          pageNums.map((n) => fetchPageData(n))
-        );
-        setPages(freshPages);
-      } catch (err) {
-        console.error("Error reloading pages on resume", err);
-        setIsError(true);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") onResume();
-    });
-    window.addEventListener("focus", onResume);
-    window.addEventListener("online", onResume);
-
-    return () => {
-      document.removeEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") onResume();
-      });
-      window.removeEventListener("focus", onResume);
-      window.removeEventListener("online", onResume);
-    };
-  }, [currentPage, fetchPageData]);
-
-  // search filtering
+  // Search filtering
   const filteredModules = useMemo(() => {
     if (!searchQuery.trim()) return modules;
     const q = searchQuery.toLowerCase();
@@ -147,11 +115,15 @@ export default function ModulesPage() {
 
   // UI handlers
   const startSearch = useCallback(() => setActiveSearch(true), []);
-  const handleSearch = useCallback((e) => {
-    setSearchQuery(e.target.value);
-    setFieldPopulated(e.target.value.length > 0);
-    setActiveSearch(true);
-  }, []);
+  const handleSearch = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const q = e.target.value;
+      setSearchQuery(q);
+      setFieldPopulated(q.length > 0);
+      setActiveSearch(true);
+    },
+    []
+  );
   const cancelSearch = useCallback(() => {
     setSearchQuery("");
     setFieldPopulated(false);
@@ -166,16 +138,39 @@ export default function ModulesPage() {
     [router]
   );
 
-  // loading / error states
-  if (isLoading) return <FullPageLoading text="Loading modules…" />;
-  if (isError)
+  // Handle visibility change
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible" && !isLoading && !isFetchingNext) {
+        // Refresh current page when tab becomes visible
+        loadPage(currentPage, false);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [currentPage, isLoading, isFetchingNext, loadPage]);
+
+  // Loading / Error states
+  if (isLoading && !pages.length) return <FullPageLoading text="Loading modules…" />;
+
+  if (isError && !pages.length) {
     return (
       <div className="p-4 text-red-600">
         Error loading modules.
+        <button 
+          onClick={() => loadPage(currentPage, false)}
+          className="ml-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+        >
+          Retry
+        </button>
       </div>
     );
+  }
 
-  // “Load more” button
+  // Load more button
   const nextButton = hasNextPage && (
     <div className="text-center my-4">
       <Button

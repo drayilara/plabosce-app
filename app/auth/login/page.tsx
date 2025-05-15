@@ -9,6 +9,7 @@ import {toast} from "react-hot-toast";
 import {supabase} from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 
+
 const Page = () => {
   const {
     register,
@@ -53,19 +54,16 @@ const Page = () => {
     setFieldPopulated(emailValue.trim() !== "");
   }, [emailValue]);
 
-  const signInWithGoogle = async () => {
-    const { error, data } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL,
-      },
-    }); 
-    if (error) {
-      toast.error("something went wrong");
-    } else {
-      console.log("success: ", data)
-    }
-  };
+ const signInWithGoogle = async () => {
+  const { error, data } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL },
+  });
+
+  if (error) return toast.error(error.message || "Sign-in failed. Please refresh and try again");
+  console.log("success:", data);
+};
+
 
   return (
       <Login

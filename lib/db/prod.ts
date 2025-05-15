@@ -5,36 +5,45 @@ export async function updateUserField(
   fieldName: string,
   newValue: any
 ) {
-  const { data, error } = await supabase
-    .from("users")
-    .update({ [fieldName]: newValue })
-    .eq("id", userId);
-
-  if (error) {
-    console.log("Error updating user field:", error);
-    return null;
-  }
-  return data;
-}
-
-export async function getUserFields(userId: string) {
-  const { data, error } = await supabase
-    .from("users")
-    .select("*")
-    .eq("id", userId)
-    .single();
-
-  if (error) {
-    console.log("Error fetching user data:", error);
-    return null;
-  }
-
-  return data;
-}
-
-/* export async function getModulePageMap(userId) {
   try {
     const { data, error } = await supabase
+      .from("users")
+      .update({ [fieldName]: newValue })
+      .eq("id", userId);
+
+    if (error) throw error;
+    return data;
+  } catch (err) {
+    console.error("Error updating user field:", err);
+    throw err;
+  }
+}
+
+
+export async function getUserFields(userId: string) {
+  try {
+    const { data, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("id", userId)
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (err) {
+    console.error("Error fetching user data:", err);
+    throw err;
+  }
+}
+
+
+export async function getModulePageMap(userId, page = 1, pageSize = 10) {
+  try {
+    console.log("Fetching modules with stats for user:", userId);
+    const from = (page - 1) * pageSize;
+    const to = page * pageSize - 1;
+
+    const { data, error, count } = await supabase
       .from("modules")
       .select(
         `
@@ -42,95 +51,48 @@ export async function getUserFields(userId: string) {
         name,
         image,
         stations!metadata_module_id(count),
-        attempts!left(
-          stations
-        )
-      `
+        attempts!left(stations)
+      `,
+        { count: "exact" }
       )
-      // Filter attempts for the specified user
       .eq("attempts.user_id", userId)
-      // Sort modules by ID for a stable order
-      .order("id", { ascending: true });
+      .order("id", { ascending: true })
+      .range(from, to);
 
-    if (error) throw error;
+    if (error) {
+      console.error("Supabase error:", error);
+      throw error;
+    }
 
-    console.log({data})
+    if (!data) {
+      throw new Error("No data returned from query");
+    }
 
-    // 3) Transform each module into your desired object shape
     const modules = data.map((mod) => {
-      // Total number of stations for this module
-      const totalStations = mod.stations?.[0]?.count ?? 0;
-      // How many stations this user has completed (from attempts table)
-      const userStations = mod.attempts?.[0]?.stations?.length ?? 0;
-
-      // 4) Determine status
-      let status = "not started";
-      if (userStations > 0 && userStations < totalStations) {
-        status = "in-Progress";
-      } else if (userStations === totalStations && totalStations > 0) {
-        status = "complete";
-      }
+      const total = mod.stations?.[0]?.count ?? 0;
+      const done = mod.attempts?.[0]?.stations?.length ?? 0;
+      const status =
+        done === 0
+          ? "not started"
+          : done < total
+          ? "in-progress"
+          : "complete";
 
       return {
         moduleId: mod.id,
         module: mod.name,
         image: mod.image,
-        stats: totalStations,
-        completed: userStations,
+        stats: total,
+        completed: done,
         status,
       };
     });
 
-    return modules;
+    return { modules, total: count };
   } catch (err) {
-    console.error("Error fetching modules with stats:", err);
-    return null;
+    console.error("Error in getModulePageMap:", err);
+    throw err;
   }
-} */
-
-export async function getModulePageMap(userId, page = 1, pageSize = 10) {
-  console.log("Fetching modules with stats for user:", userId);
-  const from = (page - 1) * pageSize;
-  const to = page * pageSize - 1;
-  const { data, error, count } = await supabase
-    .from("modules")
-    .select(
-      `
-        id,
-        name,
-        image,
-        stations!metadata_module_id(count),
-        attempts!left(stations)
-      `,
-      { count: "exact" }
-    )
-    .eq("attempts.user_id", userId)
-    .order("id", { ascending: true })
-    .range(from, to);
-
-  if (error) throw error;
-
-  const modules = data.map((mod) => {
-    const total = mod.stations?.[0]?.count ?? 0;
-    const done = mod.attempts?.[0]?.stations?.length ?? 0;
-    const status =
-      done === 0
-        ? "not started"
-        : done < total
-        ? "in-progress"
-        : "complete";
-
-    return {
-      moduleId: mod.id,
-      module: mod.name,
-      image: mod.image,
-      stats: total,
-      completed: done,
-      status,
-    };
-  });
-
-  return { modules, total: count };
 }
 
 
@@ -656,6 +618,21 @@ export async function getSubscription(userId: string) {
   return data?.subscription || null;
 }
 
+export async function getSubData(userId: string) {
+  if (!userId) throw new Error("No user ID provided");
+
+  const { data, error } = await supabase
+    .from("users")
+    .select("subscription")
+    .eq("id", userId)
+    .single();
+
+  if (error) throw error;
+
+  return data?.subscription ?? null;
+}
+
+
 export async function checkIfUserHasSubscription(userId: string) {
   if (!userId) {
     console.log("No user ID provided.");
@@ -781,4 +758,63 @@ export async function createMockStations(stationIds, mockId) {
 
   // Return the final payload object.
   return { stations, mockId };
+}
+
+export async function getDashboardData(userId: string) {
+  if (!userId) {
+    throw new Error("User ID is required");
+  }
+
+  try {
+    // Get user data
+    const { data: userData, error: userError } = await supabase
+      .from("users")
+      .select("*")
+      .eq("id", userId)
+      .single();
+
+    if (userError) throw userError;
+
+    // Get unique completed stations count
+    const { data: completedData, error: completedError } = await supabase
+      .from("completed_sessions")
+      .select("station")
+      .eq("user", userId);
+
+    if (completedError) throw completedError;
+
+    // Count unique stations
+    const uniqueCompletedStations = new Set(completedData.map(session => session.station)).size;
+
+    // Get total stations count
+    const { count: totalStations, error: stationsError } = await supabase
+      .from("stations")
+      .select("*", { count: "exact", head: true });
+
+    if (stationsError) throw stationsError;
+
+    // Get all completed sessions for the chart
+    const { data: recentSessions, error: sessionsError } = await supabase
+      .from("completed_sessions")
+      .select(`
+        *,
+        station_table:station (
+          station_name
+        )
+      `)
+      .eq("user", userId)
+      .order("created_at", { ascending: true });
+
+    if (sessionsError) throw sessionsError;
+
+    return {
+      userFields: userData,
+      completedStations: uniqueCompletedStations,
+      totalStations: totalStations || 0,
+      recentSessions: recentSessions || []
+    };
+  } catch (err) {
+    console.error("Error fetching dashboard data:", err);
+    throw err;
+  }
 }
