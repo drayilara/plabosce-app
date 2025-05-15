@@ -1,29 +1,33 @@
 import AuthAndOnboardingLayout from "@/layouts/AuthAndOnboardingLayout";
-import LoginWithMagicLink from "./LoginWithMargicLink";
 import LoginWithGoogle from "./LoginWithGoogle";
 import TermsAndPolicy from "@/components/shared/TermsAndPolicy";
 
-const Login = ({ register, fieldPopulated, errors, handleSubmit, handleClear, signInWithGoogle }) => {
+const Login = ({ signInWithGoogle }: { signInWithGoogle: () => void }) => {
   return (
     <AuthAndOnboardingLayout>
-      <section className="flex flex-col justify-between items-center h-full px-[24px] pt-[64px] pb-[16px]">
-        <div className="flex flex-col items-center justify-center gap-[100px]">
-          <LoginWithMagicLink
-            handleClear={handleClear}
-            register={register}
-            fieldPopulated={fieldPopulated}
-            errors={errors}
-            handleSubmit={handleSubmit}
-          />
-          {/* <span className=" justify-center items-center flex text-center text-[#9896b1] text-xs  leading-none my-3">
-            OR
-          </span> */}
-          <LoginWithGoogle signInWithGoogle={signInWithGoogle} />
+      <section className="min-h-screen flex flex-col items-center justify-center px-6 py-8 gap-24">
+        <div className="flex items-center justify-center gap-2">
+          <PlabosceLogo />
+          <p className="font-semibold">Plabosce<sup>®</sup></p>
         </div>
-        <TermsAndPolicy />
+
+        <LoginWithGoogle signInWithGoogle={signInWithGoogle} />
+
+        {/* <TermsAndPolicy /> */}
       </section>
     </AuthAndOnboardingLayout>
   );
 };
 
 export default Login;
+
+
+
+const PlabosceLogo = () => {
+  return <svg xmlns="http://www.w3.org/2000/svg" width="23" height="22" viewBox="0 0 23 22" fill="none">
+  <path d="M17.051 6.0038H13.4172V14.0479C13.4172 14.5092 13.2339 14.9516 12.9078 15.2778C12.5816 15.6039 12.1392 15.7872 11.6779 15.7872H9.22432V19.9179C9.22432 20.3792 9.40756 20.8216 9.73374 21.1478C10.0599 21.4739 10.5023 21.6572 10.9636 21.6572H14.1936C14.6549 21.6572 15.0973 21.4739 15.4235 21.1478C15.7497 20.8216 15.9329 20.3792 15.9329 19.9179V18.3029C15.9329 18.0064 16.0507 17.722 16.2604 17.5123C16.4701 17.3026 16.7545 17.1848 17.051 17.1848C18.5337 17.1848 19.9557 16.5958 21.0041 15.5474C22.0525 14.499 22.6415 13.077 22.6415 11.5943C22.6415 10.1116 22.0525 8.68964 21.0041 7.64122C19.9557 6.5928 18.5337 6.0038 17.051 6.0038Z" fill="#193AFF"/>
+  <path d="M10.9636 6.0038H13.4172V1.87305C13.4172 1.41177 13.2339 0.969376 12.9078 0.643201C12.5816 0.317025 12.1392 0.133781 11.6779 0.133781H8.44786C7.98658 0.133781 7.54419 0.317025 7.21801 0.643201C6.89184 0.969376 6.7086 1.41177 6.7086 1.87305V3.48808C6.7086 3.78462 6.5908 4.06901 6.38111 4.27869C6.17143 4.48838 5.88703 4.60618 5.5905 4.60618C4.1078 4.60618 2.68584 5.19518 1.63742 6.2436C0.588997 7.29202 0 8.71398 0 10.1967C0 11.6794 0.588997 13.1013 1.63742 14.1498C2.68584 15.1982 4.1078 15.7872 5.5905 15.7872H9.22432V7.74307C9.22432 7.28179 9.40756 6.8394 9.73374 6.51322C10.0599 6.18705 10.5023 6.0038 10.9636 6.0038Z" fill="#0627EE"/>
+  <path d="M13.4172 14.0479V6.0038H10.9636C10.5023 6.0038 10.0599 6.18705 9.73374 6.51322C9.40756 6.8394 9.22432 7.28179 9.22432 7.74307V15.7872H11.6779C12.1392 15.7872 12.5816 15.6039 12.9078 15.2778C13.2339 14.9516 13.4172 14.5092 13.4172 14.0479Z" fill="#0627EE"/>
+</svg>
+
+}

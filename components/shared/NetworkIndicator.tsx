@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { useNetworkStatus } from "@/context/NetworkContext";
 
-const EXCLUDE: string[] = ["/", "/auth/login"];
+const EXCLUDE: string[] = ["/", "/auth"];
 
 export default function NetworkNotifier() {
   const { offline, slow } = useNetworkStatus();

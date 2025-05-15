@@ -11,7 +11,7 @@ const Page = () => {
     <div className="h-screen flex flex-col items-center justify-center gap-2">
       <p>Dashborad</p>
       {user && <p>Welcome to beta {user?.email}</p>}
-      <Link href="/auth/login" className="text-blue-500">
+      <Link href="/auth" className="text-blue-500">
         {" "}
         - Step 1: Login here
       </Link>

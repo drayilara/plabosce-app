@@ -7,7 +7,7 @@ const CTA = () => {
         Plan, prepare and pass your PLAB2 exam
       </h3>
       <Link
-        href={"/auth/login"}
+        href={"/auth"}
         className="flex justify-center items-center px-8 py-4 bg-[#dafc08] text-[#0c0d00] font-bold rounded-[100px]"
       >
         Try Plabosce

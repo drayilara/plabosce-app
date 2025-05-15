@@ -40,7 +40,7 @@ const Hero = () => {
             and track your progress — all in one powerful simulator.
           </p>
           <button
-            onClick={() => router.push("/auth/login")}
+            onClick={() => router.push("/auth")}
             className="z-10 px-8 py-4 bg-[#dafc08] text-[#0c0d00] font-bold  leading-snug rounded-[100px]"
           >
             Get started

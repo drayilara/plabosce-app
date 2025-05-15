@@ -53,7 +53,7 @@ const PricingCard = ({ price, description, title }) => (
       </p>
     </div>
     <Link
-      href={"/auth/login"}
+      href={"/auth"}
       className="flex justify-center items-center mt-[64px] px-8 py-4 bg-white rounded-[100px] outline outline-1 outline-offset-[-1px] outline-[#eeeeee] w-full text-[#0c0d00] font-bold  leading-snug"
     >
       Continue
@@ -90,7 +90,7 @@ const RecommendedCard = () => (
         </p>
       </div>
       <Link
-        href={"/auth/login"}
+        href={"/auth"}
         className="flex justify-center items-center relative z-10 mt-[64px] px-8 py-4 rounded-[100px] bg-[#dafc08] w-full text-[#0c0d00] font-bold leading-snug"
       >
         Continue

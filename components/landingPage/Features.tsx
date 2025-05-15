@@ -68,7 +68,7 @@ const FeatureCard = ({ title, description, img }) => {
         </p>
         <div className="w-full">
           <button
-            onClick={() => router.push("/auth/login")}
+            onClick={() => router.push("/auth")}
             className="mx-auto px-8 py-4 bg-white rounded-[100px] outline outline-1 outline-offset-[-1px] outline-[#eeeeee] text-[#0c0d00]  font-bold  leading-snug w-[153px]"
           >
             Get started

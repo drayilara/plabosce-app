@@ -30,7 +30,7 @@ export const AuthProvider = ({ children }) => {
 
   const protectedRoutes = ["/modules", "/mocks", "/past-attempts", "/onboarding", "/results"];
   const adminRoutes     = ["/dashboard", "/settings"];
-  const publicPages     = ["/", "/auth/login"];
+  const publicPages     = ["/", "/auth"];
 
   /** Reads the session from localStorage.
    *  If the access token is expired Supabase will automatically
@@ -92,7 +92,7 @@ export const AuthProvider = ({ children }) => {
         }
 
         /* signed out – always go home */
-        if (event === "SIGNED_OUT") router.push("/auth/login");
+        if (event === "SIGNED_OUT") router.push("/auth");
       }
     );
 
@@ -137,7 +137,7 @@ export const AuthProvider = ({ children }) => {
     const isPublic    = publicPages.includes(path);
 
     if (!user && (isProtected || isAdmin))
-      return router.replace("/auth/login");
+      return router.replace("/auth");
 
     if (user && isPublic)
       return router.replace("/dashboard");
@@ -157,7 +157,7 @@ export const AuthProvider = ({ children }) => {
     await supabase.auth.signOut();
     setSession(null);
     setUser(null);
-    router.push("/auth/login");
+    router.push("/auth");
   } catch (err) {
     toast.error("Logout failed. Please try again.");
   }

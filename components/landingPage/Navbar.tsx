@@ -32,7 +32,7 @@ const Navbar = () => {
             ))}
           </div>
           <button
-            onClick={() => router.push("/auth/login")}
+            onClick={() => router.push("/auth")}
             className="w-[116px] px-[9.67px] py-[12.90px] bg-[#dafc08] rounded-[80.60px] flex justify-center items-center text-[#0c0d00] text-sm font-bold leading-tight"
           >
             Get started
@@ -84,7 +84,7 @@ const Navbar = () => {
               </a>
             ))}
             <button
-              onClick={() => router.push("/auth/login")}
+              onClick={() => router.push("/auth")}
               className="w-full px-[9.67px] py-[12.90px] bg-[#dafc08] rounded-[80.60px] flex justify-center items-center  text-sm font-bold leading-tight"
             >
               Get started
