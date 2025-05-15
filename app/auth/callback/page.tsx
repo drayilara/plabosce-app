@@ -6,6 +6,8 @@ import {supabase} from "@/lib/supabaseClient";
 import {toast} from "react-hot-toast";
 import FullPageLoading from "@/components/shared/FullPageLoading";
 
+export const dynamic = "force-dynamic"; 
+
 /* comment to push */
 export default function Verify() {
     const router = useRouter();
@@ -22,7 +24,8 @@ export default function Verify() {
           console.log("Push to the correct place...")
         } else {
           console.log({ error });
-          toast.error('Something went wrong, we could not verify your account');
+          const { toast } = await import("react-hot-toast");
+          toast.error("Something went wrong, we could not verify your account");
         }
       }
       handleMagicLinkAuth();
