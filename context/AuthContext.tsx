@@ -7,6 +7,7 @@ import {
   checkIfUserHasSubscription,
   createUserIfNew,
 } from "@/lib/db/prod";
+import { toast } from "react-hot-toast";
 
 type AuthCtx = {
   user: any;
