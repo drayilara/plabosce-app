@@ -6,6 +6,7 @@ import {supabase} from "@/lib/supabaseClient";
 import {toast} from "react-hot-toast";
 import FullPageLoading from "@/components/shared/FullPageLoading";
 
+/* comment to push */
 export default function Verify() {
     const router = useRouter();
 
