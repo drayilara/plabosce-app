@@ -6,6 +6,8 @@ import { createAssessmentPrompt } from "@/lib/prompts";
 import { GENERIC_ASS_CRITERIA, openaiJsonSchemaForAssOutput } from "@/lib/constants";
 import extractAssData from "@/lib/extractAssData";
 
+/* some change to trigger redeployment */
+
 const openai = new OpenAI();
 
 export const maxDuration = 300;
