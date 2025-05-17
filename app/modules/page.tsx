@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getModulePageMap } from "@/lib/db/prod";
@@ -9,6 +9,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import Modules from "@/components/modules/Modules";
 import FullPageLoading from "@/components/shared/FullPageLoading";
 import Button from "@/components/shared/Button";
+import { toast } from "react-hot-toast";
 
 const PAGE_SIZE = 5;
 
@@ -43,6 +44,8 @@ export default function ModulesPage() {
     initialPageParam: 1,
   });
 
+
+  console.log("Error fetching modules: ", isError);
   console.log("isLoading", isLoading);
   console.log("data", data);
 
@@ -84,16 +87,15 @@ export default function ModulesPage() {
     [router]
   );
 
+  useEffect(() => {
+    if (isError) toast.error("Unable to load modules");
+  }, [isError]);
+
+
   if (isLoading) {
     return <FullPageLoading text="Loading modules…" />;
   }
-  if (isError) {
-    return (
-      <div className="p-4 text-red-600">
-        Error loading modules.
-      </div>
-    );
-  }
+
 
   const nextButton = hasNextPage && (
     <div className="text-center my-4">

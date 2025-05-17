@@ -1,23 +1,19 @@
 "use client";
-import {useMemo} from "react";
+import { useMemo, useState, useEffect } from "react";
 import Dashboard from "@/components/dashboard/Dashboard";
 import ExamDateModal from "@/components/dashboard/ExamDateModal";
 import { useAuth } from "@/context/AuthContext";
 import { useNavContext } from "@/context/NavContext";
 import { getUserFields, updateUserField } from "@/lib/db/prod";
 import { AnimatePresence } from "framer-motion";
-import { useRouter } from "next/navigation";
-import { getAllCompletedStations } from "@/lib/db/prod";
-import { useState, useEffect } from "react";
+import {  getAllCompletedStations, getStationsCount } from "@/lib/db/prod";
 import transformSessionsToChartData from "@/lib/transformSessionsToChartData";
-import { getAllStations } from "@/lib/db/dev";
 import calculateTimeLeft from "@/lib/calculateTimeLeft";
-import Link from "next/link";
 import FullPageLoading from "@/components/shared/FullPageLoading";
+import {toast} from "react-hot-toast"
 
 const Page = () => {
   const { user } = useAuth();
-
   const {
     userFields,
     setUserFields,
@@ -37,85 +33,58 @@ const Page = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [showWhatsapp, setShowWhatsapp] = useState(false);
 
-
-  //fetching fields
   useEffect(() => {
-    const fetchUserFields = async () => {
-      if (!user?.id) return;
-      const fields = await getUserFields(user.id);
-      if (fields) {
+    if (!user?.id) return;
+
+    Promise.all([
+      getUserFields(user.id),
+      getAllCompletedStations(user.id),
+      getStationsCount(),
+    ])
+      .then(([fields, sessions, count]) => {
         setUserFields(fields);
-        setShowWhatsapp(fields.whatsapp === false);
-      }
-    };
+        setShowWhatsapp(fields?.whatsapp === false);
 
-    const fetchStations = async () => {
-      if (!user?.id) return;
+        const unique = new Set(sessions.map((s) => s.station));
+        setCompletedStations(unique.size);
+        setTotalStations(count);
 
-      const completed = await getAllCompletedStations(user.id);
-      const stations = await getAllStations();
-      // Extract unique station IDs from completed sessions
-      const uniqueCompletedStations = Array.from(
-        new Set(completed.map((session) => session.station))
-      );
-      setCompletedStations(uniqueCompletedStations.length);
-      setTotalStations(stations.length);
-    };
-
-    fetchUserFields();
-    fetchStations();
-  }, [user?.id, fieldUpdated]);
-
-  //function for coutdown timer
-
-  // check if today is examDate
+        setChartData(transformSessionsToChartData(sessions, mode));
+      })
+      .catch(() => {
+        console.error("Error fetching dashboard data: ", error);
+        toast.error("Error fetching dashboard data, please try again later.");
+      });
+  }, [user?.id, fieldUpdated, mode]);
 
   useEffect(() => {
     if (userFields?.exam_date) {
       const today = new Date().toISOString().split("T")[0];
-      const examDateFormatted = new Date(userFields?.exam_date)
+      const examDateFormatted = new Date(userFields.exam_date)
         .toISOString()
         .split("T")[0];
       setIsTodayExamDate(today === examDateFormatted);
     }
   }, [userFields?.exam_date]);
 
-  //calcute time left till exam date
-
   const targetDate = useMemo(() => {
-  const dateStr =
-    userFields?.exam_date ?? new Date().toISOString().split("T")[0];
-  return new Date(`${dateStr}T00:00:00`).getTime();
-}, [userFields?.exam_date]);
+    const dateStr =
+      userFields?.exam_date ?? new Date().toISOString().split("T")[0];
+    return new Date(`${dateStr}T00:00:00`).getTime();
+  }, [userFields?.exam_date]);
 
-/*   const targetDate = new Date(
-    `${
-      userFields?.exam_date || new Date().toISOString().split("T")[0]
-    }T00:00:00`
-  ).getTime(); */
-  
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(targetDate));
 
-  // 2. Create the interval only once per targetDate
-useEffect(() => {
-  const timer = setInterval(() => {
-    setTimeLeft(calculateTimeLeft(targetDate));
-  }, 1000);
-
-  return () => clearInterval(timer);
-}, [targetDate]);
-
-/*   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft(targetDate));
-    }, 1000);
-
-    return () => clearInterval(timer); // Cleanup on unmount
-  }, [targetDate]); */
+  useEffect(() => {
+    const timer = setInterval(
+      () => setTimeLeft(calculateTimeLeft(targetDate)),
+      1000
+    );
+    return () => clearInterval(timer);
+  }, [targetDate]);
 
   const handleSelect = (date) => {
-    if (!date) return "";
-
+    if (!date) return;
     const isoDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
       .toISOString()
       .split("T")[0];
@@ -123,48 +92,27 @@ useEffect(() => {
   };
 
   const closeDatePicker = async () => {
-    if (!selectedDate) {
-      console.log("No date selected.");
-      return;
-    }
-    setLoading(true);
-    try {
-      await updateUserField(user?.id, "exam_date", selectedDate);
-      setDisplay("dashboard");
-      setFieldUpdated(`Field updated to ${selectedDate}`);
-    } catch (error) {
-      console.error("A problem occurred:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  //chart
-  useEffect(() => {
-    const getChartData = async () => {
-      if (user) {
-        const response = await getAllCompletedStations(user.id);
-        const chartData = transformSessionsToChartData(response, mode);
-        setChartData(chartData);
-      }
-    };
-
-    getChartData();
-  }, [user]);
-
-  //Whatsapp
-  const joinChannel = async () => {
-    try {
-      await updateUserField(user?.id, "whatsapp", true);
-      setFieldUpdated(`Whatsapp true`);
-    } catch (error) {
-      console.error("A problem occurred:", error);
-    }
-  };
-
-  if (!user) {
-    return <FullPageLoading text="Loading..." />;
+  if (!selectedDate) return;
+  try {
+    await updateUserField(user?.id, "exam_date", selectedDate);
+    setDisplay("dashboard");
+    setFieldUpdated(`exam_date ${selectedDate}`);
+  } catch (err) {
+    console.error("Error saving exam date: ", err);
+    toast.error("Couldn't save exam date, please try again.");
   }
+};
+
+  const joinChannel = async () => {
+  try {
+    await updateUserField(user?.id, "whatsapp", true);
+    setFieldUpdated("whatsapp true");
+  } catch (err) {
+    console.error("error confirming this user joined whatsapp: ", err);
+  }
+};
+
+  if (!user) return <FullPageLoading text="Loading..." />;
 
   return (
     <>

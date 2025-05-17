@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { getStationMap, checkIfUserHasSubscription } from "@/lib/db/prod";
+import { getStationMap, checkIfUserHasSubscription, getSubscription, getStationById, getUserCompletedSessions } from "@/lib/db/prod";
 import useWebRTCSession from "@/hooks/useWebRTCSession";
-import { getStationById, getUserCompletedSessions } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
 import { AnimatePresence } from "framer-motion";
 import ImageModal from "@/components/stations/ImageModal";
@@ -18,6 +17,7 @@ import getAssessment from "@/lib/getAssessment";
 import getDeduplicatedConversation from  "@/lib/getDeduplicatedConversation"
 import {FREE_STATION_COUNT} from "@/lib/constants"
 import FullPageLoading from "@/components/shared/FullPageLoading"
+import { toast } from "react-hot-toast";
 
 
 const Page = () => {
@@ -46,25 +46,29 @@ const Page = () => {
   const params = useParams();
   const { id: module, station } = params;
 
+  const handleStop = async () => {
+  if (!isSessionActive) return;
 
-    const handleStop = async () => {
-    if (isSessionActive) {
-      setLoadingResult(true)
-      stopSession();
-      const {id: sessionId} = await getAssessment({
-        station,
-        module,
-        user: user.id,
-        time: displayTime,
-        timeSpent,
-        conversation: getDeduplicatedConversation(conversation),
-      });
+  try {
+    stopSession();
+    setLoadingResult(true);
 
-      console.log("sessionId", sessionId)
-      
-      router.push(`/results/${sessionId}?isMockStation=false`);
-    }
-  };
+    const { id: sessionId } = await getAssessment({
+      station,
+      module,
+      user: user.id,
+      time: displayTime,
+      timeSpent,
+      conversation: getDeduplicatedConversation(conversation),
+    });
+
+    router.push(`/results/${sessionId}?isMockStation=false`);
+  } catch (err) {
+    console.error("Error loading results: ", err);
+    toast.error("There was an error loading your result.");
+  }
+};
+
 
   const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent, expired } = useCountdownTimer(
     map?.time,
@@ -99,10 +103,15 @@ const Page = () => {
     if (!user || !module || !station) return;
 
     const getMap = async () => {
-      const stationData = await getStationMap(station, user.id);
-      const stationInfo = await getStationById(station);
-      setSessionInfoForStation(stationInfo);
-      setMap(stationData);
+      try{
+        const stationData = await getStationMap(station, user.id);
+        const stationInfo = await getStationById(station);
+        setSessionInfoForStation(stationInfo);
+        setMap(stationData);
+      }catch(err) {
+        console.error("Error fetching station: ", err);
+        toast.error("There was an error loading your station.");
+      }
     };
 
     getMap();
@@ -157,8 +166,9 @@ const Page = () => {
     if (!user) return;
     const userCompletedSessions = await getUserCompletedSessions(user.id);
     console.log("userCompletedSessions", userCompletedSessions);
-    const isSubbed = checkIfUserHasSubscription(user.id)
-    if (userCompletedSessions.length > FREE_STATION_COUNT && !isSubbed) {
+    const sub = await getSubscription(user.id)
+    console.log("sub", sub);
+    if (userCompletedSessions.length > FREE_STATION_COUNT && sub?.status != "paid") {
       router.push("/paywall?guard=exceeded-station-limit");
     }
   }
@@ -168,15 +178,12 @@ const Page = () => {
 
 
   if (!map) {
-    return <FullPageLoading text="We are getting some information..." />;
+    return <FullPageLoading text="We are loading your station..." />;
   }
-
-
 
   if(loadingResult) {
     return <FullPageLoading text="We are loading your result..."/> 
   }
-
 
   return (
     <>

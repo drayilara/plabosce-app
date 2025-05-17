@@ -48,7 +48,7 @@ const Dashboard = ({
           </div>
 
           <h2 className=" text-[#0c0d00] text-[26px] font-bold break-all">
-            Hello {displayName},
+            Hello Dr. {displayName},
           </h2>
         </div>
       </div>
@@ -63,16 +63,13 @@ const Dashboard = ({
             weeklyGoal={field?.weekly_practice_target?.title}
             emoji={field?.weekly_practice_target?.emoji}
           /> */}
-        <div className="max-w-[700px] mx-auto bg-white w-full rounded-2xl overflow-hidden p-3 flex flex-col">
-          <span className=" text-center  text-[#767676] text-[10px] font-medium  leading-[14px] mb-1">
-            Your Performance
-          </span>
+        <div className="max-w-[700px] mx-auto bg-white w-full rounded-2xl overflow-hidden p-3 pb-6 flex flex-col">
           <span className=" text-center  text-[#0c0d00] text-xs font-bold leading-none mb-8">
-            This Week
+            Your performance history
           </span>
           {mode === "week" && <PerformanceChart data={chartData} />}
           {mode === "month" && <PerformanceChart data={chartData} />}
-          <ChartToggle active={mode} setActive={setMode} />
+          {/* <ChartToggle active={mode} setActive={setMode} /> */}
         </div>
         <CompletedStation
           completedStations={completedStations}

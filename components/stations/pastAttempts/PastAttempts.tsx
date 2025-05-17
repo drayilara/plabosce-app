@@ -39,7 +39,7 @@ const PastAttempts = ({
         <div className="mt-6 max-w-[700px] mx-auto">
           {mode === "week" && <PerformanceChart data={chartData} />}
           {mode === "month" && <PerformanceChart data={chartData} />}
-          <ChartToggle active={mode} setActive={setMode} />
+          {/* <ChartToggle active={mode} setActive={setMode} /> */}
         </div>
       </div>
 

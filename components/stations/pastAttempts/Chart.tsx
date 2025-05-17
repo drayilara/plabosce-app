@@ -14,31 +14,28 @@ const PerformanceChart = ({ data }) => {
   return (
     <ResponsiveContainer width="100%" height={200}>
       <AreaChart data={data}>
-        {/* Grid Background */}
         <CartesianGrid strokeDasharray="3 3" stroke="#eeeeee" />
-
-        {/* Custom Tooltip */}
-        <Tooltip content={(props) => <CustomTooltip {...props} />} />
-
-        {/* Define Gradient */}
-        <defs>
-          <linearGradient id="lineGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="30%" stopColor="#0627ee" stopOpacity={0.2} />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-
-        {/* Gradient-Filled Area */}
-        <Area
-          type="monotone"
-          dataKey="score"
-          stroke="#0627ee"
-          strokeWidth={2}
-          fill="url(#lineGradient)"
-          fillOpacity={1}
-          //   dot={{ r: 1, fill: "#0627ee" }}
-        />
-      </AreaChart>
+          <XAxis dataKey="date" hide />                                 {/* keep x-value */}
+            <Tooltip
+              labelFormatter={(value: number | string) =>
+                value === 0 || value === "Today" ? "Today" : `${value}`
+              }
+            />
+              <defs>
+                <linearGradient id="lineGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="30%" stopColor="#0627ee" stopOpacity={0.2} />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <Area
+                type="monotone"
+                dataKey="score"
+                stroke="#0627ee"
+                strokeWidth={2}
+                fill="url(#lineGradient)"
+                activeDot={{ r: 4, stroke: "#0627ee", fill: "#fff", strokeWidth: 2 }}
+              />
+          </AreaChart>
     </ResponsiveContainer>
   );
 };

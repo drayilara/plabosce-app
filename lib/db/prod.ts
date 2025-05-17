@@ -5,17 +5,19 @@ export async function updateUserField(
   fieldName: string,
   newValue: any
 ) {
-  const { data, error } = await supabase
-    .from("users")
-    .update({ [fieldName]: newValue })
-    .eq("id", userId);
+  try {
+    const { data, error } = await supabase
+      .from("users")
+      .update({ [fieldName]: newValue })
+      .eq("id", userId);
 
-  if (error) {
-    console.log("Error updating user field:", error);
-    return null;
+    if (error) throw error;
+    return data;
+  } catch (err) {
+    throw err;
   }
-  return data;
 }
+
 
 export async function getUserFields(userId: string) {
   const { data, error } = await supabase
@@ -32,106 +34,51 @@ export async function getUserFields(userId: string) {
   return data;
 }
 
-/* export async function getModulePageMap(userId) {
+export async function getModulePageMap(userId, page = 1, pageSize = 5) {
   try {
-    const { data, error } = await supabase
+    const from = (page - 1) * pageSize;
+    const to = page * pageSize - 1;
+
+    const { data, error, count } = await supabase
       .from("modules")
       .select(
         `
-        id,
-        name,
-        image,
-        stations!metadata_module_id(count),
-        attempts!left(
-          stations
-        )
-      `
+          id,
+          name,
+          image,
+          stations!metadata_module_id(count),
+          attempts!left(stations)
+        `,
+        { count: "exact" }
       )
-      // Filter attempts for the specified user
       .eq("attempts.user_id", userId)
-      // Sort modules by ID for a stable order
-      .order("id", { ascending: true });
+      .order("id", { ascending: true })
+      .range(from, to);
 
     if (error) throw error;
 
-    console.log({data})
-
-    // 3) Transform each module into your desired object shape
     const modules = data.map((mod) => {
-      // Total number of stations for this module
-      const totalStations = mod.stations?.[0]?.count ?? 0;
-      // How many stations this user has completed (from attempts table)
-      const userStations = mod.attempts?.[0]?.stations?.length ?? 0;
-
-      // 4) Determine status
-      let status = "not started";
-      if (userStations > 0 && userStations < totalStations) {
-        status = "in-Progress";
-      } else if (userStations === totalStations && totalStations > 0) {
-        status = "complete";
-      }
+      const total = mod.stations?.[0]?.count ?? 0;
+      const done = mod.attempts?.[0]?.stations?.length ?? 0;
+      const status =
+        done === 0 ? "not started" : done < total ? "in-progress" : "complete";
 
       return {
         moduleId: mod.id,
         module: mod.name,
         image: mod.image,
-        stats: totalStations,
-        completed: userStations,
+        stats: total,
+        completed: done,
         status,
       };
     });
 
-    return modules;
+    return { modules, total: count };
   } catch (err) {
-    console.error("Error fetching modules with stats:", err);
-    return null;
+    throw err;
   }
-} */
-
-export async function getModulePageMap(userId, page = 1, pageSize = 10) {
-  console.log("Fetching modules with stats for user:", userId);
-  const from = (page - 1) * pageSize;
-  const to = page * pageSize - 1;
-  const { data, error, count } = await supabase
-    .from("modules")
-    .select(
-      `
-        id,
-        name,
-        image,
-        stations!metadata_module_id(count),
-        attempts!left(stations)
-      `,
-      { count: "exact" }
-    )
-    .eq("attempts.user_id", userId)
-    .order("id", { ascending: true })
-    .range(from, to);
-
-  if (error) throw error;
-
-  const modules = data.map((mod) => {
-    const total = mod.stations?.[0]?.count ?? 0;
-    const done = mod.attempts?.[0]?.stations?.length ?? 0;
-    const status =
-      done === 0
-        ? "not started"
-        : done < total
-        ? "in-progress"
-        : "complete";
-
-    return {
-      moduleId: mod.id,
-      module: mod.name,
-      image: mod.image,
-      stats: total,
-      completed: done,
-      status,
-    };
-  });
-
-  return { modules, total: count };
 }
+
 
 
 export async function getStationsMap(moduleId, userId) {
@@ -779,6 +726,15 @@ export async function createMockStations(stationIds, mockId) {
     position: index + 1,
   }));
 
-  // Return the final payload object.
+  // Return the final payload object
   return { stations, mockId };
+}
+
+export async function getStationsCount() {
+  const { count, error } = await supabase
+    .from("stations")
+    .select("id", { count: "exact", head: true });
+
+  if (error) throw error;
+  return count ?? 0;
 }

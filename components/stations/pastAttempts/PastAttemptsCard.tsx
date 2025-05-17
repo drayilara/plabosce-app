@@ -45,7 +45,7 @@ const PastAttemptsCard = ({ station, handleNavigate }) => {
                 <span className=" text-[10px]  leading-[14px]">/12</span>
               </div>
               <div className="w-[3px] h-[3px] bg-[#767676] rounded-full" />
-              <span className="    leading-none">{station.date}</span>
+              <span className="leading-none">{station.date}</span>
             </div>
           </div>
         </div>
