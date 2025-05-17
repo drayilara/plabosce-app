@@ -9,7 +9,6 @@ import transformSessionsToAttempts from "@/lib/transformSessionsToAttempts";
 import transformSessionsToChartData from "@/lib/transformSessionsToChartData";
 
 const page = () => {
-  const [mode, setMode] = useState("week");
   const [response, setResponse] = useState([]);
   const [attempts, setAttempts] = useState([]);
   const [chartData, setChartData] = useState([]);
@@ -22,7 +21,7 @@ const page = () => {
       if (user && station) {
         const response = await getCompletedSessionsForStation(user.id, station);
         setResponse(response);
-        const chartData = transformSessionsToChartData(response, mode);
+        const chartData = transformSessionsToChartData(response);
         const formatted = transformSessionsToAttempts(response);
         setAttempts(formatted);
         setChartData(chartData);
@@ -31,13 +30,6 @@ const page = () => {
 
     getAttempts();
   }, [user, station]);
-
-  useEffect(() => {
-    const chartData = transformSessionsToChartData(response, mode);
-    setChartData(chartData);
-  }, [mode]);
-
-
 
   const handleNavigateBack = () => {
     router.back();
@@ -49,8 +41,6 @@ const page = () => {
     <PastAttempts
       attempts={attempts}
       chartData={chartData}
-      mode={mode}
-      setMode={setMode}
       handleNavigateBack={handleNavigateBack}
       handleNavigateToResult={handleNavigateToResult}
     />

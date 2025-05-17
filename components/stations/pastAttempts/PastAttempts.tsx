@@ -7,8 +7,6 @@ const PastAttempts = ({
   handleNavigateBack,
   attempts,
   chartData,
-  mode,
-  setMode,
   handleNavigateToResult,
 }) => {
   console.log(attempts);
@@ -37,9 +35,7 @@ const PastAttempts = ({
         </div>
         {/*charts */}
         <div className="mt-6 max-w-[700px] mx-auto">
-          {mode === "week" && <PerformanceChart data={chartData} />}
-          {mode === "month" && <PerformanceChart data={chartData} />}
-          {/* <ChartToggle active={mode} setActive={setMode} /> */}
+            <PerformanceChart data={chartData} />
         </div>
       </div>
 

@@ -14,7 +14,6 @@ export const config = {
 };
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-console.log(webhookSecret);
 
 export async function POST(request: Request) {
   console.log("webhook");

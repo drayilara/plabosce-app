@@ -27,7 +27,6 @@ const Page = () => {
 
   const [fieldUpdated, setFieldUpdated] = useState("");
   const [display, setDisplay] = useState("dashboard");
-  const [mode, setMode] = useState("week");
   const [isTodayExamDate, setIsTodayExamDate] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
@@ -49,13 +48,13 @@ const Page = () => {
         setCompletedStations(unique.size);
         setTotalStations(count);
 
-        setChartData(transformSessionsToChartData(sessions, mode));
+        setChartData(transformSessionsToChartData(sessions));
       })
-      .catch(() => {
+      .catch((error) => {
         console.error("Error fetching dashboard data: ", error);
         toast.error("Error fetching dashboard data, please try again later.");
       });
-  }, [user?.id, fieldUpdated, mode]);
+  }, [user?.id, fieldUpdated]);
 
   useEffect(() => {
     if (userFields?.exam_date) {
@@ -124,8 +123,6 @@ const Page = () => {
           openDateModal={() => setDisplay("date-modal")}
           isTodayExamDate={isTodayExamDate}
           chartData={chartData}
-          mode={mode}
-          setMode={setMode}
           completedStations={completedStations}
           totalStations={totalStations}
           closeWhatsapp={() => setShowWhatsapp(false)}

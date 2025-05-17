@@ -15,8 +15,6 @@ const Dashboard = ({
   openDateModal,
   isTodayExamDate,
   chartData,
-  mode,
-  setMode,
   completedStations,
   totalStations,
   closeWhatsapp,
@@ -67,9 +65,7 @@ const Dashboard = ({
           <span className=" text-center  text-[#0c0d00] text-xs font-bold leading-none mb-8">
             Your performance history
           </span>
-          {mode === "week" && <PerformanceChart data={chartData} />}
-          {mode === "month" && <PerformanceChart data={chartData} />}
-          {/* <ChartToggle active={mode} setActive={setMode} /> */}
+          <PerformanceChart data={chartData} />
         </div>
         <CompletedStation
           completedStations={completedStations}
