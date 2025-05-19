@@ -16,6 +16,8 @@ import {simulationPrompt} from "@/lib/prompts";
 export const runtime = "nodejs";
 export const revalidate = 0;
 
+const agentName = `SIMULATION_AGENT`;
+
 const API_KEY = process.env.LIVEKIT_API_KEY;
 const API_SECRET = process.env.LIVEKIT_API_SECRET;
 const LIVEKIT_URL = process.env.LIVEKIT_URL;
@@ -33,6 +35,8 @@ export async function POST(request: NextRequest, response: NextResponse) {
     const stationInformation = await request.json();
 
     const { script, ideas, concerns, expectations, keyInfo, relevantKnowledge, diagnosis, email } = stationInformation;
+
+    console.log("stationInformation: ", stationInformation);
 
      const { object } = await generateObject({
        model: openai("gpt-4o-mini"),
@@ -58,6 +62,8 @@ export async function POST(request: NextRequest, response: NextResponse) {
      });
     
     const { voice, style } = object;
+
+    console.log("voice stuff: ", object);
     
     const instructions = simulationPrompt(
       {
@@ -86,8 +92,6 @@ export async function POST(request: NextRequest, response: NextResponse) {
     const participantIdentity = email;
       
     const roomName = `room_${nanoid(10)}`;
-      
-    const agentName = `agent_${nanoid(10)}`;
 
     const participantToken = await createParticipantToken(
       { identity: participantIdentity },
