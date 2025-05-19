@@ -7,6 +7,11 @@ import {
 import { AgentDispatchClient } from "livekit-server-sdk";
 import { NextResponse } from "next/server";
 import { nanoid } from "nanoid";
+import { generateObject } from "ai";
+import { openai } from "@ai-sdk/openai";
+import { getVoiceStyle } from "@/lib/prompts";
+import { z } from "zod";
+import {simulationPrompt} from "@/lib/prompts";
 
 export const runtime = "nodejs";
 export const revalidate = 0;
@@ -25,16 +30,47 @@ export type ConnectionDetails = {
 
 export async function POST(request: NextRequest, response: NextResponse) {
   try {
-    const body = await request.json();
-    const { instructions, email } = body;
+    const stationInformation = await request.json();
 
-    /* generate vocice style and name here */
+    const { script, ideas, concerns, expectations, keyInfo, relevantKnowledge, diagnosis, email } = stationInformation;
 
-    if (!instructions) {
-      return new NextResponse("Missing 'instructions' in request body", {
-        status: 400,
-      });
-    }
+     const { object } = await generateObject({
+       model: openai("gpt-4o-mini"),
+       prompt: getVoiceStyle({
+         script,
+         ideas,
+         concerns,
+         expectations,
+       }),
+       schema: z.object({
+         style: z.string(),
+         sex: z.string(),
+         voice: z.enum([
+           "alloy",
+           "ash",
+           "ballad",
+           "coral",
+           "echo",
+           "sage",
+           "shimmer",
+         ]),
+       }),
+     });
+    
+    const { voice, style } = object;
+    
+    const instructions = simulationPrompt(
+      {
+        script,
+        ideas,
+        concerns,
+        expectations,
+        keyInfo,
+        relevantKnowledge,
+        diagnosis,
+      },
+      style
+    );
 
     // Validate environment variables
     if (!process.env.LIVEKIT_URL) {
@@ -47,26 +83,22 @@ export async function POST(request: NextRequest, response: NextResponse) {
       throw new Error("LIVEKIT_API_SECRET is not defined");
     }
 
-    // Generate random identifiers
     const participantIdentity = email;
       
     const roomName = `room_${nanoid(10)}`;
       
     const agentName = `agent_${nanoid(10)}`;
 
-    // Create a participant token for LiveKit
     const participantToken = await createParticipantToken(
       { identity: participantIdentity },
       roomName
     );
 
-    // Dispatch the agent with the provided instructions
     await createExplicitDispatch(roomName, agentName, {
       instructions,
-      voice: "alloy",
+      voice,
     });
 
-    // Prepare the connection details to return
     const data = {
       serverUrl: process.env.LIVEKIT_URL,
       roomName,
@@ -74,7 +106,6 @@ export async function POST(request: NextRequest, response: NextResponse) {
       participantName: participantIdentity,
     };
 
-    // Ensure this response is never cached
     const headers = new Headers({
       "Cache-Control": "no-store",
     });
@@ -86,6 +117,8 @@ export async function POST(request: NextRequest, response: NextResponse) {
     return new NextResponse(message, { status: 500 });
   }
 }
+
+
 
 function createParticipantToken(
   userInfo: AccessTokenOptions,
