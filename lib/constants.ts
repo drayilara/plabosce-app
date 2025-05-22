@@ -5,6 +5,39 @@ export const REALTIME_BASE_URL = "https://api.openai.com/v1/realtime"
 export const REALTIME_MODEL = "gpt-4o-mini-realtime-preview-2024-12-17";
 
 
+export const defaultSessionObj = {
+      id: "",
+      name: "",
+      script: "",
+      ideas: "",
+      concerns: "",
+      expectations: "",
+      keyInfo: "",
+      diagnosis: "",
+      relevantKnowledge: "",
+      email: "",
+    }
+  
+export interface StationInformation {
+  id: string;
+  name: string;
+  script: string;
+  ideas: string;
+  concerns: string;
+  expectations: string;
+  keyInfo: string;
+  diagnosis: string;
+  relevantKnowledge: string;
+  email: string;
+}
+
+export function onDeviceFailure(error: Error) {
+  console.error(error);
+  toast.error(
+    "Error acquiring camera or microphone permissions. Please make sure you grant the necessary permissions in your browser and reload the tab"
+  );
+}
+
 export const ASS_OUTPUT_SCHEMA = z
   .object({
     domains: z.array(

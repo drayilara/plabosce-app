@@ -1,11 +1,9 @@
-import useCombinedTranscriptions from "@/hooks/useCombinedTranscriptions";
-import * as React from "react";
+import React from "react";
 
-export default function TranscriptionView() {
-  const combinedTranscriptions = useCombinedTranscriptions();
+
+export default function TranscriptionView({ combinedTranscriptions }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
 
-  // scroll to bottom when new transcription is added
   React.useEffect(() => {
     if (containerRef.current) {
       containerRef.current.scrollTop = containerRef.current.scrollHeight;
@@ -13,30 +11,23 @@ export default function TranscriptionView() {
   }, [combinedTranscriptions]);
 
   return (
-    <div className="relative h-[200px] w-[512px] max-w-[90vw] mx-auto">
-      {/* Fade-out gradient mask */}
-      <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[var(--lk-bg)] to-transparent z-10 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-[var(--lk-bg)] to-transparent z-10 pointer-events-none" />
-
-      {/* Scrollable content */}
+    <div className="p-6">
+      <h3 className="text-lg font-medium mb-4">Session Transcripts</h3>
       <div
         ref={containerRef}
-        className="h-full flex flex-col gap-2 overflow-y-auto px-4 py-8"
+        className="h-[300px] max-h-[300px] overflow-y-auto space-y-3 text-sm"
       >
-        {combinedTranscriptions.map((segment) => (
-          <div
-            id={segment.id}
-            key={segment.id}
-            className={
-              segment.role === "assistant"
-                ? "p-2 self-start fit-content"
-                : "bg-gray-800 rounded-md p-2 self-end fit-content"
-            }
-          >
-            {segment.text}
-          </div>
-        ))}
+        {combinedTranscriptions.map((segment) => {
+          const who = segment.role === "assistant" ? "Patient" : "You";
+          return (
+            <div key={segment.id} className="pb-2 border-b border-gray-100">
+              <p className="font-medium">{who}:</p>
+              <p className="text-gray-600">{segment.text}</p>
+            </div>
+          );
+        })}
       </div>
     </div>
+
   );
 }

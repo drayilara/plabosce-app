@@ -60,12 +60,6 @@ const Station = ({
             </span>
           </div>
           <div></div>
-          {/* <div
-            onClick={handlePastAttempts}
-            className="cursor-pointer w-9 h-9 rounded-full border border-[#EFEFEF] flex items-center justify-center"
-          >
-            <img src="/assets/History.png" />
-          </div> */}
         </nav>
       </div>
 

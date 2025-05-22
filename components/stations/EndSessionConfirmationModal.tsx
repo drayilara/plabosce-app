@@ -23,10 +23,10 @@ const EndSessionConfirmationModal = ({
       <div className="w-full max-w-3xl">
         <div className=" flex flex-col justify-start items-center gap-6">
           <h3 className="relative text-center justify-start text-[#0c0d00] text-[26px] font-bold ">
-            End session?
+            End session
           </h3>
           <div className="relative text-center justify-start text-[#767676] text-sm font-medium  leading-tight">
-            Make sure you’re completely done before ending the session.
+            Your microphone is on mute and time is temporarily paused. They resume automatically when you click on "resume station".
           </div>
         </div>
 

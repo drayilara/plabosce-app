@@ -21,6 +21,8 @@ export const AuthProvider = ({ children }) => {
     "/past-attempts",
     "/onboarding",
     "/results",
+    "/new-station",
+    "/studio"
   ];
 
   const adminRoutes = ["/dashboard", "/settings"];

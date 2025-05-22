@@ -14,10 +14,10 @@ export default function useCombinedTranscriptions() {
   const combinedTranscriptions = useMemo(() => {
     return [
       ...agentTranscriptions.map((val) => {
-        return { ...val, role: "assistant" };
+        return { ...val, role: "patient" };
       }),
       ...userTranscriptions.map((val) => {
-        return { ...val, role: "user" };
+        return { ...val, role: "doctor" };
       }),
     ].sort((a, b) => a.firstReceivedTime - b.firstReceivedTime);
   }, [agentTranscriptions, userTranscriptions]);

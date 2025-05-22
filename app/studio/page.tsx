@@ -14,6 +14,7 @@ import {
   useVoiceAssistant,
 } from "@livekit/components-react";
 import { AnimatePresence, motion } from "framer-motion";
+import "@livekit/components-styles"; /* this is required in this file */
 import { Room, RoomEvent } from "livekit-client";
 import { useCallback, useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -136,7 +137,7 @@ export default function Page() {
       className="h-full grid content-center bg-[var(--lk-bg)]"
     >
       <RoomContext.Provider value={room}>
-        <div className="lk-room-container max-w-[1024px] w-[90vw] mx-auto max-h-[90vh]">
+        <div className="lk-room-container min-h-[500px] max-w-[1024px] w-[90vw] mx-auto max-h-[90vh]">
           <SimpleVoiceAssistant
             onConnectButtonClicked={onConnectButtonClicked}
           />
@@ -147,7 +148,7 @@ export default function Page() {
 }
 
 function SimpleVoiceAssistant(props: { onConnectButtonClicked: () => void }) {
-  const { state: agentState } = useVoiceAssistant();
+  const { state: agentState, audioTrack } = useVoiceAssistant();
   console.log("agentState: ", agentState);
 
   return (
@@ -191,7 +192,6 @@ function SimpleVoiceAssistant(props: { onConnectButtonClicked: () => void }) {
               />
             </div>
             <RoomAudioRenderer />
-            <NoAgentNotification state={agentState} />
           </motion.div>
         )}
       </AnimatePresence>
