@@ -1,112 +1,110 @@
 "use client";
 
-import Station from "@/components/stations/Station";
+import "@livekit/components-styles";
+import LivekitPoweredStation from "@/components/stations/LivekitPoweredStation";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { getStationMap, checkIfUserHasSubscription, getSubscription, getStationById, getUserCompletedSessions } from "@/lib/db/prod";
-import useWebRTCSession from "@/hooks/useWebRTCSession";
+import { getStationMap, getSubscription, getStationById, getUserCompletedSessions } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
 import { AnimatePresence } from "framer-motion";
 import ImageModal from "@/components/stations/ImageModal";
 import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirmationModal";
 import LabModal from "@/components/stations/LabModal";
-import useMicrophone from "@/hooks/useMic";
 import getAssessment from "@/lib/getAssessment";
-import getDeduplicatedConversation from  "@/lib/getDeduplicatedConversation"
-import {FREE_STATION_COUNT} from "@/lib/constants"
+import {FREE_STATION_COUNT, StationInformation, defaultSessionObj, onDeviceFailure} from "@/lib/constants"
 import FullPageLoading from "@/components/shared/FullPageLoading"
+import { useMutation } from "@tanstack/react-query";
+import type { ConnectionDetails } from "@/app/api/agent-token/route";
 import { toast } from "react-hot-toast";
+import { RoomEvent, Track } from "livekit-client";
+import {
+  RoomAudioRenderer,
+  useVoiceAssistant,
+  useRoomContext,
+  useMediaDeviceSelect,
+  useLocalParticipant,
+  useTracks
+} from "@livekit/components-react";
+import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
+import useMicAccess from "@/hooks/useMicAccess";
+import useCombinedTranscriptions from "@/hooks/useCombinedTranscriptions";
+import transformTranscript from "@/lib/transformTranscript";
 
 
-const Page = () => {
-  const [showFindings, setShowFindings] = useState(false);
-  const [map, setMap] = useState(null);
-  const [sessionInfoForStation, setSessionInfoForStation] = useState(null);
-  const { muteMic, unmuteMic, isMuted } = useMicrophone();
-  const [loadingResult, setLoadingResult] = useState(false);
+export default function StationPage() {
+   const params = useParams();
+  const [activeTab, setActiveTab] = useState<'instructions' | 'patient' | 'transcripts'>('instructions');
+  const { micPermissionState, requestAccess } = useMicAccess();
+  const { state: agentState, audioTrack } = useVoiceAssistant();
+  const combinedTranscriptions = useCombinedTranscriptions();
+  const [showMicOptions, setShowMicOptions] = useState(false)
+  const [mute, setMute] = useState(false);
+  const [inConversation, setInConversation] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const room = useRoomContext();
+  const { user } = useAuth();
   const [view, setView] = useState("station");
-
-  const {
-    stationState,
-    setStationState,
-    conversation,
-    isSessionActive,
-    startSession,
-    stopSession,
-    micPermissionState,
-    requestMicrophoneAccess,
-    micError,
-    handlePushToTalk,
-  } = useWebRTCSession();
-
+  const [session, setSession] = useState<StationInformation>(defaultSessionObj);
+  const [map, setMap] = useState<any>(null);
+  const [loadingResult, setLoadingResult] = useState(false);
   const router = useRouter();
-  const { user, session } = useAuth();
-  const params = useParams();
   const { id: module, station } = params;
 
-  const handleStop = async () => {
-  if (!isSessionActive) return;
+  const { microphoneTrack, localParticipant } = useLocalParticipant();
 
-  try {
-    stopSession();
-    setLoadingResult(true);
+  const trackReferences = useTracks([Track.Source.Microphone]);
 
-    const { id: sessionId } = await getAssessment({
-      station,
-      module,
-      user: user.id,
-      time: displayTime,
-      timeSpent,
-      conversation: getDeduplicatedConversation(conversation),
-    });
-
-    router.push(`/results/${sessionId}?isMockStation=false`);
-  } catch (err) {
-    console.error("Error loading results: ", err);
-    toast.error("There was an error loading your result.");
-  }
-};
-
+  const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({
+    kind: "audioinput",
+  });
 
   const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent, expired } = useCountdownTimer(
     map?.time,
-    isSessionActive,
+    inConversation,
   );
 
-  const displayTime = `${String(minutes).padStart(2, "0")}:${String(
-    seconds
-  ).padStart(2, "0")}`;
+  const displayTime = `${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 
-  async function handleStart() {
-    if (micPermissionState !== "granted") {
-      return;
-    }
-    if (!isSessionActive) startSession(sessionInfoForStation);
-  }
+    const isMuted = microphoneTrack?.isMuted ?? false;
 
-
-
-  const openFindings = () => {
-    setShowFindings((prev) => !prev);
+    const handleImageFindings = () => {
+        setView("image");
   };
 
-  useEffect(() => {
-    if(expired) {
-      handleStop();
+    const handlePhysicalFindings = () => {
+        setView("physical");
+    };
+
+    const handleLabFindings = () => {
+        setView("lab");
+    };
+
+    const closeModal = () => {
+        setView("station");
+    };
+
+  const handleToggleMute = () => {
+    if (microphoneTrack) {
+      if (isMuted) {
+        /* @ts-ignore */
+        microphoneTrack.track.unmute();
+      } else {
+        /* @ts-ignore */
+        microphoneTrack.track.mute();
+      }
     }
-  }, [expired])
+  };
 
-
-  useEffect(() => {
-    if (!user || !module || !station) return;
+     useEffect(() => {
+    if (!user || !station) return;
 
     const getMap = async () => {
       try{
         const stationData = await getStationMap(station, user.id);
         const stationInfo = await getStationById(station);
-        setSessionInfoForStation(stationInfo);
+        setSession({...stationInfo, email: user.email});
         setMap(stationData);
       }catch(err) {
         console.error("Error fetching station: ", err);
@@ -115,100 +113,188 @@ const Page = () => {
     };
 
     getMap();
-  }, [user, module, station]);
+  }, [user, station]);
+  
+  const { mutateAsync } = useMutation({
+    mutationFn: (data) =>
+      fetch("/api/agent-token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }).then(async (res) => {
+        if (!res.ok) {
+          console.log("error: ", res);
+          toast.error("There was an error starting your session. Try refreshing the page.");
+          setIsLoading(false);
+        } 
+        return res.json();
+      }),
+    onError: (error) => {
+      console.log("error: ", error);
+      toast.error("There was an error starting your session. Try refreshing the page.");
+      setIsLoading(false);
+    },
+    onSuccess: (result) => {
+      console.log("token fetched successfully: ", result);
+    }
+  });
 
-  const handleNavigateBack = () => {
-    stopSession();
-    router.back();
-  };
+  const onConnectButtonClicked = useCallback(async () => {
+    try {
+      
+      setIsLoading(true);
+      /* @ts-ignore */
+      const connectionDetailsData: ConnectionDetails = await mutateAsync(session);
 
-  //for opening and closing modals on stations page
-  const handleImageFindings = () => {
-    setView("image");
-  };
+      console.log("connectionDetailsData: ", connectionDetailsData);
 
-  const handlePhysicalFindings = () => {
-    setView("physical");
-  };
+      /* @ts-ignore */
+       await room.connect(
+        connectionDetailsData.serverUrl,
+        connectionDetailsData.participantToken
+      );
+      await room.localParticipant.setMicrophoneEnabled(true); 
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Connection failed:", error);
+      toast.error(error?.message ?? 'Something went wrong while starting your station');
+    }
+  }, [mutateAsync, room, session]);
 
-  const handleLabFindings = () => {
-    setView("lab");
-  };
-  const closeModal = () => {
-    setView("station");
-  };
+  useEffect(() => {
+    room.on(RoomEvent.MediaDevicesError, onDeviceFailure);
+
+    if (!inConversation && room.state === "connected") {
+      setInConversation(true);
+    }
+
+    return () => {
+      room.off(RoomEvent.MediaDevicesError, onDeviceFailure);
+    };
+  }, [room, room.state]);
+
+    useEffect(() => {
+      async function guard() {
+        if (!user) return;
+        const userCompletedSessions = await getUserCompletedSessions(user.id);
+        console.log("userCompletedSessions", userCompletedSessions);
+        const sub = await getSubscription(user.id)
+        console.log("sub", sub);
+        if (userCompletedSessions.length > FREE_STATION_COUNT && sub?.status != "paid") {
+          router.push("/paywall?guard=exceeded-station-limit");
+        }
+      }
+      guard();
+    }, [user]);
+  
+    useEffect(() => {
+      if (expired) {
+        (async () => {
+          try {
+            await handleEndSession();
+          } catch (err) {
+            toast.error("There was an error ending your session.");
+            console.error("Error ending session:", err);
+          }
+        })();
+      }
+    }, [expired]);
+
+
   const openConfirmationModal = () => {
-    /* TO DO: implement a mute functionality */
-    setView("confirmation-modal");
     pauseTimer();
+    /* @ts-ignore */
+    microphoneTrack?.track.mute();
+    setView("confirmation-modal");
   };
 
-  const handlePastAttempts = () => {
-    router.push(`/past-attempts/${station}`);
-  };
+  async function handleNavigateBack() {
+    await room.disconnect();
+    setInConversation(false);
+    setShowMicOptions(false);
+    router.push("/modules");
+  }
+
+  const handleEndSession = async () => {
+    setLoadingResult(true);
+    await room.disconnect();
+    const { id: sessionId } = await getAssessment({
+      station,
+      module,
+      user: user.id,
+      time: displayTime,
+      timeSpent,
+      conversation: transformTranscript(combinedTranscriptions),
+    });
+    router.push(`/results/${sessionId}?isMockStation=false`);
+  }
 
   const handleResumeStation = () => {
-    /* TO DO: implement a mute functionality */
     resumeTimer();
+    /* @ts-ignore */
+    microphoneTrack?.track.unmute();
     setView("station");
+    setActiveTab("instructions");
   };
 
   const handleRestartStation = async () => {
-    if (isSessionActive) {
-      stopSession();
+    if (inConversation) {
+      await room.disconnect();
       resetTimer();
+      setShowMicOptions(false);
+      setInConversation(false);
       setView("station");
     }
   };
-
-  useEffect(() => {
-  async function guard() {
-    if (!user) return;
-    const userCompletedSessions = await getUserCompletedSessions(user.id);
-    console.log("userCompletedSessions", userCompletedSessions);
-    const sub = await getSubscription(user.id)
-    console.log("sub", sub);
-    if (userCompletedSessions.length > FREE_STATION_COUNT && sub?.status != "paid") {
-      router.push("/paywall?guard=exceeded-station-limit");
-    }
-  }
-  guard();
-}, [user]);
-
-
 
   if (!map) {
     return <FullPageLoading text="We are loading your station..." />;
   }
 
-  if(loadingResult) {
+   if(loadingResult) {
     return <FullPageLoading text="We are loading your result..."/> 
   }
 
   return (
     <>
-      {view === "station" && (
-        <Station
-          displayTime={displayTime}
-          micPermissionState={micPermissionState}
-          requestMicrophoneAccess={requestMicrophoneAccess}
-          state={stationState}
-          data={map}
-          handleNavigateBack={handleNavigateBack}
-          handlePastAttempts={handlePastAttempts}
-          showFindings={showFindings}
-          openFindings={openFindings}
-          handleImageFindings={handleImageFindings}
-          handleLabFindings={handleLabFindings}
-          handlePhysicalFindings={handlePhysicalFindings}
-          handleStart={handleStart}
-          handleStop={openConfirmationModal}
-          handlePushToTalk={handlePushToTalk}
-          isSessionActive={isSessionActive}
-        />
-      )}
-      {/*image modal*/}
-      <AnimatePresence>
+    {
+        view === "station" && (
+            <LivekitPoweredStation
+                data={map}
+                displayTime={displayTime}
+                handleNavigateBack={handleNavigateBack}
+                handleImageFindings={handleImageFindings}
+                handlePhysicalFindings={handlePhysicalFindings}
+                handleLabFindings={handleLabFindings}
+                openConfirmationModal={openConfirmationModal}
+
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                showMicOptions={showMicOptions}
+                setShowMicOptions={setShowMicOptions}
+
+
+                agentState={agentState}
+                audioTrack={audioTrack}
+
+                onConnectButtonClicked={onConnectButtonClicked}
+
+                inConversation={inConversation}
+
+                isLoading={isLoading}
+                isMuted={isMuted}
+                handleToggleMute={handleToggleMute}
+
+                devices={devices}
+                activeDeviceId={activeDeviceId}
+                setActiveMediaDevice={setActiveMediaDevice}
+
+                localParticipant={localParticipant}
+                trackReferences={trackReferences}
+            />
+        )}
+
+     <AnimatePresence>
         {view === "image" && (
           <ImageModal
             image={map.imageUrl}
@@ -217,7 +303,7 @@ const Page = () => {
           />
         )}
       </AnimatePresence>
-      {/*lab modal*/}
+
       <AnimatePresence>
         {view === "lab" && (
           <LabModal
@@ -237,21 +323,21 @@ const Page = () => {
           />
         )}
       </AnimatePresence>
-      {/*comfimation modal*/}
+ 
       {view === "confirmation-modal" && (
         <AnimatePresence>
           <EndSessionConfirmationModal
             loadingResult={loadingResult}
-            handleEndSession={handleStop}
+            handleEndSession={handleEndSession}
             handleResumeStation={handleResumeStation}
             handleRestartStation={handleRestartStation}
             view={view}
           />
         </AnimatePresence>
       )}
-      {/*result modal soon to be added*/}
+     
+    <MicrophoneAccessModal micPermissionState={micPermissionState} onRequestAccess={requestAccess}/>
+    <RoomAudioRenderer />
     </>
-  );
-};
-
-export default Page;
+  )
+}

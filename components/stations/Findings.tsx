@@ -16,30 +16,16 @@ export default function Findings({
   // If none exist, you can render a fallback
   const noFindings = !hasImage && !hasLabs && !hasExams;
 
-  const visibleButtons = [hasImage, hasLabs, hasExams].filter(Boolean).length;
-
-  const getGridCols = () => {
-    if (visibleButtons === 1) return "grid-cols-1";
-    if (visibleButtons === 2) return "max-xxsm:grid-cols-1 grid-cols-2";
-    return "max-xxsm:grid-cols-1 grid-cols-2 sm:grid-cols-3";
-  };
-
   return (
     <div
-      className={`mt-5 w-full ${
-        visibleButtons === 1
-          ? "max-w-[400px]"
-          : visibleButtons === 2
-          ? "max-w-[600px]"
-          : "max-w-[700px]"
-      } pb-6`}
+      className={`mt-5 w-full pb-6`}
     >
       {noFindings ? (
-        <p className="text-md text-gray-500 text-center">
+        <p className="text-md text-gray-500 text-center min-h-[300px] flex items-center justify-center">
           No findings available.
         </p>
       ) : (
-        <div className={`grid  gap-3 ${getGridCols()}`}>
+        <div className={`flex flex-col items-center justify-center gap-[30px] px-[50px] min-h-[300px]`}>
           {hasImage && (
             <FindingsButton
               onClick={handleImageFindings}

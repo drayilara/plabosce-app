@@ -20,6 +20,9 @@ export default {
         lsm: "480px",
         xlg: "1440px",
       },
+      animation: {
+        pulse: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+      },
     },
   },
   plugins: [],
