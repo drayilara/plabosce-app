@@ -1,11 +1,10 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import {
   AccessToken,
   AccessTokenOptions,
   VideoGrant,
 } from "livekit-server-sdk";
 import { AgentDispatchClient } from "livekit-server-sdk";
-import { NextResponse } from "next/server";
 import { nanoid } from "nanoid";
 import { generateObject } from "ai";
 import { openai } from "@ai-sdk/openai";
@@ -30,7 +29,7 @@ export type ConnectionDetails = {
   participantToken: string;
 };
 
-export async function POST(request: NextRequest, response: NextResponse) {
+export async function POST(request: NextRequest) {
   try {
     const stationInformation = await request.json();
 
