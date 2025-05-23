@@ -7,7 +7,7 @@ import MockStation from "@/components/mock/MockStation";
 import ImageModal from "@/components/stations/ImageModal";
 import LabModal from "@/components/stations/LabModal";
 import FullPageLoading from "@/components/shared/FullPageLoading";
-import { useMockContext } from "@/context/MockContext";
+import { useMockContext } from "@/context/MockContext-dep";
 import {useRouter} from "next/navigation";
 
 const totalStations = 16;
@@ -15,8 +15,8 @@ const totalStations = 16;
 const Page = () => {
 
   const {
-    mockDisplay,
-    setMockDisplay,
+    view,
+    setview,
     showFindings,
     setShowFindings,
     isLoading,
@@ -62,7 +62,7 @@ const Page = () => {
     handleLabFindings,
     closeModal,
     handlePushToTalk,
-    isSessionActive,
+    inConversation,
     canAccessMock,
     isMockInProgress
   } = useMockContext();
@@ -93,8 +93,8 @@ const Page = () => {
 
   return (
     <div className="bg-[#E5E5E5]">
-      {mockDisplay === "loadingMockResult" && <FullPageLoading text="Hang tight, we are getting your result.." />}
-      {mockDisplay === "station" &&
+      {view === "loadingMockResult" && <FullPageLoading text="Hang tight, we are getting your result.." />}
+      {view === "station" &&
         (isLoading ? (
           <FullPageLoading text="We are grabbing the next  station..." />
         ) : (
@@ -123,14 +123,14 @@ const Page = () => {
               isLoading={isLoading}
               isNextStation={isNextStation}
               handlePushToTalk={handlePushToTalk}
-              isSessionActive={isSessionActive}
+              isSessionActive={inConversation}
             />
           </AnimatePresence>
         ))}
 
       {/* Image Modal */}
       <AnimatePresence>
-        {mockDisplay === "image" && (
+        {view === "image" && (
           <ImageModal
             image={map.imageUrl}
             handleCancel={closeModal}
@@ -140,7 +140,7 @@ const Page = () => {
       </AnimatePresence>
 
       <AnimatePresence>
-        {mockDisplay === "lab" && (
+        {view === "lab" && (
           <LabModal
             values={map.labs}
             view={"lab"}
@@ -150,7 +150,7 @@ const Page = () => {
       </AnimatePresence>
 
       <AnimatePresence>
-        {mockDisplay === "physical" && (
+        {view === "physical" && (
           <LabModal
             values={map.exams}
             view={"physical"}
@@ -161,11 +161,11 @@ const Page = () => {
 
       {/* End Mock Session */}
       <AnimatePresence>
-        {mockDisplay === "confirmation-modal" && (
+        {view === "confirmation-modal" && (
           <EndMockConfirmationModal
             handleEndSession={handleStopMock}
             handleNavigateBack={handleResumeMock}
-            mockDisplay={mockDisplay}
+            view={view}
           />
         )}
       </AnimatePresence>

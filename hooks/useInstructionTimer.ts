@@ -12,9 +12,9 @@ export default function useInstructionCountdownTimer(
   const formatTime = (secs) => {
     const minutes = Math.floor(secs / 60);
     const seconds = secs % 60;
-    return `${minutes.toString().padStart(2, "0")}:${seconds
+    return `${minutes.toString().padStart(2, "0")}m :${seconds
       .toString()
-      .padStart(2, "0")}`;
+      .padStart(2, "0")}s`;
   };
 
   const timeLeft = formatTime(secondsLeft);

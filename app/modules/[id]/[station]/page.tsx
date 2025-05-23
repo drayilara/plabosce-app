@@ -34,13 +34,12 @@ import transformTranscript from "@/lib/transformTranscript";
 
 
 export default function StationPage() {
-   const params = useParams();
-  const [activeTab, setActiveTab] = useState<'instructions' | 'patient' | 'transcripts'>('instructions');
+  const params = useParams();
+  const [activeTab, setActiveTab] = useState<'instructions' | 'patient' | 'findings'>('instructions');
   const { micPermissionState, requestAccess } = useMicAccess();
   const { state: agentState, audioTrack } = useVoiceAssistant();
   const combinedTranscriptions = useCombinedTranscriptions();
   const [showMicOptions, setShowMicOptions] = useState(false)
-  const [mute, setMute] = useState(false);
   const [inConversation, setInConversation] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const room = useRoomContext();
@@ -67,7 +66,7 @@ export default function StationPage() {
 
   const displayTime = `${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 
-    const isMuted = microphoneTrack?.isMuted ?? false;
+  const isMuted = microphoneTrack?.isMuted ?? false;
 
     const handleImageFindings = () => {
         setView("image");

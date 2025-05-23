@@ -6,7 +6,7 @@ import "./globals.css";
 import MobileLayout from "@/layouts/MobileLayout";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import { MockProvider } from "@/context/MockContext";
+import { MockProvider } from "@/context/MockContext-dep";
 import { NavProvider } from "@/context/NavContext";
 import { usePathname, useRouter } from "next/navigation";
 import DashboardLayout from "@/layouts/DashboardLayout";

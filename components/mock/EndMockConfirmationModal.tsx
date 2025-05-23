@@ -4,13 +4,13 @@ import Button from "../shared/Button";
 const EndMockConfirmationModal = ({
   handleEndSession,
   handleNavigateBack,
-  mockDisplay,
+  view,
 }) => {
   return (
     <motion.div
       initial={{ y: "100%" }}
       animate={{
-        y: mockDisplay === "confirmation-modal" ? "0%" : "100%",
+        y: view === "confirmation-modal" ? "0%" : "100%",
       }}
       exit={{ y: "100%" }}
       transition={{
