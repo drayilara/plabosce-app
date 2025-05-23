@@ -148,9 +148,11 @@ export default function StationPage() {
         : "/audio/plab2_voice_time_remaining.mp3"
 
     try {
+      /* @ts-ignore */
       microphoneTrack?.track?.mute();
       const audio = new Audio(src)
       await audio.play()
+      /* @ts-ignore */
       microphoneTrack?.track?.unmute();
     } catch (err) {
       console.error("Failed to play audio:", err)
