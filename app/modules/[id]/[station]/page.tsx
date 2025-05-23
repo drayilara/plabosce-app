@@ -139,6 +139,32 @@ export default function StationPage() {
     }
   });
 
+    const handleProcter = async (type: "start" | "2_mins_left") => {
+    if (!room || room.state !== "connected" ) return
+
+    const src =
+      type === "start"
+        ? "/audio/plab_2_voice_enter_station.mp3"
+        : "/audio/plab2_voice_time_remaining.mp3"
+
+    try {
+      microphoneTrack?.track?.mute();
+      const audio = new Audio(src)
+      await audio.play()
+      microphoneTrack?.track?.unmute();
+    } catch (err) {
+      console.error("Failed to play audio:", err)
+    }
+  }
+
+    useEffect(() => {
+    if (inConversation && displayTime === "02m 00s") {
+      handleProcter("2_mins_left")
+    }
+  }, [inConversation, displayTime])
+
+
+
   const onConnectButtonClicked = useCallback(async () => {
     try {
       
@@ -155,6 +181,7 @@ export default function StationPage() {
       );
       await room.localParticipant.setMicrophoneEnabled(true); 
       setIsLoading(false);
+      await handleProcter("start");
     } catch (error) {
       console.error("Connection failed:", error);
       toast.error(error?.message ?? 'Something went wrong while starting your station');
@@ -226,7 +253,7 @@ export default function StationPage() {
       timeSpent,
       conversation: transformTranscript(combinedTranscriptions),
     });
-    router.push(`/results/${sessionId}?isMockStation=false`);
+    router.push(`/results/${sessionId}?isMockStation=false&station=${station}`);
   }
 
   const handleResumeStation = () => {

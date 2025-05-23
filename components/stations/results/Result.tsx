@@ -15,7 +15,7 @@ const Result = ({
   module,
   score,
   performanceFeedBack,
-  navigateToModules,
+  navigateToSpecificModule,
   text,
   setText,
   showPerformance,
@@ -25,6 +25,8 @@ const Result = ({
   handleDataGathering,
   handleManagement,
   handleUpdateText,
+  knowledge,
+  handleShowKnowledge,
 }) => {
   const maxChars = 500;
 
@@ -32,7 +34,7 @@ const Result = ({
   return (
     <div className=" bg-white bg-[url('/assets/celebration.svg')] bg-contain bg-no-repeat p-6 ">
       <section className="flex justify-between items-center mb-[45px] w-full mx-auto">
-        <button onClick={() => router.back()}>
+        <button onClick={navigateToSpecificModule}>
           <BackIcon />
         </button>
         <h3 className="text-[#0c0d00] text-xl font-bold">Results</h3>
@@ -115,15 +117,17 @@ const Result = ({
           </div>
         </div>
       </section>
+      {knowledge && (
+        <Button
+          colorScheme={"yellow"}
+          extraStyles="font-bold leading-tight mt-8 mb-2 mx-auto"
+          onClick={handleShowKnowledge}
+        >
+          Learn this station
+        </Button>
+      )}
       <Button
-        colorScheme={"yellow"}
-        extraStyles="font-bold leading-tight mt-8 mb-2 mx-auto"
-        onClick={navigateToModules}
-      >
-        Go to {_.capitalize(module)}
-      </Button>
-      <Button
-        colorScheme={"white"}
+        colorScheme={"dark"}
         extraStyles="font-bold leading-tight  mx-auto"
         onClick={navigateToStation}
       >

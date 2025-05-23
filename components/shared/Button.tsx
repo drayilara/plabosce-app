@@ -1,6 +1,4 @@
 import { PropsWithChildren, ReactNode } from "react";
-// Example spinner icon using React Icons:
-// npm install react-icons
 import { FaSpinner } from "react-icons/fa";
 
 interface ButtonProps {
@@ -11,12 +9,7 @@ interface ButtonProps {
   disabled?: boolean;
   extraStyles?: string;
   handlePushToTalk?: () => void;
-  // New props for loading state:
   loading?: boolean;
-  /**
-   * An optional className for your spinner (e.g. text color).
-   * Defaults to 'text-black mr-2' so it appears clearly on any button color.
-   */
   loadingIconClassName?: string;
 }
 

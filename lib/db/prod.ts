@@ -145,7 +145,6 @@ export async function getStationsMap(moduleId, userId) {
 }
 
 export async function getStationMap(stationIdString, userId) {
-  // 1) Get user's station_time
   const { data: userData, error: userError } = await supabase
     .from("users")
     .select("station_time")
@@ -160,9 +159,6 @@ export async function getStationMap(stationIdString, userId) {
     throw new Error("User not found");
   }
 
-  // 2) Get station record (including station primary key `id`,
-  //    which is needed to fetch labs + exams).
-  //    We also grab the filename from `cms_media`.
   const { data: stationData, error: stationError } = await supabase
     .from("stations")
     .select(
@@ -188,7 +184,7 @@ export async function getStationMap(stationIdString, userId) {
       simulation_data_key_information
     `
     )
-    .eq("station_id", stationIdString) // station_id is the TEXT field
+    .eq("station_id", stationIdString)
     .single();
 
   if (stationError) {
@@ -199,7 +195,6 @@ export async function getStationMap(stationIdString, userId) {
     throw new Error("Station not found");
   }
 
-  // 3) Fetch the module name from `modules`, using stationData.metadata_module_id
   let moduleName = null;
   if (stationData.metadata_module_id) {
     const { data: moduleData, error: moduleError } = await supabase
@@ -213,12 +208,9 @@ export async function getStationMap(stationIdString, userId) {
       throw moduleError;
     }
 
-    // moduleData could be null if no module found, so handle that:
     moduleName = moduleData?.name ?? null;
   }
 
-  // 4) Fetch labs array from `stations_metadata_findings_labs`
-  //    using the station table's PK (stationData.id) as _parent_id
   let labs = [];
   if (stationData.id) {
     const { data: labsData, error: labsError } = await supabase
@@ -230,12 +222,10 @@ export async function getStationMap(stationIdString, userId) {
       console.error("Error fetching labs:", labsError);
       throw labsError;
     }
-    // labsData is an array of objects: { lab: "some-lab-value" }
+
     labs = labsData.map((item) => item.lab).filter(Boolean);
   }
 
-  // 5) Fetch exams array from `stations_metadata_findings_exams`
-  //    using the station table's PK (stationData.id) as _parent_id
   let exams = [];
   if (stationData.id) {
     const { data: examsData, error: examsError } = await supabase
@@ -247,22 +237,19 @@ export async function getStationMap(stationIdString, userId) {
       console.error("Error fetching exams:", examsError);
       throw examsError;
     }
-    // examsData is an array of objects: { exam: "some-exam-value" }
+
     exams = examsData.map((item) => item.exam).filter(Boolean);
   }
 
-  // 6) Build a public URL for the file if filename exists
   let imageUrl = null;
   /* @ts-ignore */
   if (stationData.cms_media?.filename) {
     /* @ts-ignore */
     const filePath = `cms_media/${stationData.cms_media.filename}`;
 
-    // For a public bucket:
-
     /* @ts-ignore */
     const { data: publicData, error: publicError } = await supabase.storage
-      .from("payload-cms") // your bucket name
+      .from("payload-cms")
       .getPublicUrl(filePath);
 
     if (!publicError && publicData) {
@@ -270,7 +257,6 @@ export async function getStationMap(stationIdString, userId) {
     }
   }
 
-  // 7) Combine everything into one final object
   return {
     time: userData.station_time,
     name: stationData.station_name,
@@ -317,14 +303,13 @@ export async function getStationById(stationId) {
       `
       )
       .eq("station_id", stationId)
-      .single(); // returns a single object instead of an array
+      .single();
 
     if (error) {
       console.error("Supabase error in getStationById:", error);
       throw new Error("Failed to fetch station");
     }
 
-    // Transform the returned record into your desired shape:
     return {
       id: data.station_id,
       name: data.station_name,

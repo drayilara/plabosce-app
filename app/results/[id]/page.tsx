@@ -5,10 +5,13 @@ import { useState, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import Result from "@/components/stations/results/Result";
 import PerfomanceDetails from "@/components/stations/results/PerfomanceDetails";
-import { getResult, updateResult } from "@/lib/db/prod";
+import { getResult, updateResult, getStationById } from "@/lib/db/prod";
 import transformCompletedSession from "@/lib/transformResult";
 import { toast } from "react-hot-toast";
 import FullPageLoading from "@/components/shared/FullPageLoading";
+import Button from "@/components/shared/Button";
+import Knowledge from "@/components/stations/results/Knowledge";
+
 
 const PageContent = () => {
   const [resultDisplay, setResultDisplay] = useState("result");
@@ -17,9 +20,11 @@ const PageContent = () => {
   const [performanceObject, setPerformanceObject] = useState(null);
   const [detailHeading, setDetailHeading] = useState("");
   const [data, setData] = useState(null);
+  const [knowledge, setKnowledge] = useState(null);
   const { id } = useParams();
   const searchParams = useSearchParams();
   const isMockStation = searchParams.get("isMockStation");
+  const station = searchParams.get("station");
   const sessionTable =
     isMockStation === "true" ? "mock_sessions" : "completed_sessions";
 
@@ -37,6 +42,21 @@ const PageContent = () => {
     }
   }, [id]);
 
+  console.log("station: ", station);
+
+  useEffect(() => {
+    if (!station) return;
+    (async () => {
+      try {
+        const { relevantKnowledge } = await getStationById(station);
+        console.log("relevantKnowledge: ", relevantKnowledge);
+        setKnowledge(relevantKnowledge);
+      } catch (err) {
+        console.error("Failed to fetch station:", err);
+      }
+    })();
+  }, [station]);
+
   const handleUpdateText = async () => {
     await updateResult(id, text, sessionTable);
     toast.success("Note updated");
@@ -48,7 +68,7 @@ const PageContent = () => {
     setShowPerformance((prev) => !prev);
   };
 
-  const navigateToModules = () => {
+  const navigateToSpecificModule = () => {
     router.push(`/modules/${data.moduleId}`);
   };
 
@@ -76,6 +96,10 @@ const PageContent = () => {
     setPerformanceObject(data?.performanceDetails.mgt);
   };
 
+  const handleShowKnowledge = () => {
+    setResultDisplay("knowledge");
+  }
+
   console.log("data: ", data);
 
   if (!data) {
@@ -87,10 +111,12 @@ const PageContent = () => {
       {resultDisplay === "result" && (
         <Result
           performanceFeedBack={data?.performanceFeedBack}
+          knowledge={knowledge}
+          handleShowKnowledge={handleShowKnowledge}
           score={data?.score}
           station={data?.station}
           module={data?.module}
-          navigateToModules={navigateToModules}
+          navigateToSpecificModule={navigateToSpecificModule}
           text={text}
           setText={setText}
           showPerformance={showPerformance}
@@ -109,6 +135,16 @@ const PageContent = () => {
             detailHeading={detailHeading}
             displayResult={() => setResultDisplay("result")}
             performanceObject={performanceObject}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {resultDisplay === "knowledge" && (
+          <Knowledge
+            knowledge={knowledge}
+            resultDisplay={resultDisplay}
+            handleClose={() => setResultDisplay("result")}
           />
         )}
       </AnimatePresence>
