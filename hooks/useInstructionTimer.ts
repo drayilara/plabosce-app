@@ -1,15 +1,15 @@
 import { useState, useRef, useEffect } from "react";
 
 export default function useInstructionCountdownTimer(
-  initialSeconds,
+  initialSeconds: number,
   isTimerOn = false
 ) {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const [isInstructionRunning, setIsInstructionRunning] = useState(false);
-  const timerRef = useRef(null);
+  const timerRef = useRef<NodeJS.Timer | null>(null);
 
   // Utility to format seconds into mm:ss
-  const formatTime = (secs) => {
+  const formatTime = (secs: number) => {
     const minutes = Math.floor(secs / 60);
     const seconds = secs % 60;
     return `${minutes.toString().padStart(2, "0")}m :${seconds
@@ -22,12 +22,12 @@ export default function useInstructionCountdownTimer(
 
   // Starts the instruction countdown timer.
   const startInstructionTimer = () => {
-    if (timerRef.current !== null) return; // Prevent multiple timers.
+    if (timerRef.current !== null) return; // already running
     setIsInstructionRunning(true);
     timerRef.current = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
-          clearInterval(timerRef.current);
+          clearInterval(timerRef.current!);
           timerRef.current = null;
           setIsInstructionRunning(false);
           return 0;
@@ -52,22 +52,29 @@ export default function useInstructionCountdownTimer(
     setSecondsLeft(initialSeconds);
   };
 
-  // Effect to start or stop the timer based on the external isTimerOn flag.
+  // Auto-start when `isTimerOn` flips to true
   useEffect(() => {
-    if (isTimerOn && !isInstructionRunning) {
+    if (isTimerOn) {
       startInstructionTimer();
-    } else if (!isTimerOn && isInstructionRunning) {
+    }
+  }, [isTimerOn]);
+
+  // Auto-stop when `isTimerOn` flips to false
+  useEffect(() => {
+    if (!isTimerOn) {
       stopInstructionTimer();
     }
-  }, [isTimerOn, isInstructionRunning]);
+  }, [isTimerOn]);
 
   // Clean up on unmount.
   useEffect(() => {
-    return () => stopInstructionTimer();
+    return () => {
+      stopInstructionTimer();
+    };
   }, []);
 
   return {
-    timeLeft, 
+    timeLeft,
     startInstructionTimer,
     stopInstructionTimer,
     resetInstructionTimer,

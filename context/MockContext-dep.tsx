@@ -1,4 +1,4 @@
-"use client"
+/* "use client"
 
 import { createContext, useContext, useState, useEffect } from "react";
 import useWebRTCSession from "@/hooks/useWebRTCSession";
@@ -10,20 +10,13 @@ import { getStationMap, getStationById, getSubscription } from "@/lib/db/prod";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
 import getAssessment from "@/lib/getAssessment";
 
-const MockContext = createContext(null);
-const instructionTimeInSecs = 90;
-const stationTimeInMin = 8;
-const totalStations = 16;
-
-/* ===== livekit related imports ====== */
-
 import "@livekit/components-styles";
 import LivekitPoweredStation from "@/components/stations/LivekitPoweredStation";
 import ImageModal from "@/components/stations/ImageModal";
 import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirmationModal";
 import LabModal from "@/components/stations/LabModal";
-import {FREE_STATION_COUNT, StationInformation, defaultSessionObj, onDeviceFailure} from "@/lib/constants"
-import FullPageLoading from "@/components/shared/FullPageLoading"
+import { FREE_STATION_COUNT, StationInformation, defaultSessionObj, onDeviceFailure } from "@/lib/constants";
+import FullPageLoading from "@/components/shared/FullPageLoading";
 import { useMutation } from "@tanstack/react-query";
 import type { ConnectionDetails } from "@/app/api/agent-token/route";
 import { toast } from "react-hot-toast";
@@ -41,11 +34,12 @@ import useMicAccess from "@/hooks/useMicAccess";
 import useCombinedTranscriptions from "@/hooks/useCombinedTranscriptions";
 import transformTranscript from "@/lib/transformTranscript";
 
-/* ======== livekit related imports ========= */
-
+const MockContext = createContext(null);
+const instructionTimeInSecs = 90;
+const stationTimeInMin = 8;
+const totalStations = 16;
 
 export function MockProvider({ children }) {
-  // States used in your page
   const [view, setview] = useState("station");
   const [showFindings, setShowFindings] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -63,11 +57,7 @@ export function MockProvider({ children }) {
   const { mock } = useParams();
   const { user } = useAuth();
 
-  /* ======== livekit and new ======== */
-
-  const [activeTab, setActiveTab] = useState<
-    "instructions" | "patient" | "findings"
-  >("instructions");
+  const [activeTab, setActiveTab] = useState("instructions");
   const { micPermissionState, requestAccess } = useMicAccess();
   const { state: agentState, audioTrack } = useVoiceAssistant();
   const combinedTranscriptions = useCombinedTranscriptions();
@@ -78,23 +68,16 @@ export function MockProvider({ children }) {
   const room = useRoomContext();
 
   const { microphoneTrack, localParticipant } = useLocalParticipant();
-
   const trackReferences = useTracks([Track.Source.Microphone]);
-
-  const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({
-    kind: "audioinput",
-  });
+  const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({ kind: "audioinput" });
 
   const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent, expired, isTimeExpended } = useCountdownTimer(
     map?.time,
-    inConversation,
+    inConversation
   );
 
   const displayTime = `${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
-
   const isMuted = microphoneTrack?.isMuted ?? false;
-
-  /* ========= livekit and new ========== */
 
   useEffect(() => {
     if (!user) return;
@@ -102,56 +85,33 @@ export function MockProvider({ children }) {
       const sub = await getSubscription(user.id);
       setCanAccessMock(sub?.status === "paid");
     }
-
     paymentGuard();
   }, [user]);
 
-  /* getting replaced */
-  const {
-    /* inConversation, */
-    /* conversation, */
-    stationState,
-    startSession,
-    stopSession,
-    /* micPermissionState, */
-    requestMicrophoneAccess,
-    handlePushToTalk
-  } = useWebRTCSession();
+  const { stationState, startSession, stopSession, requestMicrophoneAccess, handlePushToTalk } = useWebRTCSession();
 
-  /* staying */
   const onTimeExpire = () => {
-      console.log("isTimeExpended is called..");
-      // Append the assessment data for the current station before moving on.
-      const currentMock = mockData.find((m) => m.id === mock);
-
-      const stationObject = currentMock?.stations.find(
-        (station) => station.position === currentStation
-      );
-
-      setAssessmentData((prev) => [
-        ...prev,
-        {
-          station: stationObject?.station,
-          module: stationObject?.module,
-          time: stationTimeInMin,
-          conversation: transformTranscript(
-            combinedTranscriptions
-          ),
-          user: user?.id,
-          timeSpent: timeSpent,
-          mock,
-        },
-      ]);
-
-      stopSession(); /* change */
-      setIsNextStation(true);
-      resetTimer();
-      resetInstructionTimer();
-      setShowFindings(false);
+    const currentMock = mockData.find((m) => m.id === mock);
+    const stationObject = currentMock?.stations.find((station) => station.position === currentStation);
+    setAssessmentData((prev) => [
+      ...prev,
+      {
+        station: stationObject?.station,
+        module: stationObject?.module,
+        time: stationTimeInMin,
+        conversation: transformTranscript(combinedTranscriptions),
+        user: user?.id,
+        timeSpent: timeSpent,
+        mock,
+      },
+    ]);
+    stopSession();
+    setIsNextStation(true);
+    resetTimer();
+    resetInstructionTimer();
+    setShowFindings(false);
   }
 
-
-  /* ui for this needs to change */
   const {
     timeLeft: instructionTimeLeft,
     startInstructionTimer,
@@ -160,9 +120,7 @@ export function MockProvider({ children }) {
     isInstructionComplete,
     isInstructionRunning,
   } = useInstructionCountdownTimer(instructionTimeInSecs, isInStructionTimerOn);
-  
 
-  // Advance station when triggered
   useEffect(() => {
     if (isNextStation) {
       setCurrentStation((prev) => prev + 1);
@@ -171,40 +129,32 @@ export function MockProvider({ children }) {
   }, [isNextStation]);
 
   useEffect(() => {
-    if(expired) {
+    if (expired) {
       onTimeExpire();
     }
-  }, [expired])
+  }, [expired]);
 
-  /* Logic that fetch station info and loads it to state */
- useEffect(() => {
+  useEffect(() => {
     if (!user || !mock) return;
     const fetchStationData = async () => {
       try {
         if (currentStation > totalStations) {
-            console.log("sending mock assessment...: ", assessmentData);
-            setview("loadingMockResult");
-            await getAssessment(assessmentData);
-            stopSession();
-            setIsLoading(false);
-            router.push(`/mocks/result/${mock}`);
-          }
-
+          setview("loadingMockResult");
+          await getAssessment(assessmentData);
+          stopSession();
+          setIsLoading(false);
+          router.push(`/mocks/result/${mock}`);
+        }
         const currentMock = mockData.find((m) => m.id === mock);
         if (!currentMock) {
           setIsLoading(false);
           return;
         }
-
-        const stationObject = currentMock.stations.find(
-          (station) => station.position === currentStation
-        );
-
+        const stationObject = currentMock.stations.find((station) => station.position === currentStation);
         if (!stationObject) {
           setIsLoading(false);
           return;
         }
-        
         const stationData = await getStationMap(stationObject.station, user.id);
         const stationInfo = await getStationById(stationObject.station);
         setMap(stationData);
@@ -216,39 +166,27 @@ export function MockProvider({ children }) {
         }
         setIsLoading(false);
       } catch (error) {
-        console.error("Failed to fetch station data:", error);
-      } finally {
+        console.error(error);
         setIsLoading(false);
       }
     };
     fetchStationData();
- }, [user, mock, currentStation, hasStarted]);
-  
+  }, [user, mock, currentStation, hasStarted]);
 
-
-
-  // Auto-start for the first station when instruction timer completes
   useEffect(() => {
-    if (
-      firstStationInfo &&
-      currentStation === 1 &&
-      !hasStarted &&
-      isInstructionComplete
-    ) {
-      handleAutoStart(); /* this now has a different implementaiton */
+    if (firstStationInfo && currentStation === 1 && !hasStarted && isInstructionComplete) {
+      handleAutoStart();
     }
   }, [firstStationInfo, currentStation, hasStarted, isInstructionComplete]);
 
-  // Auto-start for subsequent stations when instruction timer completes
   useEffect(() => {
     if (subsequentStationInfo && currentStation > 1 && isInstructionComplete) {
-      startSession(subsequentStationInfo); /* change */
+      startSession(subsequentStationInfo);
       setSubsequentStationInfo(null);
       setIsInstructionTimerOn(false);
     }
   }, [subsequentStationInfo, currentStation, isInstructionComplete]);
 
-  // Functions that the page uses
   const handleStartFirstStation = () => {
     setIsInstructionTimerOn(true);
   };
@@ -286,7 +224,6 @@ export function MockProvider({ children }) {
   return (
     <MockContext.Provider
       value={{
-        // States
         view,
         setview,
         showFindings,
@@ -308,13 +245,12 @@ export function MockProvider({ children }) {
         setIsInstructionTimerOn,
         subsequentStationInfo,
         setSubsequentStationInfo,
-        // WebRTC and Timer values
         stationState,
         startSession,
         stopSession,
         micPermissionState,
         requestMicrophoneAccess,
-        timeLeft, // countdown timer string (mm:ss)
+        timeLeft: displayTime,
         instructionTimeLeft,
         isTimeExpended,
         resumeTimer,
@@ -325,7 +261,6 @@ export function MockProvider({ children }) {
         resetInstructionTimer,
         isInstructionComplete,
         isInstructionRunning,
-        // Functions
         handleStartFirstStation,
         handleAutoStart,
         handleAskIfStopMock,
@@ -339,6 +274,18 @@ export function MockProvider({ children }) {
         handlePushToTalk,
         inConversation,
         canAccessMock,
+        agentState,
+        activeTab,
+        setActiveTab,
+        audioTrack,
+        showMicOptions,
+        setShowMicOptions,
+        trackReferences,
+        localParticipant,
+        isMuted,
+        devices,
+        activeDeviceId,
+        setActiveMediaDevice
       }}
     >
       {children}
@@ -349,3 +296,4 @@ export function MockProvider({ children }) {
 export function useMockContext() {
   return useContext(MockContext);
 }
+ */

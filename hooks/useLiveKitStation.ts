@@ -12,11 +12,12 @@ import {
 } from "@livekit/components-react"
 import useMicAccess from "@/hooks/useMicAccess"
 import useCombinedTranscriptions from "@/hooks/useCombinedTranscriptions"
-import useCountdownTimer from "@/hooks/useCountdownTimer"
+import useCountdownTimer from "@/hooks/useCountdownTimerMock"
 import { FREE_STATION_COUNT, onDeviceFailure } from "@/lib/constants"
 import { toast } from "react-hot-toast"
 import type { ConnectionDetails } from "@/app/api/agent-token/route"
 import { useMutation } from "@tanstack/react-query"
+import { useAuth } from "@/context/AuthContext";
 
 export default function useLiveKitStation(sessionTime: number, sessionData: any) {
   const room = useRoomContext()
@@ -26,7 +27,13 @@ export default function useLiveKitStation(sessionTime: number, sessionData: any)
   const { devices, activeDeviceId, setActiveMediaDevice } =
     useMediaDeviceSelect({ kind: "audioinput" })
   const combinedTranscriptions = useCombinedTranscriptions()
-  const { micPermissionState, requestAccess } = useMicAccess()
+  const { micPermissionState, requestAccess } = useMicAccess();
+  const [isLoadingRoomAndAgent, setIsLoadingRoomAndAgent] = useState(false);
+  const [showMicOptions, setShowMicOptions] = useState(false);
+  const { user } = useAuth();
+
+  console.log("agents state from context: ", agentState);
+  console.log("audioTrack from context: ", audioTrack);
 
   // countdown
   const {
@@ -37,7 +44,8 @@ export default function useLiveKitStation(sessionTime: number, sessionData: any)
     resumeTimer,
     timeSpent,
     expired,
-  } = useCountdownTimer(sessionTime, room.state === "connected");
+    startTimer,
+  } = useCountdownTimer(sessionTime);
     
   const displayTime = `${String(minutes).padStart(2, "0")}m ${String(
     seconds
@@ -110,7 +118,9 @@ export default function useLiveKitStation(sessionTime: number, sessionData: any)
         microphoneTrack.track.mute();
       }
     }
-  };
+     };
+  
+  
 
 
   useEffect(() => {
@@ -118,17 +128,19 @@ export default function useLiveKitStation(sessionTime: number, sessionData: any)
       handleProcter("2_mins_left")
     }
       
-    if (room.state === "connected") {
+    if (displayTime === "07m 59s") {
       handleProcter("start");
     }
   }, [displayTime, room.state])
 
 
-    const start = useCallback(async () => {
+  const start = useCallback(async () => {
+      setIsLoadingRoomAndAgent(true);
       /* @ts-ignore */
-      const { serverUrl, participantToken } = await mutateAsync(sessionData);
+      const { serverUrl, participantToken } = await mutateAsync({...sessionData, email: user?.email});
       await room.connect(serverUrl, participantToken);
       await room.localParticipant.setMicrophoneEnabled(true);
+      setIsLoadingRoomAndAgent(false);
     }, [mutateAsync, room, sessionData])
 
       /* @ts-ignore */
@@ -159,5 +171,9 @@ export default function useLiveKitStation(sessionTime: number, sessionData: any)
     resetTimer,
     connectionState: room.state,
     handleToggleMute,
+    isLoadingRoomAndAgent,
+    showMicOptions,
+    setShowMicOptions,
+    startTimer,
   };
 }

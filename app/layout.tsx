@@ -6,7 +6,7 @@ import "./globals.css";
 import MobileLayout from "@/layouts/MobileLayout";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import { MockProvider } from "@/context/MockContext-dep";
+import { MockProvider } from "@/context/MockContext";
 import { NavProvider } from "@/context/NavContext";
 import { usePathname, useRouter } from "next/navigation";
 import DashboardLayout from "@/layouts/DashboardLayout";
@@ -52,29 +52,28 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={`${inter.variable} ${firaCode.variable} ${oswald.variable}`}>
-      <body>
+  <body>
+    <QueryClientProvider client={queryClient}>
+      <RoomContext.Provider value={room}>
         <AuthProvider>
           <NavProvider>
             <MockProvider>
               <MobileLayout>
-                <QueryClientProvider client={queryClient}>
-                  <RoomContext.Provider value={room}>
                 {shouldWrapWithLayout ? (
-                  <DashboardLayout>
-                    {children}
-                  </DashboardLayout>
+                  <DashboardLayout>{children}</DashboardLayout>
                 ) : (
                   children
                 )}
-                </RoomContext.Provider>
-                 </QueryClientProvider>
-                 <Analytics />
+                <Analytics />
               </MobileLayout>
               <Toaster position="top-center" reverseOrder={false} />
             </MockProvider>
           </NavProvider>
         </AuthProvider>
-      </body>
-    </html>
+      </RoomContext.Provider>
+    </QueryClientProvider>
+  </body>
+</html>
+
   );
 }

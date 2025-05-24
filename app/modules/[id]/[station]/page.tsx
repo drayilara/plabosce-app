@@ -124,14 +124,12 @@ export default function StationPage() {
         if (!res.ok) {
           console.log("error: ", res);
           toast.error("There was an error starting your session. Try refreshing the page.");
-          setIsLoading(false);
         } 
         return res.json();
       }),
     onError: (error) => {
       console.log("error: ", error);
       toast.error("There was an error starting your session. Try refreshing the page.");
-      setIsLoading(false);
     },
     onSuccess: (result) => {
       console.log("token fetched successfully: ", result);
@@ -186,6 +184,8 @@ export default function StationPage() {
     } catch (error) {
       console.error("Connection failed:", error);
       toast.error(error?.message ?? 'Something went wrong while starting your station');
+    } finally {
+      setIsLoading(false);
     }
   }, [mutateAsync, room, session]);
 

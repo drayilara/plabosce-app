@@ -1,21 +1,20 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect } from "react";
-import useWebRTCSession from "@/hooks/useWebRTCSession";
 import { useParams, useRouter } from "next/navigation";
 import useInstructionCountdownTimer from "@/hooks/useInstructionTimer";
 import { mockData } from "@/lib/constants";
 import { useAuth } from "@/context/AuthContext";
 import { getStationMap, getStationById, getSubscription } from "@/lib/db/prod";
-import useCountdownTimer from "@/hooks/useCountdownTimer";
 import getAssessment from "@/lib/getAssessment";
 import useLiveKitStation from "@/hooks/useLiveKitStation";
 import { toast } from "react-hot-toast";
+import transformTranscript from "@/lib/transformTranscript";
 
 const MockContext = createContext(null);
-const instructionTimeInSecs = 90;
-const stationTimeInMin = 8;
-const totalStations = 16;
+const instructionTimeInSecs = 1;
+const stationTimeInMin = .3;
+const totalStations = 2;
 
 
 
@@ -24,39 +23,67 @@ export function MockProvider({ children }) {
     const [currentStation, setCurrentStation] = useState(1);
     const [session, setSession] = useState<any>(null);
     const [map, setMap] = useState<any>(null);
+    const [assessmentData, setAssessmentData] = useState<any>([]);
 
     /* views */
-    const [view, setView] = useState<'station' | 'labs' | 'physical' | "open-confirmation">("station");
+    const [view, setView] = useState<'station' | 'lab' | 'physical' | "confirmation-modal" | "image">("station");
     const [activeTab, setActiveTab] = useState<'instructions' | 'patient' | 'findings'>('instructions');
     const [loadingNextStation, setLoadingNextStation] = useState(false);
     const [loadingResults, setLoadingResults] = useState(false);
-
-    /* Events */
 
     /* instruction timer */
     const {
       timeLeft: timeLeftForInstruction,
       isInstructionComplete: isInstructionTimeComplete,
       resetInstructionTimer,
-    } = useInstructionCountdownTimer(instructionTimeInSecs, map || session);
+      startInstructionTimer,
+      stopInstructionTimer,
+      isInstructionRunning
+    } = useInstructionCountdownTimer(instructionTimeInSecs, false);
     
 
     /* livekit and station time */
-    const { start, stop, displayTime, connectionState, expired: stationTimeComplete } = useLiveKitStation(
-      stationTimeInMin,
-      session
-    );
+    const {
+      start,
+      stop,
+      displayTime,
+      connectionState,
+      expired: stationTimeComplete,
+      combinedTranscriptions,
+      resetTimer,
+      pauseTimer,
+      resumeTimer,
+      microphoneTrack,
+      handleToggleMute,
+      agentState,
+      audioTrack,
+      isLoadingRoomAndAgent,
+      showMicOptions,
+      setShowMicOptions,
+      trackReferences,
+      localParticipant,
+      devices,
+      activeDeviceId,
+      setActiveMediaDevice,
+      startTimer: startActualStationTimer,
+    } = useLiveKitStation(stationTimeInMin, session);
+
+    console.log("agentState: ", agentState);
 
     /* dependencies */
      const router = useRouter();
      const { mock } = useParams();
      const { user } = useAuth();
 
+    const isMuted = microphoneTrack?.isMuted ?? false;
 
     useEffect(() => {
       const getMockResults = async () => {
+        await stop();
         setLoadingResults(true);
-        /* get results and push */
+        await getAssessment(assessmentData);
+        setLoadingResults(false);
+        router.push(`/mocks/result/${mock}`);
       };
 
         if(currentStation > totalStations) {
@@ -71,6 +98,7 @@ export function MockProvider({ children }) {
       (async () => {
         try {
           await start();
+          startActualStationTimer();
         } catch (err) {
           toast.error("Failed to start station");
           console.error(err);
@@ -102,7 +130,12 @@ export function MockProvider({ children }) {
             const stationSession = await getStationById(stationObject.station);
 
             setMap(stationMap);
-            setSession(stationSession);
+            setSession({...stationSession, module: stationObject.module});
+
+            if(currentStation > 1) {
+              startInstructionTimer();
+            }
+
           } catch (err) {
             console.error("Failed to load station data:", err);
             toast.error("Failed to load station data");
@@ -124,7 +157,20 @@ export function MockProvider({ children }) {
         try {
           await stop();
           resetInstructionTimer();
-            /* critical for moving to the next station */
+          resetTimer();
+          setAssessmentData((prev) => [
+            ...prev,
+            {
+              station: session?.id,
+              module: session?.module,
+              time: stationTimeInMin,
+              conversation: transformTranscript(combinedTranscriptions),
+              user: user?.id,
+              timeSpent: stationTimeInMin,
+              mock,
+            },
+          ]);
+          /* critical for moving patient on to the next station */
           setCurrentStation((prev) => prev + 1);
         } catch (err) {
           toast.error("Failed to stop station");
@@ -132,20 +178,102 @@ export function MockProvider({ children }) {
         }
       })();
     }, [stationTimeComplete, stop, resetInstructionTimer]);
-
-    
-
-
-
   
+  /* handlers */
+      const handleImageFindings = () => setView("image");
+      const handlePhysicalFindings = () => setView("physical");
+      const handleLabFindings = () => setView("lab");
+      const closeModal = () => setView("station");
 
-  return (
-    <MockContext.Provider
-      value={{}}
-    >
-      {children}
-    </MockContext.Provider>
-  );
+      const handleAskIfStopMock = () => {
+        setView("confirmation-modal");
+        /* @ts-ignore */
+        microphoneTrack.track.mute();
+      };
+
+      const handleStopMock = async () => {
+        await stop();
+        window.location.href = '/mocks';
+
+      };
+
+      const handleResumeMock = () => {
+        setView("station");
+        /* @ts-ignore */
+        microphoneTrack.track.unmute();
+      };
+
+      const handleStartFirstStation = async () => {
+        try {
+          console.log("called: ")
+          startInstructionTimer();
+        } catch (err) {
+          toast.error("Failed to start station");
+          console.error(err);
+        }
+      };
+
+    return (
+      <MockContext.Provider
+        value={{
+          // station flow
+          currentStation,
+          setCurrentStation,
+          map,
+          session,
+          assessmentData,
+          view,
+          setView,
+          activeTab,
+          setActiveTab,
+          loadingNextStation,
+          loadingResults,
+
+          // instruction timer
+          timeLeftForInstruction,
+          isInstructionTimeComplete,
+          resetInstructionTimer,
+
+          // station timer & LiveKit
+          displayTime,
+          stationTimeComplete,
+          combinedTranscriptions,
+          connectionState,
+          start,
+          stop,
+          resetTimer,
+          pauseTimer,
+          resumeTimer,
+          microphoneTrack,
+          handleToggleMute,
+          agentState,
+          audioTrack,
+          isLoadingRoomAndAgent,
+          isMuted,
+          showMicOptions,
+          setShowMicOptions,
+          trackReferences,
+          localParticipant,
+          devices,
+          activeDeviceId,
+          setActiveMediaDevice,
+          isInstructionRunning,
+
+          // handlers
+          handleImageFindings,
+          handlePhysicalFindings,
+          handleLabFindings,
+          closeModal,
+          handleAskIfStopMock,
+          handleStopMock,
+          handleResumeMock,
+          handleStartFirstStation,
+          totalStations,
+        }}
+      >
+        {children}
+      </MockContext.Provider>
+    );
 }
 
 export function useMockContext() {

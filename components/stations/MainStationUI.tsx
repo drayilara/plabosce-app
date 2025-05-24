@@ -43,6 +43,7 @@ function MainStationUI({
             {activeTab === "patient" && (
               <PatientPanel agentState={agentState} audioTrack={audioTrack} />
             )}
+            
             {activeTab === "findings" && (
               <Findings
                 labs={labs}

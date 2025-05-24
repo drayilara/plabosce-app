@@ -1,134 +1,121 @@
 "use client";
 
-import {useEffect} from "react";
 import { AnimatePresence } from "framer-motion";
 import EndMockConfirmationModal from "@/components/mock/EndMockConfirmationModal";
-import MockStation from "@/components/mock/MockStation";
 import ImageModal from "@/components/stations/ImageModal";
 import LabModal from "@/components/stations/LabModal";
 import FullPageLoading from "@/components/shared/FullPageLoading";
-import { useMockContext } from "@/context/MockContext-dep";
-import {useRouter} from "next/navigation";
-
-const totalStations = 16;
+import { useMockContext } from "@/context/MockContext";
+import LivekitPoweredMockStation from "@/components/mock/LivekitMockStation";
+import {
+  RoomAudioRenderer
+} from "@livekit/components-react";
+import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
+import useMicAccess from "@/hooks/useMicAccess";
 
 const Page = () => {
 
   const {
-    view,
-    setview,
-    showFindings,
-    setShowFindings,
-    isLoading,
-    setIsLoading,
-    map,
-    setMap,
-    isNextStation,
-    setIsNextStation,
+    // station flow
     currentStation,
     setCurrentStation,
-    hasStarted,
-    setHasStarted,
-    firstStationInfo,
-    setFirstStationInfo,
-    isInStructionTimerOn,
-    setIsInstructionTimerOn,
-    subsequentStationInfo,
-    setSubsequentStationInfo,
-    stationState,
-    startSession,
-    stopSession,
-    micPermissionState,
-    requestMicrophoneAccess,
-    timeLeft,
-    instructionTimeLeft,
-    isTimeExpended,
-    resumeTimer,
-    pauseTimer,
-    resetTimer,
-    startInstructionTimer,
-    stopInstructionTimer,
+    map,
+    session,
+    assessmentData,
+    view,
+    setView,
+    activeTab,
+    setActiveTab,
+    loadingNextStation,
+    loadingResults,
+
+    // instruction timer
+    timeLeftForInstruction,
+    isInstructionTimeComplete,
     resetInstructionTimer,
-    isInstructionComplete,
+
+    // station timer & LiveKit
+    displayTime,
+    stationTimeComplete,
+    combinedTranscriptions,
+    connectionState,
+    start,
+    stop,
+    resetTimer,
+    pauseTimer,
+    resumeTimer,
+    microphoneTrack,
+    handleToggleMute,
+    agentState,
+    audioTrack,
+    showMicOptions,
+    setShowMicOptions,
+    trackReferences,
+    devices,
+    activeDeviceId,
+    setActiveMediaDevice,
     isInstructionRunning,
-    handleStartFirstStation,
-    handleAutoStart,
-    handleAskIfStopMock,
-    handleStopMock,
-    handleResumeMock,
-    toggleFindings,
+
+    // handlers
     handleImageFindings,
     handlePhysicalFindings,
     handleLabFindings,
     closeModal,
-    handlePushToTalk,
-    inConversation,
-    canAccessMock,
-    isMockInProgress
+    handleAskIfStopMock,
+    handleStopMock,
+    handleResumeMock,
+    isLoadingRoomAndAgent,
+    isMuted,
+    localParticipant,
+    handleStartFirstStation,
+    totalStations,
   } = useMockContext();
 
-  const router = useRouter();
+  console.log("timeLeftForInstruction: ", timeLeftForInstruction);
 
-  useEffect(() => {
-    if (!canAccessMock) {
-      router.push("/paywall?guard=cannot-access-mock");
-    }
-  }, [canAccessMock]);
+  const {micPermissionState, requestAccess} = useMicAccess();
 
+  if(loadingNextStation || !map) {
+    return <FullPageLoading text="We are loading your next station"/>
+  }
 
-  useEffect(() => {
-  const onVisibilityChange = () => {
-    if (document.hidden) {
-      handleStopMock();
-    }
-  };
-
-  document.addEventListener("visibilitychange", onVisibilityChange);
-
-  return () => {
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-  };
-}, []);
-
+  if(loadingResults) {
+    return <FullPageLoading text="We are loading your results"/>
+  }
 
   return (
     <div className="bg-[#E5E5E5]">
-      {view === "loadingMockResult" && <FullPageLoading text="Hang tight, we are getting your result.." />}
-      {view === "station" &&
-        (isLoading ? (
-          <FullPageLoading text="We are grabbing the next  station..." />
-        ) : (
-          <AnimatePresence>
-            <MockStation
-              mock={true}
-              isMockInProgress={isMockInProgress}
-              instructionTimeLeft={instructionTimeLeft}
-              removeStartButton={currentStation > 1 || isInstructionRunning}
-              canShowInstruction={isInstructionRunning || isInstructionComplete}
-              displayTime={timeLeft}
-              state={stationState}
-              requestMicrophoneAccess={requestMicrophoneAccess}
-              micPermissionState={micPermissionState}
-              data={map}
-              showFindings={showFindings}
-              openFindings={toggleFindings}
-              hideFindingsToggler={!isInstructionComplete}
-              handleImageFindings={handleImageFindings}
-              handleLabFindings={handleLabFindings}
-              handlePhysicalFindings={handlePhysicalFindings}
-              handleStart={handleStartFirstStation}
-              handleStop={handleAskIfStopMock}
-              currentStation={currentStation}
-              totalStations={totalStations}
-              isLoading={isLoading}
-              isNextStation={isNextStation}
-              handlePushToTalk={handlePushToTalk}
-              isSessionActive={inConversation}
-            />
-          </AnimatePresence>
-        ))}
+      {view === "station" && map && (
+        <LivekitPoweredMockStation
+          handleStartFirstStation={handleStartFirstStation}
+          currentStation={currentStation}
+          isInstructionRunning={isInstructionRunning}
+          displayTime={displayTime}
+          activeTab={activeTab}
+          map={map}
+          agentState={agentState}
+          connectionState={connectionState}
+          setActiveTab={setActiveTab}
+          audioTrack={audioTrack}
+          handleImageFindings={handleImageFindings}
+          handlePhysicalFindings={handlePhysicalFindings}
+          handleLabFindings={handleLabFindings}
+          inConversation={connectionState === "connected"}
+          isLoading={isLoadingRoomAndAgent}
+          isMuted={isMuted}
+          showMicOptions={showMicOptions}
+          setShowMicOptions={setShowMicOptions}
+          trackReferences={trackReferences}
+          localParticipant={localParticipant}
+          handleToggleMute={handleToggleMute}
+          handleAskIfStopMock={handleAskIfStopMock}
+          devices={devices}
+          activeDeviceId={activeDeviceId}
+          setActiveMediaDevice={setActiveMediaDevice}
+          totalStations={totalStations}
+        />
+      )}
 
-      {/* Image Modal */}
       <AnimatePresence>
         {view === "image" && (
           <ImageModal
@@ -159,7 +146,6 @@ const Page = () => {
         )}
       </AnimatePresence>
 
-      {/* End Mock Session */}
       <AnimatePresence>
         {view === "confirmation-modal" && (
           <EndMockConfirmationModal
@@ -169,6 +155,11 @@ const Page = () => {
           />
         )}
       </AnimatePresence>
+      <RoomAudioRenderer />
+      <MicrophoneAccessModal
+        micPermissionState={micPermissionState}
+        onRequestAccess={requestAccess}
+      />
     </div>
   );
 };

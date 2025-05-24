@@ -9,31 +9,35 @@ const StationProgressBar = ({ currentStation, totalStations }) => {
       <div className="absolute right-[-10px] top-[-2px] z-10">
         <MockFlagIcon />
       </div>
-      <div className="w-[195px] h-5 relative bg-[#f6f6f6] rounded-[100px] overflow-hidden">
+
+      <div className="w-[195px] h-5 relative bg-[#f6f6f6] rounded-full overflow-hidden">
         {/* Blue progress bar */}
         <div
-          className="h-5 left-0 top-0 absolute bg-[#0627ee] rounded-tl-[77.78px] rounded-bl-[77.78px] overflow-hidden"
-          style={{ width: `${progressWidth}%` }} // Dynamically update width
+          className="h-full absolute left-0 top-0 bg-[#0627ee] rounded-l-full"
+          style={{ width: `${progressWidth}%` }}
         >
           <div
-            className=" h-[5px] left-[6px] top-[4px] absolute bg-white/20 rounded-[100px]"
+            className="h-[5px] absolute left-[6px] top-[4px] bg-white/20 rounded-full"
             style={{ width: `${progressWidth}%` }}
           />
         </div>
 
         {/* Station count display */}
-        <div className="left-[50%] top-[-15%] absolute transform -translate-x-1/2 text-center">
+        <div className="absolute left-1/2 top-[-15%] transform -translate-x-1/2 text-center">
           <span
-            className={` ${
-              currentStation >= 8 ? "text-white" : "text-[#0c0d00]"
-            } text-sm font-medium leading-tight`}
+            className="text-sm font-medium leading-tight text-white"
+            style={{
+              // a thin dark outline so the white text is always legible
+              textShadow: "0 0 2px rgba(0,0,0,0.8), 0 0 4px rgba(0,0,0,0.6)",
+            }}
           >
             {currentStation}/
           </span>
           <span
-            className={` ${
-              currentStation >= 9 ? "text-white" : "text-[#767676]"
-            } text-xs font-medium leading-none`}
+            className="text-xs font-medium leading-none text-white"
+            style={{
+              textShadow: "0 0 2px rgba(0,0,0,0.8), 0 0 4px rgba(0,0,0,0.6)",
+            }}
           >
             {totalStations}
           </span>
