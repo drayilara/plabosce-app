@@ -1,15 +1,16 @@
+// @ts-nocheck
 import { useState, useRef, useEffect } from "react";
 
 export default function useInstructionCountdownTimer(
-  initialSeconds: number,
+  initialSeconds,
   isTimerOn = false
 ) {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const [isInstructionRunning, setIsInstructionRunning] = useState(false);
-  const timerRef = useRef<NodeJS.Timer | null>(null);
+  const timerRef = useRef(null);
 
   // Utility to format seconds into mm:ss
-  const formatTime = (secs: number) => {
+  const formatTime = (secs) => {
     const minutes = Math.floor(secs / 60);
     const seconds = secs % 60;
     return `${minutes.toString().padStart(2, "0")}m :${seconds
@@ -27,7 +28,7 @@ export default function useInstructionCountdownTimer(
     timerRef.current = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
-          clearInterval(timerRef.current!);
+          clearInterval(timerRef.current);
           timerRef.current = null;
           setIsInstructionRunning(false);
           return 0;

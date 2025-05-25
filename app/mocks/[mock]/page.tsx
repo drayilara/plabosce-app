@@ -12,6 +12,10 @@ import {
 } from "@livekit/components-react";
 import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
 import useMicAccess from "@/hooks/useMicAccess";
+import { mockVariables } from "@/lib/constants";
+
+const { stationTimeInMin, totalStations, instructionTimeInSecs } =
+  mockVariables;
 
 const Page = () => {
 
@@ -68,13 +72,12 @@ const Page = () => {
     isMuted,
     localParticipant,
     handleStartFirstStation,
-    totalStations,
+    hasClickedToStart,
   } = useMockContext();
 
   console.log("timeLeftForInstruction: ", timeLeftForInstruction);
 
   const {micPermissionState, requestAccess} = useMicAccess();
-
   if(loadingNextStation || !map) {
     return <FullPageLoading text="We are loading your next station"/>
   }
@@ -85,7 +88,7 @@ const Page = () => {
 
   return (
     <div className="bg-[#E5E5E5]">
-      {view === "station" && map && (
+      {view === "station" && map &&  (
         <LivekitPoweredMockStation
           handleStartFirstStation={handleStartFirstStation}
           currentStation={currentStation}
@@ -113,6 +116,9 @@ const Page = () => {
           activeDeviceId={activeDeviceId}
           setActiveMediaDevice={setActiveMediaDevice}
           totalStations={totalStations}
+          timeLeftForInstruction={timeLeftForInstruction}
+          totalTimeForInstruction={instructionTimeInSecs}
+          hasClickedToStart={hasClickedToStart}
         />
       )}
 

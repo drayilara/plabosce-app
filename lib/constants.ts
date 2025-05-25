@@ -382,3 +382,9 @@ export const voices: Voice[] = [
   { name: 'sage',    gender: 'female' },
   { name: 'shimmer', gender: 'female' },
 ] as const;
+
+export const mockVariables = {
+  instructionTimeInSecs: 60,
+  stationTimeInMin: 8,
+  totalStations: 16,
+};

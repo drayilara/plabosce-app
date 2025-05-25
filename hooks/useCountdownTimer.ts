@@ -1,27 +1,22 @@
-import { useState, useEffect } from "react";
+// @ts-nocheck
+import { useState, useEffect, useRef } from "react";
 
-export default function useCountdownTimer(
-  initialMinutes,
-  isSessionActive
-) {
-  const [secondsLeft, setSecondsLeft] = useState(initialMinutes * 60);
+export default function useCountdownTimer(initialMinutes = 0) {
+  const toSeconds = (m) => Math.max(0, Math.round(m * 60));
+
+  const [totalSeconds, setTotalSeconds] = useState(toSeconds(initialMinutes));
+  const [secondsLeft, setSecondsLeft] = useState(totalSeconds);
   const [isPaused, setIsPaused] = useState(true);
   const [expired, setExpired] = useState(false);
+  const timerRef = useRef(null);
 
   useEffect(() => {
-    setSecondsLeft(initialMinutes * 60);
-    setExpired(false);
-    setIsPaused(true);
-  }, [initialMinutes]);
-
-  useEffect(() => {
-    let timerId;
-
-    if (isSessionActive && !isPaused) {
-      timerId = setInterval(() => {
+    if (!isPaused && timerRef.current === null) {
+      timerRef.current = setInterval(() => {
         setSecondsLeft((prev) => {
           if (prev <= 1) {
-            clearInterval(timerId);
+            clearInterval(timerRef.current);
+            timerRef.current = null;
             setExpired(true);
             return 0;
           }
@@ -30,53 +25,62 @@ export default function useCountdownTimer(
       }, 1000);
     }
 
-    return () => {
-      if (timerId) clearInterval(timerId);
-    };
-  }, [isSessionActive, isPaused]);
+    if (isPaused && timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
 
-  const startTimer = () => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [isPaused]);
+
+  const startTimer = (minutes = initialMinutes) => {
+    const secs = toSeconds(minutes);
+    setTotalSeconds(secs);
+    setSecondsLeft(secs);
     setExpired(false);
-    setSecondsLeft(initialMinutes * 60);
     setIsPaused(false);
   };
 
-  const resetTimer = () => {
-    setSecondsLeft(initialMinutes * 60);
+  const resetTimer = (minutes = initialMinutes) => {
+    const secs = toSeconds(minutes);
+    setTotalSeconds(secs);
+    setSecondsLeft(secs);
     setExpired(false);
     setIsPaused(true);
   };
 
   const pauseTimer = () => setIsPaused(true);
-  const resumeTimer = () => setIsPaused(false);
+  const resumeTimer = () => {
+    if (!expired) setIsPaused(false);
+  };
 
   const minutes = Math.floor(secondsLeft / 60);
   const seconds = secondsLeft % 60;
-
-  const formattedMinutes = minutes.toString().padStart(2, "0");
-  const formattedSeconds = seconds.toString().padStart(2, "0");
-  const timeLeft = `${formattedMinutes}:${formattedSeconds}`;
+  const timeLeft = `${minutes.toString().padStart(2, "0")}:${seconds
+    .toString()
+    .padStart(2, "0")}`;
 
   const isTimeExpended = secondsLeft <= 0;
 
-  const totalInitialSeconds = initialMinutes * 60;
-  const timeSpent = totalInitialSeconds - secondsLeft;
+  const timeSpent = totalSeconds - secondsLeft;
   const spentMinutes = Math.floor(timeSpent / 60);
   const spentSeconds = timeSpent % 60;
   const timeSpentFormatted = `${spentMinutes
     .toString()
-    .padStart(2, "0")}}:${spentSeconds.toString().padStart(2, "0")}`;
+    .padStart(2, "0")}:${spentSeconds.toString().padStart(2, "0")}`;
 
   return {
     minutes,
     seconds,
+    timeLeft,
     timeSpent: timeSpentFormatted,
+    expired,
+    isTimeExpended,
+    startTimer,
     resetTimer,
     pauseTimer,
     resumeTimer,
-    startTimer,
-    timeLeft,
-    isTimeExpended,
-    expired
   };
 }

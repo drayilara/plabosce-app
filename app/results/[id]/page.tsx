@@ -25,8 +25,11 @@ const PageContent = () => {
   const searchParams = useSearchParams();
   const isMockStation = searchParams.get("isMockStation");
   const station = searchParams.get("station");
+  const mock = isMockStation && searchParams.get("mock");
   const sessionTable =
     isMockStation === "true" ? "mock_sessions" : "completed_sessions";
+  
+
 
   useEffect(() => {
     const mapData = async () => {
@@ -69,6 +72,10 @@ const PageContent = () => {
   };
 
   const navigateToSpecificModule = () => {
+    if(mock) {
+      router.push(`/mocks/result/${mock}`);
+      return;
+    }
     router.push(`/modules/${data.moduleId}`);
   };
 

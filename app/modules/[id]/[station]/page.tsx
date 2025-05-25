@@ -59,10 +59,16 @@ export default function StationPage() {
     kind: "audioinput",
   });
 
-  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent, expired } = useCountdownTimer(
-    map?.time,
-    inConversation,
-  );
+  console.log("inConversation: ", inConversation)
+
+  const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent, expired, startTimer } = 
+  useCountdownTimer(map?.time ?? 0);
+  
+    useEffect(() => {
+      if (map?.time) {
+        resetTimer(map.time);
+      }
+    }, [map?.time]);
 
   const displayTime = `${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 
@@ -181,6 +187,7 @@ export default function StationPage() {
       await room.localParticipant.setMicrophoneEnabled(true); 
       setIsLoading(false);
       await handleProcter("start");
+      startTimer();
     } catch (error) {
       console.error("Connection failed:", error);
       toast.error(error?.message ?? 'Something went wrong while starting your station');
@@ -233,6 +240,7 @@ export default function StationPage() {
     pauseTimer();
     /* @ts-ignore */
     microphoneTrack?.track.mute();
+    pauseTimer();
     setView("confirmation-modal");
   };
 
@@ -261,6 +269,7 @@ export default function StationPage() {
     resumeTimer();
     /* @ts-ignore */
     microphoneTrack?.track.unmute();
+    resumeTimer();
     setView("station");
     setActiveTab("instructions");
   };

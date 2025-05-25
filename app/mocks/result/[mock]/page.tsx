@@ -49,7 +49,7 @@ const page = () => {
 
 
   const navigateToResult = (id) => {
-    router.push(`/results/${id}?isMockStation=true`);
+    router.push(`/results/${id}?isMockStation=true&mock=${mock}`);
   };
 
   if (!results) {

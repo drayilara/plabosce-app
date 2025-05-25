@@ -3,19 +3,18 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import useInstructionCountdownTimer from "@/hooks/useInstructionTimer";
-import { mockData } from "@/lib/constants";
+import { mockData, mockVariables } from "@/lib/constants";
 import { useAuth } from "@/context/AuthContext";
 import { getStationMap, getStationById, getSubscription } from "@/lib/db/prod";
 import getAssessment from "@/lib/getAssessment";
 import useLiveKitStation from "@/hooks/useLiveKitStation";
 import { toast } from "react-hot-toast";
 import transformTranscript from "@/lib/transformTranscript";
+import usePageActivity from "@/hooks/usePageActivity";
 
 const MockContext = createContext(null);
-const instructionTimeInSecs = 1;
-const stationTimeInMin = .3;
-const totalStations = 2;
 
+const {stationTimeInMin, totalStations, instructionTimeInSecs} = mockVariables;
 
 
 export function MockProvider({ children }) {
@@ -24,6 +23,7 @@ export function MockProvider({ children }) {
     const [session, setSession] = useState<any>(null);
     const [map, setMap] = useState<any>(null);
     const [assessmentData, setAssessmentData] = useState<any>([]);
+    const [hasClickedToStart, setHasClickedToStart] = useState(false);
 
     /* views */
     const [view, setView] = useState<'station' | 'lab' | 'physical' | "confirmation-modal" | "image">("station");
@@ -41,6 +41,8 @@ export function MockProvider({ children }) {
       isInstructionRunning
     } = useInstructionCountdownTimer(instructionTimeInSecs, false);
     
+  const { isVisible, isFocused } = usePageActivity();
+
 
     /* livekit and station time */
     const {
@@ -75,14 +77,30 @@ export function MockProvider({ children }) {
      const { mock } = useParams();
      const { user } = useAuth();
 
+    useEffect(() => {
+      if(window && !isFocused && !isVisible) {
+        window.location.href = '/mocks';
+      }
+    }, [isFocused, isVisible]);
+
     const isMuted = microphoneTrack?.isMuted ?? false;
+
+    useEffect(() => {
+    if (!user) return;
+    const paymentGuard = async () => {
+      const sub = await getSubscription(user.id);
+      if(sub?.status != "paid"){
+          router.push("/paywall");
+      }
+    }
+    paymentGuard();
+  }, [user]);
 
     useEffect(() => {
       const getMockResults = async () => {
         await stop();
         setLoadingResults(true);
         await getAssessment(assessmentData);
-        setLoadingResults(false);
         router.push(`/mocks/result/${mock}`);
       };
 
@@ -193,8 +211,9 @@ export function MockProvider({ children }) {
 
       const handleStopMock = async () => {
         await stop();
-        window.location.href = '/mocks';
-
+        if(window) {
+          window.location.href = '/mocks';
+        }
       };
 
       const handleResumeMock = () => {
@@ -207,6 +226,7 @@ export function MockProvider({ children }) {
         try {
           console.log("called: ")
           startInstructionTimer();
+          setHasClickedToStart(true);
         } catch (err) {
           toast.error("Failed to start station");
           console.error(err);
@@ -269,6 +289,7 @@ export function MockProvider({ children }) {
           handleResumeMock,
           handleStartFirstStation,
           totalStations,
+          hasClickedToStart,
         }}
       >
         {children}

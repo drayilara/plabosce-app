@@ -28,4 +28,7 @@ export default {
   plugins: [
     require('@tailwindcss/typography'),
   ],
+  corePlugins: {
+    stroke: true
+  }
 } satisfies Config;
