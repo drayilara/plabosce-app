@@ -33,36 +33,7 @@ export async function POST(request: NextRequest) {
   try {
     const stationInformation = await request.json();
 
-    const { script, ideas, concerns, expectations, keyInfo, relevantKnowledge, diagnosis, email } = stationInformation;
-
-    console.log("stationInformation: ", stationInformation);
-
-     const { object } = await generateObject({
-       model: openai("gpt-4o-mini"),
-       prompt: getVoiceStyle({
-         script,
-         ideas,
-         concerns,
-         expectations,
-       }),
-       schema: z.object({
-         style: z.string(),
-         sex: z.string(),
-         voice: z.enum([
-           "alloy",
-           "ash",
-           "ballad",
-           "coral",
-           "echo",
-           "sage",
-           "shimmer",
-         ]),
-       }),
-     });
-    
-    const { voice, style } = object;
-
-    console.log("voice stuff: ", object);
+    const { script, ideas, concerns, expectations, keyInfo, relevantKnowledge, diagnosis, email, voice, style } = stationInformation;
     
     const instructions = simulationPrompt(
       {

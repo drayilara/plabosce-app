@@ -304,6 +304,7 @@ const Page = () => {
   console.log("timeLeftForInstruction: ", timeLeftForInstruction);
 
   const { micPermissionState, requestAccess } = useMicAccess();
+
   if (loadingNextStation || !map) {
     return <FullPageLoading text="We are loading your next station" />;
   }
