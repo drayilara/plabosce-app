@@ -384,7 +384,7 @@ export const voices: Voice[] = [
 ] as const;
 
 export const mockVariables = {
-  instructionTimeInSecs: 60,
-  stationTimeInMin: 8,
-  totalStations: 16,
+  instructionTimeInSecs: 2,
+  stationTimeInMin: 0.1,
+  totalStations: 2,
 };

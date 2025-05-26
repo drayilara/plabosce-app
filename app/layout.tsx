@@ -57,7 +57,7 @@ export default function RootLayout({
       <RoomContext.Provider value={room}>
         <AuthProvider>
           <NavProvider>
-            <MockProvider>
+           {/*  <MockProvider> */}
               <MobileLayout>
                 {shouldWrapWithLayout ? (
                   <DashboardLayout>{children}</DashboardLayout>
@@ -67,7 +67,7 @@ export default function RootLayout({
                 <Analytics />
               </MobileLayout>
               <Toaster position="top-center" reverseOrder={false} />
-            </MockProvider>
+           {/*  </MockProvider> */}
           </NavProvider>
         </AuthProvider>
       </RoomContext.Provider>
