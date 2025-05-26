@@ -5,7 +5,6 @@ import EndMockConfirmationModal from "@/components/mock/EndMockConfirmationModal
 import ImageModal from "@/components/stations/ImageModal";
 import LabModal from "@/components/stations/LabModal";
 import FullPageLoading from "@/components/shared/FullPageLoading";
-import { useMockContext } from "@/context/MockContext";
 import LivekitPoweredMockStation from "@/components/mock/LivekitMockStation";
 import {
   RoomAudioRenderer
@@ -13,9 +12,7 @@ import {
 import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
 import useMicAccess from "@/hooks/useMicAccess";
 
-/* ===== mock context stuff - migrated, might deprecated context eventually ======== */
-
-import { createContext, useContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import useInstructionCountdownTimer from "@/hooks/useInstructionTimer";
 import { mockData, mockVariables } from "@/lib/constants";
@@ -28,66 +25,10 @@ import transformTranscript from "@/lib/transformTranscript";
 import usePageActivity from "@/hooks/usePageActivity";
 
 
-/* ===== mock context stuff ======== */
-
-
 const { stationTimeInMin, totalStations, instructionTimeInSecs } =
   mockVariables;
 
 const Page = () => {
-  /* const {
-    currentStation,
-    setCurrentStation,
-    map,
-    session,
-    assessmentData,
-    view,
-    setView,
-    activeTab,
-    setActiveTab,
-    loadingNextStation,
-    loadingResults,
-
-    timeLeftForInstruction,
-    isInstructionTimeComplete,
-    resetInstructionTimer,
-
-    displayTime,
-    stationTimeComplete,
-    combinedTranscriptions,
-    connectionState,
-    start,
-    stop,
-    resetTimer,
-    pauseTimer,
-    resumeTimer,
-    microphoneTrack,
-    handleToggleMute,
-    agentState,
-    audioTrack,
-    showMicOptions,
-    setShowMicOptions,
-    trackReferences,
-    devices,
-    activeDeviceId,
-    setActiveMediaDevice,
-    isInstructionRunning,
-
-    handleImageFindings,
-    handlePhysicalFindings,
-    handleLabFindings,
-    closeModal,
-    handleAskIfStopMock,
-    handleStopMock,
-    handleResumeMock,
-    isLoadingRoomAndAgent,
-    isMuted,
-    localParticipant,
-    handleStartFirstStation,
-    hasClickedToStart,
-  } = useMockContext(); */
-
-  /* ====== context logic ======== */
 
   /* core */
   const [currentStation, setCurrentStation] = useState(1);
