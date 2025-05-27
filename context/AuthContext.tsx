@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter, usePathname } from "next/navigation";
-import { checkIfUserHasSubscription, createUserIfNew } from "@/lib/db/prod";
+import { checkIfUserHasSubscription, isNewUser, getUserSubscriptionStatus, getUserCompletedSessions } from "@/lib/db/prod";
+import {FREE_STATION_COUNT} from "@/lib/constants";
 
 const AuthContext = createContext(null);
 
@@ -61,25 +62,26 @@ export const AuthProvider = ({ children }) => {
     setUser(session?.user ?? null);
 
     // Check if it's a new user
-    const isNewUser = await createUserIfNew(session?.user);
+    const newUser = await isNewUser(session?.user);
 
-    if (isNewUser) {
-      // Brand-new user => go to onboarding
+    if (newUser) {
       router.push("/onboarding");
       setAuthInitialized(true);
       return;
     }
 
-    // Otherwise, if it's a SIGNED_IN event for an existing user => check subscription
-    if (event === "SIGNED_IN" && !isNewUser) {
-      const isSubbed = await checkIfUserHasSubscription(session?.user.id);
-      console.log({ isSubbed });
+    if (event === "SIGNED_IN" && !newUser) {
+      const status = await getUserSubscriptionStatus(session?.user.id);
+      const completed_stations = await getUserCompletedSessions(session?.user.id);
 
-      if (isSubbed) {
-        router.push("/dashboard");
-      } else {
-        router.push("/paywall");
-      }
+        if (status === "paid" || status === "tester") {
+          router.push("/dashboard");
+        } else if (
+          status === "expired" ||                   
+          (status === "trial" && completed_stations.length > FREE_STATION_COUNT)
+        ) {
+          router.push("/paywall");
+        }
 
       setAuthInitialized(true);
     }

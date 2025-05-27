@@ -103,8 +103,8 @@ const Page = () => {
   useEffect(() => {
     if (!user) return;
     const paymentGuard = async () => {
-      const sub = await getSubscription(user.id);
-      if (sub?.status != "paid") {
+      const {status} = await getSubscription(user.id);
+      if (status === "trial" || status === "expired") { // only paid and testers can access mocks
         router.push("/paywall");
       }
     };

@@ -594,7 +594,7 @@ export async function getSubscription(userId: string) {
 
 export async function checkIfUserHasSubscription(userId: string) {
   if (!userId) {
-    console.log("No user ID provided.");
+    console.log("No user ID provided."); 
     return false;
   }
 
@@ -628,7 +628,7 @@ export async function checkIfUserHasSubscription(userId: string) {
 
     await supabase
       .from("users")
-      .update({ subscription: { ...data.subscription, status: "expired" } })
+      .update({ subscription: { ...data.subscription, status: "expired", plan: null } })
       .eq("id", userId);
 
     return false;
@@ -638,37 +638,17 @@ export async function checkIfUserHasSubscription(userId: string) {
   return true;
 }
 
-export const createUserIfNew = async (newUser) => {
-  console.log("createUserIfNew was called");
-  try {
-    // 1. Check if user row already exists
-    const { data: existingUser, error: fetchError } = await supabase
-      .from("users")
-      .select("*")
-      .eq("id", newUser.id)
-      .maybeSingle();
+export const isNewUser = async (newUser) => {
+  const { data, error } = await supabase
+    .from("users")
+    .select("id")
+    .eq("id", newUser.id)
+    .maybeSingle();
 
-    if (fetchError) console.log("user existence check error: ", fetchError);
-
-    console.log("existingUser: ", existingUser);
-    // 2. If user does not exist, insert them
-    if (!existingUser) {
-      const { error: insertError } = await supabase.from("users").insert({
-        id: newUser.id,
-        email: newUser.email,
-      });
-      if (insertError) console.log("User insertion error: ", insertError);
-
-      // Return true indicating we inserted a brand-new user
-      return true;
-    }
-
-    // If user already exists, return false (not new)
-    return false;
-  } catch (error) {
-    console.log("This error is expecterd:", error);
-  }
+  if (error) throw error;
+  return !data;
 };
+
 
 export async function getUserCompletedSessions(userId: string) {
   if (!userId) {
@@ -727,3 +707,33 @@ export async function getStationsCount() {
   if (error) throw error;
   return count ?? 0;
 }
+
+export async function getUserSubscriptionStatus(userId: string) {
+  // pull the subscription JSONB for this user
+  const { data, error } = await supabase
+    .from("users")
+    .select("subscription")
+    .eq("id", userId)
+    .single();
+
+  if (error || !data?.subscription) return null; // user not found / no subscription column
+
+  let { status, expiration_date } = data.subscription;
+
+  // if it was “paid” but has passed its expiration date, mark as “expired”
+  if ((status === "paid" || status === "tester") && expiration_date) {
+    const expired = new Date(expiration_date) < new Date();
+    if (expired) {
+      status = "expired";
+      await supabase
+        .from("users")
+        .update({
+          subscription: { ...data.subscription, status, plan: null },
+        })
+        .eq("id", userId);
+    }
+  }
+
+  return status; // "paid" | "trial" | "expired" | null | "tester"
+}
+

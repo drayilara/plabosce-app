@@ -15,6 +15,8 @@ import {simulationPrompt} from "@/lib/prompts";
 export const runtime = "nodejs";
 export const revalidate = 0;
 
+
+
 const agentName = `SIMULATION_AGENT`;
 
 const API_KEY = process.env.LIVEKIT_API_KEY;

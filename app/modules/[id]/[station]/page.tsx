@@ -213,10 +213,11 @@ export default function StationPage() {
         if (!user) return;
         const userCompletedSessions = await getUserCompletedSessions(user.id);
         console.log("userCompletedSessions", userCompletedSessions);
-        const sub = await getSubscription(user.id)
-        console.log("sub", sub);
-        if (userCompletedSessions.length > FREE_STATION_COUNT && sub?.status != "paid") {
-          router.push("/paywall?guard=exceeded-station-limit");
+        const {status} = await getSubscription(user.id)
+
+        if status === "expired" ||                   
+          (status === "trial" && completed_stations.length > FREE_STATION_COUNT) {
+          router.push("/paywall");
         }
       }
       guard();

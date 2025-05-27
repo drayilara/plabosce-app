@@ -363,7 +363,7 @@ export const mockData = [
   },
 ];
 
-export const FREE_STATION_COUNT = 3;
+export const FREE_STATION_COUNT = 5;
 
 /* "verse" is a available but ommited on purpose. */
 export type Gender = 'male' | 'female';
