@@ -13,7 +13,7 @@ import ImageModal from "@/components/stations/ImageModal";
 import EndSessionConfirmationModal from "@/components/stations/EndSessionConfirmationModal";
 import LabModal from "@/components/stations/LabModal";
 import getAssessment from "@/lib/getAssessment";
-import {FREE_STATION_COUNT, StationInformation, defaultSessionObj, onDeviceFailure} from "@/lib/constants"
+import {FREE_STATION_COUNT,EXTENDED_STATION_LIMIT, StationInformation, defaultSessionObj, onDeviceFailure} from "@/lib/constants"
 import FullPageLoading from "@/components/shared/FullPageLoading"
 import { useMutation } from "@tanstack/react-query";
 import type { ConnectionDetails } from "@/app/api/agent-token/route";
@@ -215,10 +215,13 @@ export default function StationPage() {
         console.log("userCompletedSessions", userCompletedSessions);
         const {status} = await getSubscription(user.id)
 
-        if status === "expired" ||                   
-          (status === "trial" && completed_stations.length > FREE_STATION_COUNT) {
-          router.push("/paywall");
-        }
+        if (
+            status === "expired" ||
+            (status === "trial"    && userCompletedSessions.length > FREE_STATION_COUNT) ||
+            (status === "extended" && userCompletedSessions.length > EXTENDED_STATION_LIMIT)
+          ) {
+            router.push("/paywall");
+          }
       }
       guard();
     }, [user]);

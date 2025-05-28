@@ -6,6 +6,14 @@ import Legal from "./Legal";
 import Logout from "./Logout";
 import Preference from "./Preference";
 import Logo from "@/components/icons/Logo";
+import {capitalize} from "lodash"
+import { Crown } from 'lucide-react';
+
+const SubLogo = () => (
+  <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+    <Crown className="w-4 h-4 text-white" />
+  </div>
+);
 
 const Settings = ({
   openTimerModal,
@@ -18,6 +26,10 @@ const Settings = ({
   user,
   displayName,
 }) => {
+
+  const status = field?.subscription.status; 
+  const plan = field?.subscription.plan
+
   return (
     <div className="w-full">
       <div className="w-full bg-white">
@@ -49,23 +61,28 @@ const Settings = ({
             </div>
           </div>
           {!field?.subscription ||
-          field?.subscription.status === "trial" ||
-          field?.subscription.status === "expired" ? (
-            <div
-              className="p-1 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer"
-              onClick={navigateToPayWall}
-            >
-              <div className="flex  items-center gap-1 ">
-                <div className="scale-50">
-                <Logo />
+          status === "trial" ||
+          status === "expired" || status === "extended" || "tester" ? (
+                <div
+                  className="p-1 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer hover:bg-gray-50 transition-colors"
+                  onClick={navigateToPayWall}
+                >
+                  <div className="flex items-center gap-1">
+                    <div className="scale-50">
+                      <SubLogo />
+                    </div>
+                    <div className="flex flex-col">
+                      <div className="text-[#0c0d00] text-xs font-bold leading-none">
+                        Subscribe to gain full access.
+                      </div>
+                      <div className="text-gray-500 text-[10px] font-medium leading-tight mt-0.5">
+                        Current: {plan ? capitalize(plan) : "Free trial"}
+                      </div>
+                    </div>
+                  </div>
+                  <SettingsRightArrow />
                 </div>
-                <div className=" text-[#0c0d00] text-xs font-bold  leading-none">
-                  Subscribe to Plabosce and have full access
-                </div>
-              </div>
-              <SettingsRightArrow />
-            </div>
-          ) : (
+              ) : (
             <div className="p-3 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer">
               <div className="flex  items-center gap-1 ">
                 <div className="scale-50">

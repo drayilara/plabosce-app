@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter, usePathname } from "next/navigation";
 import { checkIfUserHasSubscription, isNewUser, getUserSubscriptionStatus, getUserCompletedSessions } from "@/lib/db/prod";
-import {FREE_STATION_COUNT} from "@/lib/constants";
+import {FREE_STATION_COUNT, EXTENDED_STATION_LIMIT} from "@/lib/constants";
 
 const AuthContext = createContext(null);
 
@@ -74,14 +74,16 @@ export const AuthProvider = ({ children }) => {
       const status = await getUserSubscriptionStatus(session?.user.id);
       const completed_stations = await getUserCompletedSessions(session?.user.id);
 
-        if (status === "paid" || status === "tester") {
+       if (status === "paid" || status === "tester") {
           router.push("/dashboard");
         } else if (
-          status === "expired" ||                   
-          (status === "trial" && completed_stations.length > FREE_STATION_COUNT)
+          status === "expired" ||
+          (status === "trial"    && completed_stations.length > FREE_STATION_COUNT) ||
+          (status === "extended" && completed_stations.length > EXTENDED_STATION_LIMIT)
         ) {
           router.push("/paywall");
         }
+
 
       setAuthInitialized(true);
     }

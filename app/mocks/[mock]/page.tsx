@@ -15,7 +15,7 @@ import useMicAccess from "@/hooks/useMicAccess";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import useInstructionCountdownTimer from "@/hooks/useInstructionTimer";
-import { mockData, mockVariables } from "@/lib/constants";
+import { mockData, mockVariables, EXTENDED_STATION_LIMIT } from "@/lib/constants";
 import { useAuth } from "@/context/AuthContext";
 import { getStationMap, getStationById, getSubscription } from "@/lib/db/prod";
 import getAssessment from "@/lib/getAssessment";
@@ -104,7 +104,7 @@ const Page = () => {
     if (!user) return;
     const paymentGuard = async () => {
       const {status} = await getSubscription(user.id);
-      if (status === "trial" || status === "expired") { // only paid and testers can access mocks
+      if (status !== "paid") { 
         router.push("/paywall");
       }
     };

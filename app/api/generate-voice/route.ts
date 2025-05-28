@@ -1,5 +1,3 @@
-// app/api/voice-style/route.ts (Next 13/14 “app” router)
-// -------------------------------------------------------
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { openai } from '@ai-sdk/openai';

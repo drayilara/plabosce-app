@@ -388,3 +388,5 @@ export const mockVariables = {
   stationTimeInMin: 8,
   totalStations: 16,
 };
+
+export const EXTENDED_STATION_LIMIT = 10
