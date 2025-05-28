@@ -18,7 +18,7 @@ const Pricing = () => {
         <PricingCard
           title="FREE"
           price="0"
-          description="Get a 3 days sneak peek of the platform."
+          description="Practice 5 stations for free."
         />
         <PricingCard
           title="1 MONTH ACCESS"
@@ -26,8 +26,8 @@ const Pricing = () => {
           description="Exam is very close? This is a great option to save money."
         />
         <PricingCard
-          price="80"
-          title="3 MONTHS ACCESS"
+          price="50"
+          title="2 MONTHS ACCESS"
           description="Fast-track your readiness with structured, focused practice."
         />
         <RecommendedCard />
@@ -80,10 +80,10 @@ const RecommendedCard = () => (
         style={{ backgroundBlendMode: "overlay" }}
       ></div>
       <div className="relative z-10 flex flex-col gap-3">
-        <span className="text-sm font-bold tracking-wide">6 MONTHS ACCESS</span>
+        <span className="text-sm font-bold tracking-wide">3 MONTHS ACCESS</span>
         <div className="font-bold flex items-end">
           <span className="text-xl">£</span>
-          <h4 className="text-4xl">120</h4>
+          <h4 className="text-4xl">80</h4>
         </div>
         <p className="text-base font-medium leading-normal">
           Build confidence, perfect your skills, and master every station!

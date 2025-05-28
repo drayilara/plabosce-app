@@ -30,14 +30,14 @@ const page = () => {
       priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_1MONTH,
     },
     {
+      plan: "2 Months Access",
+      price: "£50",
+      priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_2MONTHS,
+    },
+    {
       plan: "3 Months Access",
       price: "£80",
       priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_3MONTHS,
-    },
-    {
-      plan: "6 Months Access",
-      price: "£120",
-      priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_6MONTHS,
     },
   ];
 

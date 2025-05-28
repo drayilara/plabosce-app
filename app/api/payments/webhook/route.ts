@@ -61,8 +61,8 @@ async function handleSuccessfulPayment(session: any) {
     let selectedPlan;
     if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_3MONTHS) {
       selectedPlan = "3 Months Access";
-    } else if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_6MONTHS) {
-      selectedPlan = "6 Months Access";
+    } else if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_2MONTHS) {
+      selectedPlan = "2 Months Access";
     } else if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_1MONTH) {
       selectedPlan = "1 Month Access";
     } else {
@@ -74,8 +74,8 @@ async function handleSuccessfulPayment(session: any) {
     const monthsToAdd =
       {
         "1 Month Access": 1,
+        "2 Months Access": 2,
         "3 Months Access": 3,
-        "6 Months Access": 6,
       }[selectedPlan] || 0;
 
     // Set expiration date

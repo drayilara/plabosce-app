@@ -4,19 +4,7 @@ import { updateUserField } from "@/lib/db/prod";
 
 export async function POST(request) {
   try {
-    const { priceId, userId, discountCode } = await request.json();
-
-    // only these two price IDs get the coupon
-    const discountablePriceIds = [
-      process.env.NEXT_PUBLIC_STRIPE_PRICE_3MONTHS,
-      process.env.NEXT_PUBLIC_STRIPE_PRICE_6MONTHS,
-    ];
-
-    // build discounts array conditionally
-    const discounts = [];
-    if (discountCode && discountablePriceIds.includes(priceId)) {
-      discounts.push({ coupon: process.env.STRIPE_COUPON_ID });
-    }
+    const { priceId, userId } = await request.json();
 
     // Create checkout session
     const session = await stripe.checkout.sessions.create({
@@ -28,7 +16,6 @@ export async function POST(request) {
         },
       ],
       mode: "payment",
-      discounts,
       success_url: `${process.env.BASE_URL}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.BASE_URL}/dashboard`,
       metadata: { userId, priceId },

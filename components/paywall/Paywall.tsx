@@ -36,7 +36,7 @@ const Paywall = ({
             exam.
           </p>
           <div className="w-full bg-[#f6f6f6] gap-2 p-2 flex flex-col items-center rounded-3xl">
-            {paymentPlans.map((paymentPlan, index) => (
+            {/* {paymentPlans.map((paymentPlan, index) => (
               <button
                 className="h-11 p-3 bg-white rounded-2xl justify-between items-center flex w-full"
                 key={paymentPlan.plan}
@@ -56,62 +56,34 @@ const Paywall = ({
                     {paymentPlan.plan}
                   </div>
                 </div>
-                <div className="text-right text-[#0c0d00] text-xs font-medium ">
-                  {discountMessage === "success"
-                    ? "£" + Number(paymentPlan.price.slice(1)) / 2
-                    : paymentPlan.price}
-                </div>
               </button>
-            ))}
-            {/* Apply Coupon Section */}
-            {/* Apply Coupon Section - hide for 1 Month Access */}
-            {selected !== "1 Month Access" && ( 
-              <div className="mt-2 w-full text-[#0c0d00] ">
-                {showCouponInput ? (
-                  <div className="w-full ">
-                    <p className="text-center font-medium mb-2">
-                      Apply coupon code
-                    </p>
-                    <div className="flex gap-3 w-full justify-center">
-                      <input
-                        type="text"
-                        placeholder="Enter coupon code"
-                        value={discountCode || ""}
-                        onChange={(e) => setDiscountCode(e.target.value)}
-                        className=" p-2 rounded  outline-none placeholder:text-sm"
-                      />
-                      <button
-                        onClick={validateCoupon}
-                        className="bg-elements-accent  h-[42px] text-sm font-bold px-2 rounded "
-                      >
-                        Apply
-                      </button>
-                    </div>
-                    {discountMessage && (
-                      <p
-                        className={`${
-                          discountMessage === "error" && "text-red-500"
-                        } ${
-                          discountMessage === "success" && "text-green-600"
-                        } text-center mt-1 text-xs`}
-                      >
-                        {discountMessage === "error" &&
-                          "The coupon code entered is not valid."}
-                        {discountMessage === "success" &&
-                          "50% off Coupon Applied."}
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => setShowCouponInput(true)}
-                    className="text-[#0c0d00] text-sm font-bold leading-tight underline flex mx-auto"
-                  >
-                    Apply Coupon
-                  </button>
-                )}
+            ))} */}
+
+             {paymentPlans.map((paymentPlan) => (
+            <button
+              className="h-11 p-3 bg-white rounded-2xl justify-between items-center flex w-full border border-gray-100 hover:border-gray-200 transition-colors"
+              key={paymentPlan.plan}
+              onClick={() => handleSelect(paymentPlan.plan)}
+            >
+            <div className="h-5 justify-start items-center gap-2 flex">
+            <div
+              className={`w-4 h-4 flex items-center justify-center ${
+                selected === paymentPlan.plan
+                  ? "bg-[#0627ee]"
+                  : "border border-[#EFEFEF]"
+                  } rounded-full`}
+                >
+                  {selected === paymentPlan.plan && <Check />}
+                </div>
+                <div className="text-[#0c0d00] text-sm font-bold leading-tight">
+                  {paymentPlan.plan}
+                </div>
               </div>
-            )}
+              <div className="text-[#0c0d00] text-sm font-semibold">
+                {paymentPlan.price} one-time
+              </div>
+            </button>
+          ))}
 
             <Button
               colorScheme={"yellow"}
