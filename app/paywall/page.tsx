@@ -23,6 +23,7 @@ const page = () => {
   }
 
 
+  /* redeploy for env update */
   const paymentPlans = [
     {
       plan: "1 Month Access",
