@@ -592,52 +592,6 @@ export async function getSubscription(userId: string) {
   return data?.subscription || null;
 }
 
-export async function checkIfUserHasSubscription(userId: string) {
-  if (!userId) {
-    console.log("No user ID provided."); 
-    return false;
-  }
-
-  const { data, error } = await supabase
-    .from("users")
-    .select("subscription")
-    .eq("id", userId)
-    .single();
-
-  if (error) {
-    console.error("Error fetching subscription:", error);
-    return false;
-  }
-
-  if (!data?.subscription) {
-    console.log("No subscription found for user.");
-    return false;
-  }
-
-  const { expiration_date, status } = data.subscription;
-  const expirationDate = new Date(expiration_date);
-  const now = new Date();
-
-  if (status === "expired") {
-    console.log("Subscription expired.");
-    return false;
-  }
-
-  if (now > expirationDate) {
-    console.log("Subscription expired.");
-
-    await supabase
-      .from("users")
-      .update({ subscription: { ...data.subscription, status: "expired", plan: null } })
-      .eq("id", userId);
-
-    return false;
-  }
-
-  console.log("Subscription active.");
-  return true;
-}
-
 export const isNewUser = async (newUser) => {
   const { data, error } = await supabase
     .from("users")
@@ -709,6 +663,7 @@ export async function getStationsCount() {
 }
 
 export async function getUserSubscriptionStatus(userId: string) {
+  console.log("called writer: ")
   // pull the subscription JSONB for this user
   const { data, error } = await supabase
     .from("users")
@@ -716,14 +671,16 @@ export async function getUserSubscriptionStatus(userId: string) {
     .eq("id", userId)
     .single();
 
-  if (error || !data?.subscription) return null; // user not found / no subscription column
+  if (error || !data?.subscription) return null;
 
   let { status, expiration_date } = data.subscription;
 
   // if it was “paid” but has passed its expiration date, mark as “expired”
   if ((status === "paid" || status === "tester") && expiration_date) {
+    console.log("entered writer conditions... ")
     const expired = new Date(expiration_date) < new Date();
     if (expired) {
+      console.log("entered writer conditions and set status to expired... ")
       status = "expired";
       await supabase
         .from("users")

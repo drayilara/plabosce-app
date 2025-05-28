@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter, usePathname } from "next/navigation";
-import { checkIfUserHasSubscription, isNewUser, getUserSubscriptionStatus, getUserCompletedSessions } from "@/lib/db/prod";
+import { isNewUser, getUserSubscriptionStatus, getUserCompletedSessions, getSubscription } from "@/lib/db/prod";
 import {FREE_STATION_COUNT, EXTENDED_STATION_LIMIT} from "@/lib/constants";
 
 const AuthContext = createContext(null);
@@ -61,16 +61,8 @@ export const AuthProvider = ({ children }) => {
     setSession(session);
     setUser(session?.user ?? null);
 
-    // Check if it's a new user
-    const newUser = await isNewUser(session?.user);
 
-    if (newUser) {
-      router.push("/onboarding");
-      setAuthInitialized(true);
-      return;
-    }
-
-    if (event === "SIGNED_IN" && !newUser) {
+    if (event === "SIGNED_IN") {
       const status = await getUserSubscriptionStatus(session?.user.id);
       const completed_stations = await getUserCompletedSessions(session?.user.id);
 
@@ -119,9 +111,10 @@ export const AuthProvider = ({ children }) => {
     // If user is logged in & route is protected (not admin), check subscription
     if (user && isProtected && !isAdmin) {
       (async () => {
-        const isSubbed = await checkIfUserHasSubscription(user.id);
-        if (!isSubbed) {
-          router.replace("/paywall");
+        const status = await getUserSubscriptionStatus(user.id);
+        
+        if(status === "expired") {
+          router.push("/paywall")
         }
       })();
     }
