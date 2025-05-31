@@ -1,10 +1,16 @@
-"use client";
 
+"use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter, usePathname } from "next/navigation";
-import { isNewUser, getUserSubscriptionStatus, getUserCompletedSessions, getSubscription } from "@/lib/db/prod";
-import {FREE_STATION_COUNT, EXTENDED_STATION_LIMIT} from "@/lib/constants";
+import {
+  getUserSubscriptionStatus,
+  getUserCompletedSessions,
+} from "@/lib/db/prod";
+import {
+  FREE_STATION_COUNT,
+  EXTENDED_STATION_LIMIT,
+} from "@/lib/constants";
 
 const AuthContext = createContext(null);
 
@@ -12,10 +18,11 @@ export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [user, setUser] = useState(null);
   const [authInitialized, setAuthInitialized] = useState(false);
+
   const router = useRouter();
   const path = usePathname();
 
-  // routes
+  /* ───────────────────────────── ROUTE MAPS ──────────────────────────── */
   const protectedRoutes = [
     "/modules",
     "/mocks",
@@ -23,107 +30,99 @@ export const AuthProvider = ({ children }) => {
     "/onboarding",
     "/results",
     "/new-station",
-    "/studio"
+    "/studio",
   ];
-
   const adminRoutes = ["/dashboard", "/settings"];
-  
   const publicPages = ["/", "/auth/login"];
 
-   const getInitialSession = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    setSession(session);
-    setUser(session?.user ?? null);
-    setAuthInitialized(true);
-  };
-
-  useEffect(() => {
-  const { data: authListener } = supabase.auth.onAuthStateChange(
-  async (event, session) => {
+  /* ─────────────────── HELPER THAT RUNS AFTER TOKEN IS SET ───────────── */
+  const handleAuthEvent = async (event, session) => {
     console.log({ event });
 
-
-    if (event === "INITIAL_SESSION") {
+    /* Events that only touch local state (no network access) */
+    if (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
       setSession(session);
-      setUser(session?.user?? null);
+      setUser(session?.user ?? null);
       setAuthInitialized(true);
       return;
     }
 
-
-    if (event === "TOKEN_REFRESHED") {
-      setSession(session);
-      setUser(session?.user?? null);
-      setAuthInitialized(true);
-      return;
-    }
-
+    /* Other events (may query DB) */
     setSession(session);
     setUser(session?.user ?? null);
 
-
     if (event === "SIGNED_IN") {
-      const status = await getUserSubscriptionStatus(session?.user.id);
-      const completed_stations = await getUserCompletedSessions(session?.user.id);
+      // Safe to hit the database here — token is already persisted
+      const status = await getUserSubscriptionStatus(session.user.id);
+      const completed = await getUserCompletedSessions(session.user.id);
+      const onPublic  = publicPages.includes(path); 
+      const overTrialLimit    = status === "trial"    && completed.length > FREE_STATION_COUNT;
+      const overExtendedLimit = status === "extended" && completed.length > EXTENDED_STATION_LIMIT;
 
-       if (status === "paid" || status === "tester") {
-          router.push("/dashboard");
-        } else if (
-          status === "expired" ||
-          (status === "trial"    && completed_stations.length > FREE_STATION_COUNT) ||
-          (status === "extended" && completed_stations.length > EXTENDED_STATION_LIMIT)
-        ) {
-          router.push("/paywall");
-        }
-
+      if (
+        status === "paid" ||
+        status === "tester" ||
+        (!overTrialLimit && !overExtendedLimit)
+      ) {
+        if (onPublic) router.push("/dashboard");
+      } else if (
+        status === "expired" ||
+        overTrialLimit ||
+        overExtendedLimit
+      ) {
+        router.push("/paywall");
+      }
 
       setAuthInitialized(true);
     }
-  }
-);
+  };
 
+  /* ─────────────────── SUPABASE AUTH SUBSCRIPTION ───────────────────────
+     We defer EVERY auth event by one macrotask so the fresh access-token
+     is written to localStorage before any DB call runs. */
+  useEffect(() => {
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setTimeout(() => handleAuthEvent(event, session), 0);
+      },
+    );
 
-    return () => {
-      authListener.subscription.unsubscribe();
-    };
+    return () => authListener.subscription.unsubscribe();
   }, []);
 
-    // Route-guard that runs when path changes or authentication state changes
+  /* ───────────────────────── ROUTE GUARD ─────────────────────────────── */
   useEffect(() => {
-    if (!authInitialized) return; // Wait until authentication is ready
+    if (!authInitialized) return; // wait until auth finished
 
     const isProtected = protectedRoutes.includes(path);
-    const isPublic = publicPages.includes(path);
-    const isAdmin = adminRoutes.includes(path);
+    const isPublic    = publicPages.includes(path);
+    const isAdmin     = adminRoutes.includes(path);
 
-    // If no user & route is protected or admin, go to login
+    // 1. Un-authed user on protected/admin route → login
     if (!user && (isProtected || isAdmin)) {
       router.replace("/auth/login");
       return;
     }
 
-    // If user is logged in but on a public route -> redirect to /dashboard
+    // 2. Authed user on a public page → dashboard
     if (user && isPublic) {
       router.replace("/dashboard");
       return;
     }
 
-    // If user is logged in & route is protected (not admin), check subscription
+    // 3. Authed user on protected (non-admin) page → subscription check
     if (user && isProtected && !isAdmin) {
       (async () => {
         const status = await getUserSubscriptionStatus(user.id);
-        
-        if(status === "expired") {
-          router.push("/paywall")
+        if (status === "expired") {
+          router.push("/paywall");
         }
       })();
     }
-
-    // If user is logged in & route is admin, do nothing special (no sub check needed).
-    // The user is allowed as long as they're authenticated.
-    
+    // Admin pages need no extra checks
   }, [user, path, authInitialized]);
 
+  /* ────────────────────────── LOGOUT HELPER ──────────────────────────── */
   const logout = async () => {
     try {
       const { error } = await supabase.auth.signOut();
@@ -137,6 +136,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  /* ───────────────────────── CONTEXT PROVIDER ────────────────────────── */
   return (
     <AuthContext.Provider value={{ user, session, authInitialized, logout }}>
       {children}
@@ -144,6 +144,5 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => {
-  return useContext(AuthContext);
-};
+/* ─────────────────────────── HELPER HOOK ─────────────────────────────── */
+export const useAuth = () => useContext(AuthContext);

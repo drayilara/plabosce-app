@@ -390,3 +390,4 @@ export const mockVariables = {
 };
 
 export const EXTENDED_STATION_LIMIT = 10
+
