@@ -1,6 +1,12 @@
-
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -12,52 +18,62 @@ import {
   EXTENDED_STATION_LIMIT,
 } from "@/lib/constants";
 
+/* ───────────────────────────── ROUTE MAPS ──────────────────────────── */
+const protectedRoutes = [
+  "/modules",
+  "/mocks",
+  "/past-attempts",
+  "/onboarding",
+  "/results",
+  "/new-station",
+  "/studio",
+];
+const adminRoutes  = ["/dashboard", "/settings"];
+const publicPages  = ["/", "/auth/login"];
+
+/* ────────────────────────── CONTEXT SETUP ──────────────────────────── */
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [session, setSession] = useState(null);
-  const [user, setUser] = useState(null);
-  const [authInitialized, setAuthInitialized] = useState(false);
+  /* ---------- reactive state ---------- */
+  const [session, setSession]           = useState(null);
+  const [user,    setUser]              = useState(null);
+  const [authInitialized, setInit]      = useState(false);
 
-  const router = useRouter();
-  const path = usePathname();
+  const router  = useRouter();
+  const path    = usePathname();           // reactive pathname
+  const pathRef = useRef(path);            // holds latest pathname
 
-  /* ───────────────────────────── ROUTE MAPS ──────────────────────────── */
-  const protectedRoutes = [
-    "/modules",
-    "/mocks",
-    "/past-attempts",
-    "/onboarding",
-    "/results",
-    "/new-station",
-    "/studio",
-  ];
-  const adminRoutes = ["/dashboard", "/settings"];
-  const publicPages = ["/", "/auth/login"];
+  /* keep the ref in sync with each navigation */
+  useEffect(() => { pathRef.current = path; }, [path]);
 
   /* ─────────────────── HELPER THAT RUNS AFTER TOKEN IS SET ───────────── */
   const handleAuthEvent = async (event, session) => {
-    console.log({ event });
-
-    /* Events that only touch local state (no network access) */
     if (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
       setSession(session);
       setUser(session?.user ?? null);
-      setAuthInitialized(true);
+      setInit(true);
       return;
     }
 
-    /* Other events (may query DB) */
+    /* events that may hit the database */
     setSession(session);
     setUser(session?.user ?? null);
 
     if (event === "SIGNED_IN") {
-      // Safe to hit the database here — token is already persisted
-      const status = await getUserSubscriptionStatus(session.user.id);
+      const status    = await getUserSubscriptionStatus(session.user.id);
       const completed = await getUserCompletedSessions(session.user.id);
-      const onPublic  = publicPages.includes(path); 
-      const overTrialLimit    = status === "trial"    && completed.length > FREE_STATION_COUNT;
-      const overExtendedLimit = status === "extended" && completed.length > EXTENDED_STATION_LIMIT;
+
+      const overTrialLimit =
+        status === "trial" &&
+        completed.length > FREE_STATION_COUNT;
+
+      const overExtendedLimit =
+        status === "extended" &&
+        completed.length > EXTENDED_STATION_LIMIT;
+
+      const currentPath = pathRef.current;              // ← up-to-date path
+      const onPublic    = publicPages.includes(currentPath);
 
       if (
         status === "paid" ||
@@ -73,12 +89,12 @@ export const AuthProvider = ({ children }) => {
         router.push("/paywall");
       }
 
-      setAuthInitialized(true);
+      setInit(true);
     }
   };
 
   /* ─────────────────── SUPABASE AUTH SUBSCRIPTION ───────────────────────
-     We defer EVERY auth event by one macrotask so the fresh access-token
+     Defer every auth event by one macrotask so the fresh access-token
      is written to localStorage before any DB call runs. */
   useEffect(() => {
     const { data: authListener } = supabase.auth.onAuthStateChange(
@@ -86,40 +102,37 @@ export const AuthProvider = ({ children }) => {
         setTimeout(() => handleAuthEvent(event, session), 0);
       },
     );
-
     return () => authListener.subscription.unsubscribe();
   }, []);
 
   /* ───────────────────────── ROUTE GUARD ─────────────────────────────── */
   useEffect(() => {
-    if (!authInitialized) return; // wait until auth finished
+    if (!authInitialized) return;
 
     const isProtected = protectedRoutes.includes(path);
     const isPublic    = publicPages.includes(path);
     const isAdmin     = adminRoutes.includes(path);
 
-    // 1. Un-authed user on protected/admin route → login
+    /* unauthenticated user on protected/admin → login */
     if (!user && (isProtected || isAdmin)) {
       router.replace("/auth/login");
       return;
     }
 
-    // 2. Authed user on a public page → dashboard
+    /* authenticated user on public page → dashboard */
     if (user && isPublic) {
       router.replace("/dashboard");
       return;
     }
 
-    // 3. Authed user on protected (non-admin) page → subscription check
+    /* authenticated user on protected (non-admin) → subscription check */
     if (user && isProtected && !isAdmin) {
       (async () => {
         const status = await getUserSubscriptionStatus(user.id);
-        if (status === "expired") {
-          router.push("/paywall");
-        }
+        if (status === "expired") router.push("/paywall");
       })();
     }
-    // Admin pages need no extra checks
+    /* admin routes need no extra checks */
   }, [user, path, authInitialized]);
 
   /* ────────────────────────── LOGOUT HELPER ──────────────────────────── */
