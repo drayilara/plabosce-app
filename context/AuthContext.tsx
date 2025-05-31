@@ -1,22 +1,13 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter, usePathname } from "next/navigation";
 import {
   getUserSubscriptionStatus,
   getUserCompletedSessions,
 } from "@/lib/db/prod";
-import {
-  FREE_STATION_COUNT,
-  EXTENDED_STATION_LIMIT,
-} from "@/lib/constants";
+import { FREE_STATION_COUNT, EXTENDED_STATION_LIMIT } from "@/lib/constants";
 
 /* ───────────────────────────── ROUTE MAPS ──────────────────────────── */
 const protectedRoutes = [
@@ -28,24 +19,26 @@ const protectedRoutes = [
   "/new-station",
   "/studio",
 ];
-const adminRoutes  = ["/dashboard", "/settings"];
-const publicPages  = ["/", "/auth/login"];
+const adminRoutes = ["/dashboard", "/settings"];
+const publicPages = ["/", "/auth/login"];
 
 /* ────────────────────────── CONTEXT SETUP ──────────────────────────── */
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   /* ---------- reactive state ---------- */
-  const [session, setSession]           = useState(null);
-  const [user,    setUser]              = useState(null);
-  const [authInitialized, setInit]      = useState(false);
+  const [session, setSession] = useState(null);
+  const [user, setUser] = useState(null);
+  const [authInitialized, setInit] = useState(false);
 
-  const router  = useRouter();
-  const path    = usePathname();           // reactive pathname
-  const pathRef = useRef(path);            // holds latest pathname
+  const router = useRouter();
+  const path = usePathname(); // reactive pathname
+  const pathRef = useRef(path); // holds latest pathname
 
   /* keep the ref in sync with each navigation */
-  useEffect(() => { pathRef.current = path; }, [path]);
+  useEffect(() => {
+    pathRef.current = path;
+  }, [path]);
 
   /* ─────────────────── HELPER THAT RUNS AFTER TOKEN IS SET ───────────── */
   const handleAuthEvent = async (event, session) => {
@@ -61,19 +54,17 @@ export const AuthProvider = ({ children }) => {
     setUser(session?.user ?? null);
 
     if (event === "SIGNED_IN") {
-      const status    = await getUserSubscriptionStatus(session.user.id);
+      const status = await getUserSubscriptionStatus(session.user.id);
       const completed = await getUserCompletedSessions(session.user.id);
 
       const overTrialLimit =
-        status === "trial" &&
-        completed.length > FREE_STATION_COUNT;
+        status === "trial" && completed.length > FREE_STATION_COUNT;
 
       const overExtendedLimit =
-        status === "extended" &&
-        completed.length > EXTENDED_STATION_LIMIT;
+        status === "extended" && completed.length > EXTENDED_STATION_LIMIT;
 
-      const currentPath = pathRef.current;              // ← up-to-date path
-      const onPublic    = publicPages.includes(currentPath);
+      const currentPath = pathRef.current; // ← up-to-date path
+      const onPublic = publicPages.includes(currentPath);
 
       if (
         status === "paid" ||
@@ -81,11 +72,7 @@ export const AuthProvider = ({ children }) => {
         (!overTrialLimit && !overExtendedLimit)
       ) {
         if (onPublic) router.push("/dashboard");
-      } else if (
-        status === "expired" ||
-        overTrialLimit ||
-        overExtendedLimit
-      ) {
+      } else if (status === "expired" || overTrialLimit || overExtendedLimit) {
         router.push("/paywall");
       }
 
@@ -100,7 +87,7 @@ export const AuthProvider = ({ children }) => {
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setTimeout(() => handleAuthEvent(event, session), 0);
-      },
+      }
     );
     return () => authListener.subscription.unsubscribe();
   }, []);
@@ -110,8 +97,8 @@ export const AuthProvider = ({ children }) => {
     if (!authInitialized) return;
 
     const isProtected = protectedRoutes.includes(path);
-    const isPublic    = publicPages.includes(path);
-    const isAdmin     = adminRoutes.includes(path);
+    const isPublic = publicPages.includes(path);
+    const isAdmin = adminRoutes.includes(path);
 
     /* unauthenticated user on protected/admin → login */
     if (!user && (isProtected || isAdmin)) {

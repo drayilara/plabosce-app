@@ -34,6 +34,8 @@ export default function Station({
   localParticipant,
   trackReferences,
 
+  randomlyGenerated,
+
   data: {
     name,
     moduleName,
@@ -76,6 +78,8 @@ export default function Station({
   localParticipant: any;
   trackReferences: any;
 
+  randomlyGenerated: boolean;
+
   data: {
     name: string;
     moduleName: string;
@@ -106,10 +110,10 @@ export default function Station({
           </div>
           <div className="flex flex-col items-center">
             <h3 className="text-center text-[#0c0d00] text-lg font-bold">
-              {_.truncate(name, { length: 30, omission: "..." })}
+              {randomlyGenerated ? "Random station" : _.truncate(name, { length: 30, omission: "..." })}
             </h3>
             <span className="text-center text-[#767676] text-xs font-medium leading-none">
-              {_.capitalize(moduleName)}
+              {!randomlyGenerated && _.capitalize(moduleName)}
             </span>
           </div>
           <div className="w-6 h-6" />

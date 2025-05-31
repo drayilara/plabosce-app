@@ -31,6 +31,8 @@ import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
 import useMicAccess from "@/hooks/useMicAccess";
 import useCombinedTranscriptions from "@/hooks/useCombinedTranscriptions";
 import transformTranscript from "@/lib/transformTranscript";
+import { useSearchParams } from 'next/navigation'
+import { Suspense } from "react";
 
 
 export default function StationPage() {
@@ -49,6 +51,10 @@ export default function StationPage() {
   const [map, setMap] = useState<any>(null);
   const [loadingResult, setLoadingResult] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams()
+ 
+  const mode = searchParams.get('mode')
+
   const { id: module, station } = params;
 
   const { microphoneTrack, localParticipant } = useLocalParticipant();
@@ -297,7 +303,7 @@ export default function StationPage() {
   }
 
   return (
-    <>
+    <Suspense fallback="Loading...">
     {
         view === "station" && (
             <LivekitPoweredStation
@@ -332,6 +338,8 @@ export default function StationPage() {
 
                 localParticipant={localParticipant}
                 trackReferences={trackReferences}
+
+                randomlyGenerated={mode === "random-station"}
             />
         )}
 
@@ -379,6 +387,6 @@ export default function StationPage() {
      
     <MicrophoneAccessModal micPermissionState={micPermissionState} onRequestAccess={requestAccess}/>
     <RoomAudioRenderer />
-    </>
+    </Suspense>
   )
 }

@@ -3,6 +3,7 @@ import { ModulesCancelIcon } from "../icons/CancelIcon";
 import ModulesCard from "./ModulesCard";
 import ModulesHeader from "./ModulesHeader";
 import ModulesNav from "./ModulesNav";
+import RandomStationPractice from "@/components/modules/ModulesCardRandom"
 
 const Modules = ({
   modules,
@@ -17,6 +18,7 @@ const Modules = ({
   onClick,
   handleNavigateBack,
   nextButton,
+  handleRandomStation
 }) => {
   return (
     <div className=" flex flex-col items-center  w-full bg-[#E5E5E5] ">
@@ -36,6 +38,7 @@ const Modules = ({
       </div>
       <section className="w-full bg-[#E5E5E5]">
         <section className="my-3 max-lg:px-6  grid grid-cols-2 gap-3 md:grid-cols-3 w-full max-w-[700px] mx-auto">
+          <RandomStationPractice module="All Modules" onClick={handleRandomStation} />
           {modules.map((module, index) => (
             <ModulesCard key={index} module={module} onClick={onClick} />
           ))}

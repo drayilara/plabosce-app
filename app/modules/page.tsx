@@ -10,6 +10,7 @@ import Modules from "@/components/modules/Modules";
 import FullPageLoading from "@/components/shared/FullPageLoading";
 import Button from "@/components/shared/Button";
 import { toast } from "react-hot-toast";
+import allStations from "@/lib/all-station-ids";
 
 const PAGE_SIZE = 5;
 
@@ -43,6 +44,11 @@ export default function ModulesPage() {
     staleTime: 1000 * 60 * 5,   
     initialPageParam: 1,
   });
+
+  const handleRandomStation = () => {
+    const randomStation = allStations[Math.floor(Math.random() * allStations.length)]
+    router.push(`/modules/${randomStation.module_id}/${randomStation.station_id}?mode=random-station`);
+  }
 
 
   console.log("Error fetching modules: ", isError);
@@ -125,6 +131,7 @@ export default function ModulesPage() {
         onClick={handleOnClick}
         handleNavigateBack={handleNavigateBack}
         nextButton={nextButton}
+        handleRandomStation={handleRandomStation}
       />
     </div>
   );

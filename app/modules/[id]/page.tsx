@@ -7,6 +7,7 @@ import { useState } from "react";
 import {useAuth} from "@/context/AuthContext";
 import { getStationsMap } from "@/lib/db/prod";
 import FullPageLoading from "@/components/shared/FullPageLoading";
+import allStations from "@/lib/all-station-ids";
 
 const page = () => {
   const params = useParams();
@@ -67,6 +68,14 @@ const page = () => {
   const handleNavigateBack = () => {
     router.push("/modules");
   };
+
+  const generateRandomStation = () => {
+    const filtered = allStations.filter((item) => String(item.module_id) === moduleId);
+    const rando = allStations[Math.floor(Math.random() * filtered.length)];
+    router.push(`/modules/${moduleId}/${rando.station_id}?mode=random-station`);
+  }
+
+
   return (
     <div>
       {!user || !module && <FullPageLoading text="Getting your stations..."/>}
@@ -85,6 +94,7 @@ const page = () => {
             cancelSearch={cancelSearch}
             searchQuery={searchQuery}
             handleNavigateBack={handleNavigateBack}
+            generateRandomStation={generateRandomStation}
           />
         )
       }
