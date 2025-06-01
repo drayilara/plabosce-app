@@ -36,10 +36,6 @@ export async function POST(request: NextRequest) {
     const stationInformation = await request.json();
 
     const { script, ideas, concerns, expectations, keyInfo, relevantKnowledge, diagnosis, email, voice, style } = stationInformation;
-
-    console.log({
-      script, ideas, concerns, expectations, keyInfo, diagnosis, voice, style
-    })
     
     const instructions = simulationPrompt(
       {
@@ -47,9 +43,6 @@ export async function POST(request: NextRequest) {
         ideas,
         concerns,
         expectations,
-        keyInfo,
-        relevantKnowledge,
-        diagnosis,
       },
       style
     );
