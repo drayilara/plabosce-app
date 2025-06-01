@@ -17,6 +17,9 @@ export const defaultSessionObj = {
       diagnosis: "",
       relevantKnowledge: "",
       email: "",
+      voice: "ash",
+      style: ""
+
     }
   
 export interface StationInformation {
@@ -30,6 +33,8 @@ export interface StationInformation {
   diagnosis: string;
   relevantKnowledge: string;
   email: string;
+  voice: string;
+  style: string
 }
 
 export function onDeviceFailure(error: Error) {
