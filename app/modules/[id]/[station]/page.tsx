@@ -115,7 +115,9 @@ export default function StationPage() {
       try{
         const stationData = await getStationMap(station, user.id);
         const stationInfo = await getStationById(station);
-        setSession({...stationInfo, email: user.email});
+        console.log("stationInfo: ", stationInfo);
+        console.log("stationData: ", stationData);
+        setSession({...stationInfo, email: user.email, voice: stationData.voice, style: stationData.style});
         setMap(stationData);
       }catch(err) {
         console.error("Error fetching station: ", err);
@@ -125,6 +127,8 @@ export default function StationPage() {
 
     getMap();
   }, [user, station]);
+
+  console.log("Session: ", session)
   
   const { mutateAsync } = useMutation({
     mutationFn: (data) =>
@@ -157,12 +161,12 @@ export default function StationPage() {
         : "/audio/plab2_voice_time_remaining.mp3"
 
     try {
-      /* @ts-ignore */
-      microphoneTrack?.track?.mute();
+      await room.localParticipant.setMicrophoneEnabled(false);
       const audio = new Audio(src)
       await audio.play()
-      /* @ts-ignore */
-      microphoneTrack?.track?.unmute();
+      setTimeout(async () => {
+        await room.localParticipant.setMicrophoneEnabled(true);
+      }, 2000)
     } catch (err) {
       console.error("Failed to play audio:", err)
     }
@@ -303,7 +307,7 @@ export default function StationPage() {
   }
 
   return (
-    <Suspense fallback="Loading...">
+    <>
     {
         view === "station" && (
             <LivekitPoweredStation
@@ -387,6 +391,6 @@ export default function StationPage() {
      
     <MicrophoneAccessModal micPermissionState={micPermissionState} onRequestAccess={requestAccess}/>
     <RoomAudioRenderer />
-    </Suspense>
+    </>
   )
 }

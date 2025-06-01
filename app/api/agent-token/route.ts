@@ -36,6 +36,10 @@ export async function POST(request: NextRequest) {
     const stationInformation = await request.json();
 
     const { script, ideas, concerns, expectations, keyInfo, relevantKnowledge, diagnosis, email, voice, style } = stationInformation;
+
+    console.log({
+      script, ideas, concerns, expectations, keyInfo, diagnosis, voice, style
+    })
     
     const instructions = simulationPrompt(
       {
@@ -137,7 +141,6 @@ async function createExplicitDispatch(
       metadata: JSON.stringify(metadata),
     }
   );
-  console.log("created dispatch", dispatch);
 
   const dispatches = await agentDispatchClient.listDispatch(roomName);
   console.log(`there are ${dispatches.length} dispatches in ${roomName}`);
