@@ -60,40 +60,42 @@ const Settings = ({
               </span>
             </div>
           </div>
-          {!field?.subscription ||
-          status === "trial" ||
-          status === "expired" || status === "extended" || "tester" ? (
-                <div
-                  className="p-1 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer hover:bg-gray-50 transition-colors"
-                  onClick={navigateToPayWall}
-                >
-                  <div className="flex items-center gap-1">
-                    <div className="scale-50">
-                      <SubLogo />
-                    </div>
-                    <div className="flex flex-col">
-                      <div className="text-[#0c0d00] text-xs font-bold leading-none">
-                        Subscribe to gain full access.
-                      </div>
-                      <div className="text-gray-500 text-[10px] font-medium leading-tight mt-0.5">
-                        Current: {plan ? capitalize(plan) : "Free trial"}
-                      </div>
-                    </div>
-                  </div>
-                  <SettingsRightArrow />
-                </div>
-              ) : (
-            <div className="p-3 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer">
-              <div className="flex  items-center gap-1 ">
-                <div className="scale-50">
-                <Logo />
-                </div>
-                <div className=" text-[#0c0d00] text-xs font-bold  leading-none">
-                  {field?.subscription.plan}
-                </div>
-              </div>
-            </div>
-          )}
+          {(
+  !field?.subscription ||
+  ["trial", "expired", "extended", "tester"].includes(status)
+) ? (
+  <div
+    className="p-1 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer hover:bg-gray-50 transition-colors"
+    onClick={navigateToPayWall}
+  >
+    <div className="flex items-center gap-1">
+      <div className="scale-50">
+        <SubLogo />
+      </div>
+      <div className="flex flex-col">
+        <div className="text-[#0c0d00] text-xs font-bold leading-none">
+          Subscribe to gain full access.
+        </div>
+        <div className="text-gray-500 text-[10px] font-medium leading-tight mt-0.5">
+          Current: {plan ? capitalize(plan) : "Free trial"}
+        </div>
+      </div>
+    </div>
+    <SettingsRightArrow />
+  </div>
+) : (
+  <div className="p-3 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer">
+    <div className="flex items-center gap-1">
+      <div className="scale-50">
+        <Logo />
+      </div>
+      <div className="text-[#0c0d00] text-xs font-bold leading-none">
+        {field.subscription.plan}
+      </div>
+    </div>
+  </div>
+)}
+
         </div>
       </div>
 
