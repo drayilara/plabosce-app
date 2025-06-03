@@ -3,18 +3,28 @@ import Paywall from "@/components/paywall/Paywall";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import affiliates from "@/lib/affiliates";
+import { toast } from "react-hot-toast";
 
 const page = () => {
-  const [selectedPlan, setSelectedPlan] = useState("3 Months Access");
+  const [validCode, setValidCode] = useState("");
+  const [selectedPlan, setSelectedPlan] = useState({
+      plan: "3 Months Access",
+      price: `${validCode ? "£80" : "£85"}`,
+      priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_3MONTHS,
+    });
   const [showCouponInput, setShowCouponInput] = useState(false);
-  const [discountCode, setDiscountCode] = useState(null);
+  const [discountCode, setDiscountCode] = useState("");
   const [discountMessage, setDiscountMessage] = useState("");
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [affiliate, setAffiliate] = useState(null);
 
   const { user } = useAuth();
   const router = useRouter();
 
   const handleSelect = (plan) => {
+    console.log("selected plan: ", plan)
     setSelectedPlan(plan);
   };
 
@@ -27,37 +37,48 @@ const page = () => {
   const paymentPlans = [
     {
       plan: "1 Month Access",
-      price: "£35",
+      price: `${validCode ? "£30" : "£35"}`,
       priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_1MONTH,
     },
     {
       plan: "2 Months Access",
-      price: "£55",
+      price: `${validCode ? "£50" : "£55"}`,
       priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_2MONTHS,
     },
     {
       plan: "3 Months Access",
-      price: "£85",
+      price: `${validCode ? "£80" : "£85"}`,
       priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_3MONTHS,
     },
   ];
 
   const validateCoupon = () => {
-    if (discountCode === process.env.NEXT_PUBLIC_EARLY_STRIPE_COUPON_ID) {
-      setDiscountMessage("success");
-    } else {
-      setDiscountMessage("error");
-      setDiscountCode(null);
-    }
+    setValidatingCoupon(true);
+    setDiscountMessage("");
+  
+    setTimeout(() => {
+      const selectedAffiliate = affiliates.find(({ affiliateCode }) => affiliateCode === discountCode);
+      if (selectedAffiliate) {
+        setDiscountMessage("Discount applied successfully!");
+        setValidCode(selectedAffiliate.affiliateCode)
+        setAffiliate(selectedAffiliate)
+      } else {
+        setDiscountMessage("Invalid discount code");
+        setDiscountCode("");
+      }
+      setValidatingCoupon(false);
+    }, 1000);
   };
+
+  console.log("Affiliate: ", affiliate);
 
   const checkOutToStripe = async () => {
     setLoading(true);
     const selectedPlanData = paymentPlans.find(
-      (plan) => plan.plan === selectedPlan
+      (plan) => plan.plan === selectedPlan.plan
     );
     
-    if (!selectedPlanData) return console.log("Please select a valid plan");
+    if (!selectedPlanData) return toast.error("Please select a valid plan");
 
     try {
       const response = await fetch("/api/payments/create-checkout-session", {
@@ -66,7 +87,11 @@ const page = () => {
         body: JSON.stringify({
           priceId: selectedPlanData.priceId,
           userId: user?.id,
-          discountCode,
+          userEmail: user?.email,
+          discountCode: validCode || null,
+          affiliateId: affiliate?.id || null,
+          affiliatePayout: affiliate?.payoutInPounds || null,
+          affiliateApiId: affiliate?.promoCode || null
         }),
       });
 
@@ -98,7 +123,10 @@ const page = () => {
         validateCoupon={validateCoupon}
         setShowCouponInput={setShowCouponInput}
         discountMessage={discountMessage}
+        setDiscountMessage={setDiscountMessage}
         loading={loading}
+        validCode={validCode}
+        validatingCoupon={validatingCoupon}
       />
     </div>
   );
