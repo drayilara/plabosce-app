@@ -22,11 +22,11 @@ const Pricing = () => {
         />
         <PricingCard
           title="1 MONTH ACCESS"
-          price="30"
+          price="35"
           description="Exam is very close? This is a great option to save money."
         />
         <PricingCard
-          price="50"
+          price="55"
           title="2 MONTHS ACCESS"
           description="Fast-track your readiness with structured, focused practice."
         />
@@ -83,7 +83,7 @@ const RecommendedCard = () => (
         <span className="text-sm font-bold tracking-wide">3 MONTHS ACCESS</span>
         <div className="font-bold flex items-end">
           <span className="text-xl">£</span>
-          <h4 className="text-4xl">80</h4>
+          <h4 className="text-4xl">85</h4>
         </div>
         <p className="text-base font-medium leading-normal">
           Build confidence, perfect your skills, and master every station!

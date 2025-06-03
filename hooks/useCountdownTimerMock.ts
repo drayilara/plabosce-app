@@ -82,7 +82,7 @@ export default function useCountdownTimerMock(initialMinutes) {
   const spentSeconds = timeSpent % 60;
   const timeSpentFormatted = `${spentMinutes
     .toString()
-    .padStart(2, "0")}:${spentSeconds.toString().padStart(2, "0")}`;
+    .padStart(2, "0")}:m ${spentSeconds.toString().padStart(2, "0")}s`;
 
   return {
     // state

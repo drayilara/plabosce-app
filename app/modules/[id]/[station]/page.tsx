@@ -40,7 +40,7 @@ export default function StationPage() {
   const [activeTab, setActiveTab] = useState<'instructions' | 'patient' | 'findings'>('instructions');
   const { micPermissionState, requestAccess } = useMicAccess();
   const { state: agentState, audioTrack } = useVoiceAssistant();
-  const combinedTranscriptions = useCombinedTranscriptions();
+  const {combinedTranscriptions, resetTranscriptions} = useCombinedTranscriptions();
   const [showMicOptions, setShowMicOptions] = useState(false)
   const [inConversation, setInConversation] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -64,8 +64,6 @@ export default function StationPage() {
   const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({
     kind: "audioinput",
   });
-
-  console.log("inConversation: ", inConversation)
 
   const { minutes, seconds, resetTimer, pauseTimer, resumeTimer, timeSpent, expired, startTimer } = 
   useCountdownTimer(map?.time ?? 0);
@@ -250,10 +248,9 @@ export default function StationPage() {
     }, [expired]);
 
 
-  const openConfirmationModal = () => {
+  const openConfirmationModal = async () => {
     pauseTimer();
-    /* @ts-ignore */
-    microphoneTrack?.track.mute();
+    await room.localParticipant.setMicrophoneEnabled(false); 
     pauseTimer();
     setView("confirmation-modal");
   };
@@ -264,6 +261,8 @@ export default function StationPage() {
     setShowMicOptions(false);
     router.push("/modules");
   }
+
+  console.log("conversation: ", transformTranscript(combinedTranscriptions))
 
   const handleEndSession = async () => {
     setLoadingResult(true);
@@ -279,10 +278,9 @@ export default function StationPage() {
     router.push(`/results/${sessionId}?isMockStation=false&station=${station}`);
   }
 
-  const handleResumeStation = () => {
+  const handleResumeStation = async () => {
     resumeTimer();
-    /* @ts-ignore */
-    microphoneTrack?.track.unmute();
+    await room.localParticipant.setMicrophoneEnabled(true); 
     resumeTimer();
     setView("station");
     setActiveTab("instructions");
@@ -291,6 +289,7 @@ export default function StationPage() {
   const handleRestartStation = async () => {
     if (inConversation) {
       await room.disconnect();
+      resetTranscriptions();
       resetTimer();
       setShowMicOptions(false);
       setInConversation(false);

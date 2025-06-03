@@ -27,17 +27,17 @@ const page = () => {
   const paymentPlans = [
     {
       plan: "1 Month Access",
-      price: "£30",
+      price: "£35",
       priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_1MONTH,
     },
     {
       plan: "2 Months Access",
-      price: "£50",
+      price: "£55",
       priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_2MONTHS,
     },
     {
       plan: "3 Months Access",
-      price: "£80",
+      price: "£85",
       priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_3MONTHS,
     },
   ];

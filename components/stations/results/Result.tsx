@@ -30,6 +30,8 @@ const Result = ({
 }) => {
   const maxChars = 500;
 
+  console.log("knowledge: ", knowledge)
+
   const router = useRouter();
   return (
     <div className=" bg-white bg-[url('/assets/celebration.svg')] bg-contain bg-no-repeat p-6 ">
@@ -127,7 +129,7 @@ const Result = ({
         </Button>
       )}
       <Button
-        colorScheme={"dark"}
+        colorScheme={"light"}
         extraStyles="font-bold leading-tight  mx-auto"
         onClick={navigateToStation}
       >

@@ -26,7 +26,7 @@ export default function useLiveKitStation(sessionTime: number, sessionData: any)
   const trackReferences = useTracks(["microphone"])
   const { devices, activeDeviceId, setActiveMediaDevice } =
     useMediaDeviceSelect({ kind: "audioinput" })
-  const combinedTranscriptions = useCombinedTranscriptions()
+  const {combinedTranscriptions, resetTranscriptions} = useCombinedTranscriptions()
   const { micPermissionState, requestAccess } = useMicAccess();
   const [isLoadingRoomAndAgent, setIsLoadingRoomAndAgent] = useState(false);
   const [showMicOptions, setShowMicOptions] = useState(false);
@@ -175,5 +175,6 @@ export default function useLiveKitStation(sessionTime: number, sessionData: any)
     showMicOptions,
     setShowMicOptions,
     startTimer,
+    resetTranscriptions
   };
 }

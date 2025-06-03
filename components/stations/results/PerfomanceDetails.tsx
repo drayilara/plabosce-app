@@ -26,6 +26,7 @@ export default function PerformanceDetails({
     if (!items || items.length === 0) {
       return <FieldDetails details="None" />;
     }
+    console.log("Items: ", items)
     return items.map((item, idx) => <FieldDetails details={item} key={idx} />);
   }
 
@@ -119,65 +120,6 @@ const Score = () => (
 );
 
 const FieldDetails = ({ details }: { details: string }) => (
-  <li className="text-sm">{transformLinksInRecommendation(details)}</li>
+  <li className="text-sm">{details}</li>
 );
 
-
-function transformLinksInRecommendation(rec: string): React.ReactNode {
-  /**
-   * Regex Explanation:
-   *
-   * (?:...) is a non-capturing group for the two scenarios:
-   *   1. Plain link: (https?:\/\/[^\s)]+)
-   *   2. Parenthesized link: \((https?:\/\/[^\s)]+)\)
-   *
-   * We capture the actual URL in a group so we can unify repeated references.
-   */
-  const urlRegex = /(?:\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s)]+))/g;
-
-  const elements: React.ReactNode[] = [];
-  let linkMap = new Map<string, number>(); // URL -> bracket index
-  let nextRef = 1;
-  let cursor = 0;
-
-  let match;
-  while ((match = urlRegex.exec(rec)) !== null) {
-    // match[1] is the URL if it was inside parentheses
-    // match[2] is the URL if it was a plain link
-    const rawUrl = match[1] || match[2];
-
-    const matchStart = match.index;
-    const matchEnd = matchStart + match[0].length;
-
-    // Push everything before this match as plain text
-    elements.push(rec.slice(cursor, matchStart));
-
-    if (!linkMap.has(rawUrl)) {
-      linkMap.set(rawUrl, nextRef++);
-    }
-    const refNumber = linkMap.get(rawUrl);
-
-    // Insert bracket anchor
-    // We'll keep the original text of match[0] except we replace it with [N](URL)
-    // Or if you prefer, you can remove the parentheses and just show:
-    // "[N](rawUrl)"
-    elements.push(
-      <a
-        key={`${rawUrl}-${refNumber}`}
-        href={rawUrl}
-        target="_blank"
-        rel="noreferrer"
-        style={{ marginRight: "4px", color: "#06f" }}
-        className="text-blue"
-      >
-        [{refNumber}]
-      </a>
-    );
-    cursor = matchEnd;
-  }
-
-  // Append any remaining text after the last link
-  elements.push(rec.slice(cursor));
-
-  return <>{elements}</>;
-}

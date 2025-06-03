@@ -83,6 +83,7 @@ const Page = () => {
     activeDeviceId,
     setActiveMediaDevice,
     startTimer: startActualStationTimer,
+    resetTranscriptions
   } = useLiveKitStation(stationTimeInMin, session);
 
   console.log("agentState: ", agentState);
@@ -175,6 +176,10 @@ const Page = () => {
     }
   }, [user, mock, currentStation]);
 
+  console.log("conversation: ", transformTranscript(combinedTranscriptions))
+
+  console.log("Assessment data: ", assessmentData)
+
   useEffect(() => {
     if (!stationTimeComplete) return;
 
@@ -188,13 +193,14 @@ const Page = () => {
           {
             station: session?.id,
             module: session?.module,
-            time: stationTimeInMin,
+            time: "08m : 00s",
             conversation: transformTranscript(combinedTranscriptions),
             user: user?.id,
-            timeSpent: stationTimeInMin,
+            timeSpent: "08m : 00s",
             mock,
           },
         ]);
+        resetTranscriptions();
         /* critical for moving patient on to the next station */
         setCurrentStation((prev) => prev + 1);
       } catch (err) {
