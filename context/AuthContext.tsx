@@ -18,6 +18,7 @@ const protectedRoutes = [
   "/results",
   "/new-station",
   "/studio",
+  "/paywall", 
 ];
 const adminRoutes = ["/dashboard", "/settings"];
 const publicPages = ["/", "/auth/login"];
