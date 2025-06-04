@@ -2,8 +2,8 @@ import OnboardingLayout from "@/layouts/AuthAndOnboardingLayout";
 import CancelIcon from "../icons/CancelIcon";
 import { Loader } from "lucide-react";
 
-const Check = ({ className }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 20 20">
+const Check = () => (
+  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
   </svg>
 );
@@ -50,7 +50,7 @@ const Paywall = ({
               onClick={handleCancel}
               className="mb-6 p-2 hover:bg-gray-100 rounded-full transition-colors"
             >
-              <CancelIcon className="w-6 h-6" />
+              <CancelIcon  />
             </button>
           </div>
 
@@ -83,7 +83,7 @@ const Paywall = ({
                       }`}
                     >
                       {selected.plan === paymentPlan.plan && (
-                        <Check className="w-3 h-3 text-white" />
+                        <Check  />
                       )}
                     </div>
                     <div>

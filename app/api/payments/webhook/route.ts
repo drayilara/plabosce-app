@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import stripe from "@/lib/payment-utils/stripe-client";
 import { createClient } from "@supabase/supabase-js";
+import appendAffiliateRow from "@/lib/google-sheet";
 
 const supabaseAdmin = createClient(
   process.env.SERVER_SUPABASE_URL!,
@@ -12,6 +13,18 @@ export const config = {
     bodyParser: false,
   },
 };
+
+export interface AffiliateRow {
+  timestamp: string; // → goes into column A
+  userId: string; // → column B
+  userEmail: string; // → column C
+  affiliateId: string; // → column D
+  promoCode?: string; // → column E
+  affiliateCode?: string; // → column F (if you actually need it)
+  commissionAmount: string; // → column G
+  checkoutSessionId: string; // → column H
+  status?: string; // → column I
+}
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
@@ -33,9 +46,46 @@ export async function POST(request: Request) {
     );
   }
 
-  // Handle the event
   if (event.type === "checkout.session.completed") {
-    await handleSuccessfulPayment(event.data.object);
+    const session = event.data.object
+
+    const  {
+          affiliatePayout,
+          userEmail,
+          discountCode,
+          userId,
+          promoCode,
+          affiliateId,
+        } = session.metadata;
+
+        if(promoCode) {
+          const row = {
+
+            timestamp: new Date().toLocaleString("en-US", {
+                year:   "numeric",
+                month:  "2-digit",
+                day:    "2-digit",
+                hour:   "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: true,
+              }),
+              userId,
+              userEmail,
+              affiliateId,
+              affiliateCode: discountCode,
+              promoCode,
+              commissionAmount: affiliatePayout,
+              checkoutSessionId: session.id,
+              status: "Pending"
+            }
+
+            await appendAffiliateRow(row)
+        }
+
+    console.log("session: ", session)
+    console.log("metadata: ", session.metadata)
+    await handleSuccessfulPayment(session);
   } else {
     console.log(`Unhandled event type: ${event.type}`);
   }
@@ -90,9 +140,11 @@ async function handleSuccessfulPayment(session: any) {
       expiration_date: expirationDate.toISOString(),
     };
 
+    /* dump the sub data as well at this point */
+
     const { data: updatedUser, error } = await supabaseAdmin
       .from("users")
-      .update({ subscription: subscriptionData })
+      .update({ subscription: subscriptionData, stripe: session })
       .eq("id", userId);
     console.log("User After Update:", updatedUser);
     if (error) {

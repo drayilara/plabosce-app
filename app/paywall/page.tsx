@@ -91,7 +91,7 @@ const page = () => {
           discountCode: validCode || null,
           affiliateId: affiliate?.id || null,
           affiliatePayout: affiliate?.payoutInPounds || null,
-          affiliateApiId: affiliate?.promoCode || null
+          promoCode: affiliate?.promoCode || null
         }),
       });
 

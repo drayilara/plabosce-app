@@ -14,26 +14,39 @@ export async function POST(request) {
           promoCode = null,
         } = await request.json();
 
+        console.log({
+          priceId,
+          userId,
+          userEmail,
+          discountCode,
+          affiliateId,
+          affiliatePayout,
+          promoCode,
+        })
+
         const params = {
-            payment_method_types: ["card"],
-            line_items: [{ price: priceId, quantity: 1 }],
-            mode: "payment",
-            success_url: `${process.env.BASE_URL}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${process.env.BASE_URL}/dashboard`,
-            metadata: {
-              userId: userId,
-              userEmail: userEmail,
-              discountCode: discountCode || "",
-              affiliateId: affiliateId || "",
-              affiliatePayout: affiliatePayout || "",
-              promoCode: promoCode || "",
-            },
-          };
+          payment_method_types: ["card"],
+          line_items: [{ price: priceId, quantity: 1 }],
+          mode: "payment",
+          customer_email: userEmail,
+          success_url: `${process.env.BASE_URL}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${process.env.BASE_URL}/dashboard`,
+          metadata: {
+            userId,
+            priceId,
+            userEmail,
+            discountCode: discountCode || "",
+            affiliateId: affiliateId || "",
+            affiliatePayout: affiliatePayout || "",
+            promoCode: promoCode || "",
+          },
+        };
 
     if (promoCode) {
           /* @ts-ignore */
           params.discounts = [{ promotion_code: promoCode }];
-        }
+    }
+    
 
 
     /* @ts-ignore */
