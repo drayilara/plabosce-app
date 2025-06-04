@@ -8,6 +8,7 @@ import signInWithMagicLink from "@/lib/signInWithMagicLink";
 import {toast} from "react-hot-toast";
 import {supabase} from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
+import { track } from "@vercel/analytics";
 
 const Page = () => {
   const {
@@ -18,14 +19,14 @@ const Page = () => {
   } = useForm();
 
   const { user } = useAuth();
+
+  const [referralCode, setReferralCode] = useState(null);
   
-  console.log({user});
 
   const [fieldPopulated, setFieldPopulated] = useState(false);
 
   const router = useRouter();
 
-  const emailValue = watch("email", "");
 
   useEffect(() => {
     if(user) {
@@ -33,15 +34,14 @@ const Page = () => {
     }
   }, [user]);
 
+   useEffect(() => {
+     try {
+       const stored = localStorage.getItem("referral");
+       if (stored) setReferralCode(stored);
+     } catch {}
+   }, []);
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    const response = await signInWithMagicLink(emailValue);
-    if(response?.success) {
-      router.push("/auth/open-mail?email=" + emailValue);
-    }else {
-      console.log(response?.message);
-      toast.error("Something went wrong");
-    }
   };
 
   const handleClear = () => {
@@ -49,9 +49,6 @@ const Page = () => {
     setFieldPopulated(false);
   };
 
-  useEffect(() => {
-    setFieldPopulated(emailValue.trim() !== "");
-  }, [emailValue]);
 
   const signInWithGoogle = async () => {
     const { error, data } = await supabase.auth.signInWithOAuth({
@@ -60,6 +57,10 @@ const Page = () => {
         redirectTo: process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL,
       },
     }); 
+    if (referralCode) {
+      track("ReferralSignup", { code: referralCode });
+       localStorage.removeItem("referral");
+    }
     if (error) {
       toast.error("something went wrong");
     } else {
