@@ -686,6 +686,7 @@ export async function getUserSubscriptionStatus(userId: string) {
         .from("users")
         .update({
           subscription: { ...data.subscription, status, plan: null },
+          stripe: null
         })
         .eq("id", userId);
     }

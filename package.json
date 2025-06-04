@@ -22,6 +22,7 @@
     "date-fns": "^4.1.0",
     "elevenlabs": "^1.52.0",
     "framer-motion": "^12.4.10",
+    "googleapis": "^149.0.0",
     "heroicons": "^2.2.0",
     "livekit-client": "^2.13.0",
     "livekit-server-sdk": "^2.13.0",
