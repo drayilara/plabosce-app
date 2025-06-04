@@ -47,7 +47,7 @@ export default function ModulesPage() {
 
   const handleRandomStation = () => {
     const randomStation = allStations[Math.floor(Math.random() * allStations.length)]
-    router.push(`/modules/${randomStation.module_id}/${randomStation.station_id}?mode=random-station`);
+    router.push(`/modules/${randomStation.module_id}/${randomStation.station_id}?mode=random-station&station=${randomStation.station_id}`);
   }
 
 

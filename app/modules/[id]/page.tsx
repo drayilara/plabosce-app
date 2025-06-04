@@ -73,7 +73,7 @@ const page = () => {
     const filtered = allStations.filter((item) => String(item.module_id) == moduleId);
     const rando = filtered[Math.floor(Math.random() * filtered.length)];
     console.log("rando: ", rando);
-    router.push(`/modules/${moduleId}/${rando.station_id}?mode=random-station`);
+    router.push(`/modules/${moduleId}/${rando.station_id}?mode=random-station&station=${rando.station_id}`);
   }
 
 
