@@ -1,17 +1,27 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from 'next/server';
+import sendWelcomeEmail from "@/lib/send-welcome-mail";
 
 
 export async function POST(req: NextRequest) {
   try {
-    console.log("request: ", req.json());
-    /* email to send */
+    const { type, record } = await req.json();
 
-   /*  if (error) {
-      return Response.json({ error }, { status: 500 });
+    switch (type) {
+      case 'signup':
+        await sendWelcomeEmail(record.name, record.to);
+        break;
+      case 'inactivity':
+      
+        break;
+      case 'purchase':
+        
+        break;
+      default: console.log("No matching event to send email.");
+        break;
     }
 
-    return Response.json(data); */
+    return NextResponse.json({ ok: true });
   } catch (error) {
-    return Response.json({ error }, { status: 500 });
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
