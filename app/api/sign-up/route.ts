@@ -1,41 +1,44 @@
-import { NextRequest } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 
 const supabaseAdmin = createClient(
   process.env.SERVER_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
-
-
 export async function POST(req: NextRequest) {
   try {
-
-    const {record} = await req.json()
-
-    console.log("NEW USER: ", record);
+    const { record } = await req.json();
 
     const name =
-        record.raw_user_meta_data?.full_name ??
-        record.raw_user_meta_data?.name     ??
-        '';
+      record.raw_user_meta_data?.full_name ??
+      record.raw_user_meta_data?.name ??
+      '';
 
-    const {error} =  await insertUser(record);
+    const payload = {
+      type: 'signup',
+      record: { name, to: record.email },
+    };
 
-     if (error) {
-        console.error('Insert user failed:', error);
-        return Response.json({ succes: false }, { status: 200 });
-    }
+    insertUser(record).then(({ error }) => {
+      if (error) console.error("Error inserting user to db. ", error);
+    });
 
-    /* send email request */
+    fetch(`${process.env.BASE_URL}/api/send-mail`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch(console.error);
 
-
-
-    return Response.json({ succes: true }, { status: 200 });
+    return NextResponse.json({ success: true });
   } catch (error) {
-    return Response.json({ error }, { status: 500 });
+    console.log("CRITICAL ERROR, SUPABASE HOOK FAILURE FOR SIGN UP: ", error)
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
+
+
+
 
 async function insertUser(record) {
   const { id, email, raw_user_meta_data } = record;
