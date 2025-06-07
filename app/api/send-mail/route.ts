@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sendWelcomeEmail from "@/lib/send-welcome-mail";
+import sendInactivityEmail from "@/lib/send-inactivity-mail";
 
 
 export async function POST(req: NextRequest) {
@@ -11,7 +12,7 @@ export async function POST(req: NextRequest) {
         await sendWelcomeEmail(record.name, record.to);
         break;
       case 'inactivity':
-      
+        await sendInactivityEmail(record.name, record.to);
         break;
       case 'purchase':
         

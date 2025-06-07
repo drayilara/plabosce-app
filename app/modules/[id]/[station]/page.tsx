@@ -32,6 +32,7 @@ import useMicAccess from "@/hooks/useMicAccess";
 import useCombinedTranscriptions from "@/hooks/useCombinedTranscriptions";
 import transformTranscript from "@/lib/transformTranscript";
 import { useSearchParams } from 'next/navigation'
+import { writeUserEvent } from "@/lib/db/prod";
 import { Suspense } from "react";
 
 
@@ -196,6 +197,7 @@ export default function StationPage() {
       setIsLoading(false);
       await handleProcter("start");
       startTimer();
+      await writeUserEvent(user?.id, {last_session_date: new Date().toISOString().split("T")[0]});
     } catch (error) {
       console.error("Connection failed:", error);
       toast.error(error?.message ?? 'Something went wrong while starting your station');

@@ -5,7 +5,7 @@ export const REALTIME_SESSION_URL = "https://api.openai.com/v1/realtime/sessions
 export const REALTIME_BASE_URL = "https://api.openai.com/v1/realtime"
 export const REALTIME_MODEL = "gpt-4o-mini-realtime-preview-2024-12-17";
 
-export const EMAIL_SENDER = "Sodiq <sodiq@plabosce.com>"
+export const EMAIL_SENDER = "Plabosce <sodiq@plabosce.com>"
 
 
 export const defaultSessionObj = {
