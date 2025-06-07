@@ -1,4 +1,3 @@
-// app/api/cron/inactivity/route.ts
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
