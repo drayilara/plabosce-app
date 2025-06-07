@@ -695,4 +695,20 @@ export async function getUserSubscriptionStatus(userId: string) {
   return status; // "paid" | "trial" | "expired"  | "tester" | "extended"
 }
 
+/* ===== user event tracking ===== */
 
+
+export async function writeUserEvent(id: string, updates: Record<string, any>) {
+  const payload = { id, ...updates };
+  return supabase
+    .from("user_events")
+    .upsert(payload, { onConflict: "id" });
+}
+
+/* example usage */
+/* await writeUserEvent("user-uuid", {
+  last_session_date: new Date().toISOString().split("T")[0],
+  hit_limit_date: null,
+  payment_date: null,
+  custom_field: "value",
+}); */
