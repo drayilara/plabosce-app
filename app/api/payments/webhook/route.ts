@@ -86,6 +86,12 @@ export async function POST(request: Request) {
     console.log("session: ", session)
     console.log("metadata: ", session.metadata)
     await handleSuccessfulPayment(session);
+    await writePaymentDateEvent(session.metadata?.userId);
+    await triggerSendMail("payment_success", {
+      name: session.metadata?.userName || "",
+      to: session.metadata?.userEmail
+    })
+    
   } else {
     console.log(`Unhandled event type: ${event.type}`);
   }
@@ -157,5 +163,33 @@ async function handleSuccessfulPayment(session: any) {
     }
   } catch (err: any) {
     console.error("Error processing payment:", err);
+  }
+}
+
+
+async function writePaymentDateEvent(
+  id: string,
+) {
+  const date =  new Date().toISOString().split('T')[0];
+  return supabaseAdmin
+    .from('user_events')
+    .upsert(
+      { id, payment_date: date },
+      { onConflict: 'id' }
+    );
+}
+
+async function triggerSendMail(
+  type: string,
+  record: Record<string, any>
+): Promise<void> {
+  const res = await fetch(`${process.env.BASE_URL}/api/send-mail`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type, record }),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    console.log(`send-mail failed: ${res.status} ${text}`);
   }
 }

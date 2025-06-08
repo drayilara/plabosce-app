@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sendWelcomeEmail from "@/lib/send-welcome-mail";
 import sendInactivityEmail from "@/lib/send-inactivity-mail";
 import sendHitLimitMail from "@/lib/send-hit-limit-mail";
+import sendPaymentSuccessMail from "@/lib/send-payment-success-mail"
 
 const HIT_LIMIT_CODE = "SODIQ5"
 
@@ -19,7 +20,10 @@ export async function POST(req: NextRequest) {
       case 'hit_limit':
         await sendHitLimitMail(record.name, record.to, record.limit, HIT_LIMIT_CODE);
         break;
-      default: console.log("No matching event to send email.");
+      case 'payment_success':
+        await sendPaymentSuccessMail(record.name, record.to);
+        break;
+      default: console.log("No matching action found in /api/send-mail");
         break;
     }
 

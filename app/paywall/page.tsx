@@ -32,6 +32,8 @@ const page = () => {
     router.push("/dashboard");
   }
 
+  console.log("user: ", user);
+
 
   /* redeploy for env update */
   const paymentPlans = [
@@ -87,6 +89,7 @@ const page = () => {
         body: JSON.stringify({
           priceId: selectedPlanData.priceId,
           userId: user?.id,
+          userName: user?.user_metadata?.full_name,
           userEmail: user?.email,
           discountCode: validCode || null,
           affiliateId: affiliate?.id || null,
