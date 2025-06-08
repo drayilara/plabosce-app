@@ -705,6 +705,17 @@ export async function writeUserEvent(id: string, updates: Record<string, any>) {
     .upsert(payload, { onConflict: "id" });
 }
 
+export async function fetchUserEvent(
+  id: string,
+  columns: string = '*',              // e.g. 'last_session_date, hit_limit_date'
+) {
+  return supabase
+    .from('user_events')
+    .select(columns)
+    .eq('id', id)
+    .single();                        // one row → { data, error }
+}
+
 /* example usage */
 /* await writeUserEvent("user-uuid", {
   last_session_date: new Date().toISOString().split("T")[0],
