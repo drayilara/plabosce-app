@@ -32,7 +32,7 @@ import useMicAccess from "@/hooks/useMicAccess";
 import useCombinedTranscriptions from "@/hooks/useCombinedTranscriptions";
 import transformTranscript from "@/lib/transformTranscript";
 import { useSearchParams } from 'next/navigation'
-import { writeUserEvent } from "@/lib/db/prod";
+import { writeUserEvent, fetchUserEvent } from "@/lib/db/prod";
 import { Suspense } from "react";
 
 
@@ -219,22 +219,43 @@ export default function StationPage() {
   }, [room, room.state]);
 
     useEffect(() => {
-      async function guard() {
-        if (!user) return;
-        const userCompletedSessions = await getUserCompletedSessions(user.id);
-        console.log("userCompletedSessions", userCompletedSessions);
-        const {status} = await getSubscription(user.id)
+        async function guard() {
+          if (!user) return;
+          const userCompletedSessions = await getUserCompletedSessions(user.id);
+          console.log("userCompletedSessions", userCompletedSessions);
+          const { status } = await getSubscription(user.id);
 
-        if (
+          if (
             status === "expired" ||
-            (status === "trial"    && userCompletedSessions.length > FREE_STATION_COUNT) ||
+            (status === "trial" && userCompletedSessions.length > FREE_STATION_COUNT) ||
             (status === "extended" && userCompletedSessions.length > EXTENDED_STATION_LIMIT)
           ) {
-            router.push("/paywall");
+            const { data, error } = await fetchUserEvent(
+              user.id,
+              "hit_limit_date,hit_limit_mails_all_sent"
+            );
+            if (error) {
+              console.error("Error fetching user event:", error);
+            } else {
+              /* @ts-ignore */
+              if (!data?.hit_limit_date && !data?.hit_limit_mails_all_sent) {
+                const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+                  .toISOString()
+                  .split("T")[0];
+                const { error: upsertError } = await writeUserEvent(user.id, {
+                  hit_limit_date: tomorrow,
+                });
+                if (upsertError) {
+                  console.error("Error writing hit_limit_date:", upsertError);
+                }
+              }
+              router.push("/paywall");
+            }
           }
-      }
-      guard();
-    }, [user]);
+        }
+        guard();
+      }, [user]);
+
   
     useEffect(() => {
       if (expired) {
