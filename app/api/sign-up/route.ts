@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       record: { name, to: record.email },
     };
 
-    insertUser(record).then(({ error }) => {
+    await insertUser(record).then(({ error }) => {
       if (error) console.error("Error inserting user to db. ", error);
     });
 
