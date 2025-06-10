@@ -418,7 +418,7 @@ export async function getInitialResultPayload(sessionId, table) {
 }
 
 /* ---------- 1. IPS performance ---------- */
-export async function fetchIpsPerformance(sessionId: string) {
+export async function fetchIpsPerformance(sessionId) {
   const { data, error } = await supabase
     .from('completed_sessions')
     .select(
@@ -438,7 +438,7 @@ export async function fetchIpsPerformance(sessionId: string) {
 }
 
 /* ---------- 2. DATA-G performance ---------- */
-export async function fetchDataGPerformance(sessionId: string) {
+export async function fetchDataGPerformance(sessionId) {
   const { data, error } = await supabase
     .from('completed_sessions')
     .select(
@@ -458,7 +458,7 @@ export async function fetchDataGPerformance(sessionId: string) {
 }
 
 /* ---------- 3. MGT performance ---------- */
-export async function fetchMgtPerformance(sessionId: string) {
+export async function fetchMgtPerformance(sessionId) {
   const { data, error } = await supabase
     .from('completed_sessions')
     .select(

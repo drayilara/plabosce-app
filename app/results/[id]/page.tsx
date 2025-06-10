@@ -34,7 +34,6 @@ const PageContent = () => {
   const [performanceObject, setPerformanceObject] = useState(null);
   const [detailHeading, setDetailHeading] = useState("");
   const [data, setData] = useState(null);
-  const [secondaryData, setSecondaryData] = useState(null);
   const [knowledge, setKnowledge] = useState(null);
   const { id } = useParams();
   const searchParams = useSearchParams();
@@ -44,26 +43,6 @@ const PageContent = () => {
   const sessionTable =
     isMockStation === "true" ? "mock_sessions" : "completed_sessions";
   
-  const [ipsPerformance, setIpsPerformance] = useState<PerfSection>({
-    strength: [],
-    weakness: [],
-    recommendation: [],
-    score: '0',
-  });
-
-  const [dataGPerformance, setDataGPerformance] = useState<PerfSection>({
-    strength: [],
-    weakness: [],
-    recommendation: [],
-    score: '0',
-  });
-
-  const [mgtPerformance, setMgtPerformance] = useState<PerfSection>({
-    strength: [],
-    weakness: [],
-    recommendation: [],
-    score: '0',
-  });
   
 
 
@@ -123,6 +102,7 @@ const PageContent = () => {
 /* ---- 1. Interpersonal Skills -------------------------------- */
 const handleInterPersonal = async () => {
   try {
+    /* @ts-ignore */
     const ips = await fetchIpsPerformance(id);
 
     setPerformanceObject(ips);             // the data for the panel
@@ -137,6 +117,7 @@ const handleInterPersonal = async () => {
 /* ---- 2. Data Gathering -------------------------------------- */
 const handleDataGathering = async () => {
   try {
+    /* @ts-ignore */
     const dataG = await fetchDataGPerformance(id);
 
     setPerformanceObject(dataG);
@@ -150,6 +131,7 @@ const handleDataGathering = async () => {
 /* ---- 3. Management ----------------------------------------- */
 const handleManagement = async () => {
   try {
+    /* @ts-ignore */
     const mgt = await fetchMgtPerformance(id);
 
     setPerformanceObject(mgt);
