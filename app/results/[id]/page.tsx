@@ -5,13 +5,27 @@ import { useState, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import Result from "@/components/stations/results/Result";
 import PerfomanceDetails from "@/components/stations/results/PerfomanceDetails";
-import { getResult, updateResult, getStationById } from "@/lib/db/prod";
-import transformCompletedSession from "@/lib/transformResult";
+import {
+  getInitialResultPayload, 
+  updateResult, 
+  getStationById, 
+  fetchIpsPerformance, 
+  fetchDataGPerformance, 
+  fetchMgtPerformance 
+} from "@/lib/db/prod";
+import {transformPrimaryFetch} from "@/lib/transformResult";
 import { toast } from "react-hot-toast";
 import FullPageLoading from "@/components/shared/FullPageLoading";
 import Button from "@/components/shared/Button";
 import Knowledge from "@/components/stations/results/Knowledge";
 
+
+type PerfSection = {
+  strength: string[];
+  weakness: string[];
+  recommendation: string[];
+  score: string;
+};
 
 const PageContent = () => {
   const [resultDisplay, setResultDisplay] = useState("result");
@@ -20,6 +34,7 @@ const PageContent = () => {
   const [performanceObject, setPerformanceObject] = useState(null);
   const [detailHeading, setDetailHeading] = useState("");
   const [data, setData] = useState(null);
+  const [secondaryData, setSecondaryData] = useState(null);
   const [knowledge, setKnowledge] = useState(null);
   const { id } = useParams();
   const searchParams = useSearchParams();
@@ -29,15 +44,36 @@ const PageContent = () => {
   const sessionTable =
     isMockStation === "true" ? "mock_sessions" : "completed_sessions";
   
+  const [ipsPerformance, setIpsPerformance] = useState<PerfSection>({
+    strength: [],
+    weakness: [],
+    recommendation: [],
+    score: '0',
+  });
+
+  const [dataGPerformance, setDataGPerformance] = useState<PerfSection>({
+    strength: [],
+    weakness: [],
+    recommendation: [],
+    score: '0',
+  });
+
+  const [mgtPerformance, setMgtPerformance] = useState<PerfSection>({
+    strength: [],
+    weakness: [],
+    recommendation: [],
+    score: '0',
+  });
+  
 
 
   useEffect(() => {
     const mapData = async () => {
-      const result = await getResult(id, sessionTable);
-      const transformedData = transformCompletedSession(result);
-      console.log("transformedData: ", transformedData);
-      setData(transformedData);
-      setText(transformedData?.text);
+      const result = await getInitialResultPayload(id, sessionTable);
+      const transformedPrimaryData = transformPrimaryFetch(result);
+      console.log("transformedData: ", transformedPrimaryData);
+      setData(transformedPrimaryData);
+      setText(transformedPrimaryData?.text);
     };
 
     if (id) {
@@ -83,31 +119,50 @@ const PageContent = () => {
     router.push(`/modules/${data.moduleId}/${data.stationId}`);
   };
 
-  const handleInterPersonal = () => {
-    console.log("data: ", data.performanceDetails);
-    console.log("ips", data?.performanceDetails.ips);
-    setResultDisplay("performance");
-    setDetailHeading("Interpersonal skills");
-    setPerformanceObject(data?.performanceDetails.ips);
-  };
+  
+/* ---- 1. Interpersonal Skills -------------------------------- */
+const handleInterPersonal = async () => {
+  try {
+    const ips = await fetchIpsPerformance(id);
 
-  const handleDataGathering = () => {
-    setResultDisplay("performance");
-    setDetailHeading("Data gathering");
-    setPerformanceObject(data?.performanceDetails.data_g);
-  };
+    setPerformanceObject(ips);             // the data for the panel
+    setDetailHeading('Interpersonal skills');
+    setResultDisplay('performance');
+  } catch (err) {
+    console.error('IPS fetch failed:', err);
+    // toast.error('Unable to load IPS performance');   // optional UI feedback
+  }
+};
 
-  const handleManagement = () => {
-    setResultDisplay("performance");
-    setDetailHeading("Management");
-    setPerformanceObject(data?.performanceDetails.mgt);
-  };
+/* ---- 2. Data Gathering -------------------------------------- */
+const handleDataGathering = async () => {
+  try {
+    const dataG = await fetchDataGPerformance(id);
+
+    setPerformanceObject(dataG);
+    setDetailHeading('Data gathering');
+    setResultDisplay('performance');
+  } catch (err) {
+    console.error('Data-G fetch failed:', err);
+  }
+};
+
+/* ---- 3. Management ----------------------------------------- */
+const handleManagement = async () => {
+  try {
+    const mgt = await fetchMgtPerformance(id);
+
+    setPerformanceObject(mgt);
+    setDetailHeading('Management');
+    setResultDisplay('performance');
+  } catch (err) {
+    console.error('MGT fetch failed:', err);
+  }
+};
 
   const handleShowKnowledge = () => {
     setResultDisplay("knowledge");
   }
-
-  console.log("data: ", data);
 
   if (!data) {
     return <FullPageLoading text="We are getting some information..." />;

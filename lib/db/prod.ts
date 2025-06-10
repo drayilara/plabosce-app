@@ -394,12 +394,17 @@ export async function insertCompletedSession(
   }
 }
 
-export async function getResult(sessionId, table) {
+export async function getInitialResultPayload(sessionId, table) {
   const { data, error } = await supabase
     .from(table)
     .select(
       `
-      *,
+      ips_score,
+      data_g_score,
+      mgt_score,
+      time,
+      total,
+      notes,
       stations ( station_name, station_id ),
       modules ( name, id )
     `
@@ -410,6 +415,66 @@ export async function getResult(sessionId, table) {
   console.log(data);
   if (error) throw new Error(error.message);
   return data;
+}
+
+/* ---------- 1. IPS performance ---------- */
+export async function fetchIpsPerformance(sessionId: string) {
+  const { data, error } = await supabase
+    .from('completed_sessions')
+    .select(
+      'ips_strength, ips_weakness, ips_recommendation, ips_score'
+    )
+    .eq('id', sessionId)
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  return {
+    strength: data?.ips_strength ?? [],
+    weakness: data?.ips_weakness ?? [],
+    recommendation: data?.ips_recommendation ?? [],
+    score: String(data?.ips_score ?? 0),
+  };
+}
+
+/* ---------- 2. DATA-G performance ---------- */
+export async function fetchDataGPerformance(sessionId: string) {
+  const { data, error } = await supabase
+    .from('completed_sessions')
+    .select(
+      'data_g_strength, data_g_weakness, data_g_recommendation, data_g_score'
+    )
+    .eq('id', sessionId)
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  return {
+    strength: data?.data_g_strength ?? [],
+    weakness: data?.data_g_weakness ?? [],
+    recommendation: data?.data_g_recommendation ?? [],
+    score: String(data?.data_g_score ?? 0),
+  };
+}
+
+/* ---------- 3. MGT performance ---------- */
+export async function fetchMgtPerformance(sessionId: string) {
+  const { data, error } = await supabase
+    .from('completed_sessions')
+    .select(
+      'mgt_strength, mgt_weakness, mgt_recommendation, mgt_score'
+    )
+    .eq('id', sessionId)
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  return {
+    strength: data?.mgt_strength ?? [],
+    weakness: data?.mgt_weakness ?? [],
+    recommendation: data?.mgt_recommendation ?? [],
+    score: String(data?.mgt_score ?? 0),
+  };
 }
 
 export async function updateResult(sessionId, text, table) {
