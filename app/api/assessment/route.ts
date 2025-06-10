@@ -75,6 +75,7 @@ export async function POST(req: NextRequest) {
             {
               role: "system",
               content: createAssessmentPrompt(
+                                    /* @ts-ignore */
                 { ...data, genericAssessmentCriteria: GENERIC_ASS_CRITERIA },
                 conversation,
                 time,
