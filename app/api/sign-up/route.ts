@@ -38,8 +38,6 @@ export async function POST(req: NextRequest) {
 }
 
 
-
-
 async function insertUser(record) {
   const { id, email, raw_user_meta_data } = record;
 

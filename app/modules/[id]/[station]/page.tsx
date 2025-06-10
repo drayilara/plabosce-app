@@ -325,7 +325,7 @@ export default function StationPage() {
   }
 
    if(loadingResult) {
-    return <FullPageLoading text="We are loading your result..."/> 
+    return <FullPageLoading text="We are loading your result, might take a few seconds, plese be patient."/> 
   }
 
   return (

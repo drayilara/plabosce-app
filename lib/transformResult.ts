@@ -1,4 +1,23 @@
-export default function transformCompletedSession(session: any) {
+export function transformPrimaryFetch(session: any) {
+  return {
+    performanceFeedBack: {
+      interpersonalSkills: { score: String(session.ips_score || 0) },
+      dataGathering: { score: String(session.data_g_score || 0) },
+      management: { score: String(session.mgt_score || 0) },
+      timetaken: { time: session.time || "00:00" },
+    },
+
+    station: session.stations?.station_name || "",
+    stationId: session.stations?.station_id || "",
+    moduleId: session.modules?.id || "",
+    module: session.modules?.name || "",
+    score: String(session.total || 0),
+    text: session.notes || "",
+  };
+}
+
+
+export function transformSecondaryFetch(session: any) {
   return {
     performanceDetails: {
       ips: {
@@ -20,19 +39,5 @@ export default function transformCompletedSession(session: any) {
         score: String(session.mgt_score || 0),
       },
     },
-
-    performanceFeedBack: {
-      interpersonalSkills: { score: String(session.ips_score || 0) },
-      dataGathering: { score: String(session.data_g_score || 0) },
-      management: { score: String(session.mgt_score || 0) },
-      timetaken: { time: session.time || "00:00" },
-    },
-
-    station: session.stations?.station_name || "",
-    stationId: session.stations?.station_id || "",
-    moduleId: session.modules?.id || "",
-    module: session.modules?.name || "",
-    score: String(session.total || 0),
-    text: session.notes || "",
   };
 }
