@@ -17,7 +17,7 @@ export const revalidate = 0;
 
 
 
-const agentName = `SIMULATION_AGENT`;
+const agentName = `ORCH_VOICE_AGENT`;
 
 const API_KEY = process.env.LIVEKIT_API_KEY;
 const API_SECRET = process.env.LIVEKIT_API_SECRET;
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   try {
     const stationInformation = await request.json();
 
-    const { script, ideas, concerns, expectations, keyInfo, relevantKnowledge, diagnosis, email, voice, style } = stationInformation;
+    const { script, ideas, concerns, expectations, email, voice } = stationInformation;
     
     const instructions = simulationPrompt(
       {
@@ -43,8 +43,7 @@ export async function POST(request: NextRequest) {
         ideas,
         concerns,
         expectations,
-      },
-      style
+      }
     );
 
     // Validate environment variables
