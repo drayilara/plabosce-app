@@ -9,20 +9,19 @@ export const EMAIL_SENDER = "Plabosce <sodiq@plabosce.com>"
 
 
 export const defaultSessionObj = {
-      id: "",
-      name: "",
-      script: "",
-      ideas: "",
-      concerns: "",
-      expectations: "",
-      keyInfo: "",
-      diagnosis: "",
-      relevantKnowledge: "",
-      email: "",
-      voice: "ash",
-      style: ""
-
-    }
+  id: "",
+  name: "",
+  script: "",
+  ideas: "",
+  concerns: "",
+  expectations: "",
+  keyInfo: "",
+  diagnosis: "",
+  relevantKnowledge: "",
+  email: "",
+  voice: "SAz9YHcvj6GT2YYXdXww",
+  style: "",
+};
   
 export interface StationInformation {
   id: string;
@@ -389,6 +388,17 @@ export const voices: Voice[] = [
   { name: 'sage',    gender: 'female' },
   { name: 'shimmer', gender: 'female' },
 ] as const;
+
+export const elevenLabsVoices = [
+  { id: 'IKne3meq5aSn9XLyUdCD',   gender: 'male', name: "Charlie"   },
+  { id: 'SAz9YHcvj6GT2YYXdXww',   gender: 'female', name: "River"   },
+  { id: 'bIHbv24MWmeRgasZH58o',   gender: 'male', name: "Will"   },
+  { id: 'cgSgspJ2msm6clMCkdW9',   gender: 'female', name: "Jessica"   },
+  { id: 'cjVigY5qzO86Huf0OWal',   gender: 'male', name: "Eric"   },
+  { id: 'iP95p4xoKVk53GoZ742B',   gender: 'male', name: "Chris"   },
+  { id: 'pFZP5JQG7iQjIQuC4Bku',   gender: 'female', name: "Lily"   },
+  { id: '21m00Tcm4TlvDq8ikWAM',   gender: 'female', name: "Rachel"   },
+]
 
 export const mockVariables = {
   instructionTimeInSecs: 60,

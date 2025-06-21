@@ -17,7 +17,7 @@ export const revalidate = 0;
 
 
 
-const agentName = `SIMULATION_AGENT`;
+const agentName = `ORCH_VOICE_AGENT`;
 
 const API_KEY = process.env.LIVEKIT_API_KEY;
 const API_SECRET = process.env.LIVEKIT_API_SECRET;
