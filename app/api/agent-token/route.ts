@@ -6,10 +6,6 @@ import {
 } from "livekit-server-sdk";
 import { AgentDispatchClient } from "livekit-server-sdk";
 import { nanoid } from "nanoid";
-import { generateObject } from "ai";
-import { openai } from "@ai-sdk/openai";
-import { getVoiceStyle } from "@/lib/prompts";
-import { z } from "zod";
 import {simulationPrompt} from "@/lib/prompts";
 
 export const runtime = "nodejs";
