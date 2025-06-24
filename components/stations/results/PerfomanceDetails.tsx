@@ -86,19 +86,6 @@ export default function PerformanceDetails({
             {renderList(performanceObject.weakness)}
           </div>
         </div>
-
-        {/* Recommendations */}
-        <div className="flex flex-col items-start gap-2 w-full">
-          <div className="flex items-center gap-1.5">
-            <ImproveIcon />
-            <span className="text-[#767676] text-xs font-medium leading-none">
-              Recommendations
-            </span>
-          </div>
-          <div className="flex flex-col items-start gap-1 text-[#0c0d00] text-left w-full">
-            {renderList(performanceObject.recommendation)}
-          </div>
-        </div>
       </div>
 
       {/* Footer button (still fixed at bottom, centered) */}
