@@ -45,69 +45,42 @@ export function onDeviceFailure(error: Error) {
   );
 }
 
-export const ASS_OUTPUT_SCHEMA = z
-  .object({
-    domains: z.array(
-      z
-        .object({
-          domain: z.string(),
-          score: z.number(),
-          strengths: z.array(z.string()),
-          weaknesses: z.array(z.string()),
-          recommendations: z.array(
-            z
-              .object({
-                text: z.string(),
-                link: z.string(), 
-              })
-              .strict()
-          ),
-        })
-        .strict() 
-    ),
-  })
-  .strict();
-
-
-  export const openaiJsonSchemaForAssOutput = {
-    type: "object",
-    properties: {
-      domains: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            domain: { type: "string" },
-            score: { type: "number" },
-            strengths: {
-              type: "array",
-              items: { type: "string" },
-            },
-            weaknesses: {
-              type: "array",
-              items: { type: "string" },
-            },
-            recommendations: {
-              type: "array",
-              items: {
-                type: "string",
-              },
-            },
+export const openaiJsonSchemaForAssOutput = {
+  type: "object",
+  properties: {
+    domains: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          d: {
+            type: "string",
+            description:
+              "The assessment domain: 'Interpersonal Skills', 'Data Gathering', or 'Management'.",
           },
-          required: [
-            "domain",
-            "score",
-            "strengths",
-            "weaknesses",
-            "recommendations",
-          ],
-          additionalProperties: false,
+          s: {
+            type: "number",
+            description: "The integer score from 0 to 4 for the domain.",
+          },
+          str: {
+            type: "array",
+            items: { type: "string" },
+            description: "A list of concise strengths for the domain.",
+          },
+          w: {
+            type: "array",
+            items: { type: "string" },
+            description: "A list of concise weaknesses for the domain.",
+          },
         },
+        required: ["d", "s", "str", "w"],
+        additionalProperties: false,
       },
     },
-    required: ["domains"],
-    additionalProperties: false,
-  };
+  },
+  required: ["domains"],
+  additionalProperties: false,
+};
 
 
 

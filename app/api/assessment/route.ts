@@ -91,7 +91,10 @@ export async function POST(req: NextRequest) {
             },
           },
         });
+
+        
         const assData = extractAssData(response);
+
         const id = await insertCompletedSession(
           assData,
           user,
@@ -103,8 +106,10 @@ export async function POST(req: NextRequest) {
           "completed_sessions"
         );
 
-        console.log("id: ", id);
         await addStationAttempt(user, module, station);
+
+        console.log("inserted result id: ", id);
+
         return NextResponse.json({ id }, { status: 200 });
       }
     }
