@@ -12,7 +12,7 @@ const ENDPOINT_NAME = "/api/sign-up";
 
 export async function POST(req: NextRequest) {
   const request_id = `req_${nanoid(10)}`;
-  let record; // Declare here to make it accessible in the catch block
+  let record;
 
   try {
     const payload = await req.json();

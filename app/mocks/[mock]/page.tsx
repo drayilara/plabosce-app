@@ -22,6 +22,7 @@ import useLiveKitStation from "@/hooks/useLiveKitStation";
 import { toast } from "react-hot-toast";
 import transformTranscript from "@/lib/transformTranscript";
 import usePageActivity from "@/hooks/usePageActivity";
+import {usePathname} from "next/navigation";
 
 
 const { stationTimeInMin, totalStations, instructionTimeInSecs } =
@@ -88,7 +89,6 @@ const Page = () => {
   } = useLiveKitStation(stationTimeInMin, session);
 
   console.log("agentState: ", agentState);
-s
   /* dependencies */
   const router = useRouter();
   const { mock } = useParams();
