@@ -7,11 +7,13 @@ import {
 import { AgentDispatchClient } from "livekit-server-sdk";
 import { nanoid } from "nanoid";
 import {simulationPrompt} from "@/lib/prompts";
+import { log } from "@/lib/slackLogger";
+
 
 export const runtime = "nodejs";
 export const revalidate = 0;
 
-
+const ENDPOINT_NAME = "/api/agent-token"
 
 const agentName = `ORCH_VOICE_AGENT`;
 
@@ -28,10 +30,16 @@ export type ConnectionDetails = {
 };
 
 export async function POST(request: NextRequest) {
-  try {
-    const stationInformation = await request.json();
 
-    const { script, ideas, concerns, expectations, email, voice } = stationInformation;
+  let stationInformation;
+
+  try {
+    
+    stationInformation = await request.json();
+
+    const { script, ideas, concerns, expectations, email, voice, location } = stationInformation;
+
+    throw new Error("Intentional error");
     
     const instructions = simulationPrompt(
       {
@@ -81,10 +89,32 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(data, { headers });
   } catch (error) {
     console.error(error);
+
+    const request_id = `req_${nanoid(10)}`;
+
+    const { email, location } = stationInformation || {};
+
     const message = error instanceof Error ? error.message : String(error);
+
+    log({
+      level: "error",
+      message: "Failed to create agent token",
+      context: {
+        request_id,
+        email: email || "Unknown",
+        location: location || "Unknown",
+        errorMessage: message,
+        errorStack: error.stack,
+      },
+      endpoint: ENDPOINT_NAME,
+    });
+   
+   
     return new NextResponse(message, { status: 500 });
   }
 }
+
+
 
 
 

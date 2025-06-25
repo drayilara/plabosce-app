@@ -34,6 +34,7 @@ import transformTranscript from "@/lib/transformTranscript";
 import { useSearchParams } from 'next/navigation'
 import { writeUserEvent, fetchUserEvent } from "@/lib/db/prod";
 import { Suspense } from "react";
+import { usePathname } from 'next/navigation';
 
 const STATION_ASSESSMENT_ENDPOINT = "/api/station-assessment"
 
@@ -54,6 +55,7 @@ export default function StationPage() {
   const [loadingResult, setLoadingResult] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams()
+  const path = usePathname()
  
   const mode = searchParams.get('mode')
 
@@ -117,7 +119,7 @@ export default function StationPage() {
         const stationInfo = await getStationById(station);
         console.log("stationInfo: ", stationInfo);
         console.log("stationData: ", stationData);
-        setSession({...stationInfo, email: user.email, voice: stationData.voice, style: stationData.style});
+        setSession({...stationInfo, email: user.email, voice: stationData.voice, style: stationData.style, location: path});
         setMap(stationData);
       }catch(err) {
         console.error("Error fetching station: ", err);
@@ -291,7 +293,7 @@ export default function StationPage() {
   const handleEndSession = async () => {
     setLoadingResult(true);
     await room.disconnect();
-    
+
     const payload = {
       station,
       module,

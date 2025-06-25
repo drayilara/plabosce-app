@@ -18,6 +18,8 @@ import { toast } from "react-hot-toast"
 import type { ConnectionDetails } from "@/app/api/agent-token/route"
 import { useMutation } from "@tanstack/react-query"
 import { useAuth } from "@/context/AuthContext";
+import { usePathname } from 'next/navigation';
+
 
 export default function useLiveKitStation(sessionTime: number, sessionData: any) {
   const room = useRoomContext()
@@ -31,6 +33,7 @@ export default function useLiveKitStation(sessionTime: number, sessionData: any)
   const [isLoadingRoomAndAgent, setIsLoadingRoomAndAgent] = useState(false);
   const [showMicOptions, setShowMicOptions] = useState(false);
   const { user } = useAuth();
+  const path = usePathname()
 
   console.log("agents state from context: ", agentState);
   console.log("audioTrack from context: ", audioTrack);
@@ -137,7 +140,7 @@ export default function useLiveKitStation(sessionTime: number, sessionData: any)
   const start = useCallback(async () => {
       setIsLoadingRoomAndAgent(true);
       /* @ts-ignore */
-      const { serverUrl, participantToken } = await mutateAsync({...sessionData, email: user?.email});
+      const { serverUrl, participantToken } = await mutateAsync({...sessionData, email: user?.email, location: path});
       await room.connect(serverUrl, participantToken);
       await room.localParticipant.setMicrophoneEnabled(true);
       setIsLoadingRoomAndAgent(false);
