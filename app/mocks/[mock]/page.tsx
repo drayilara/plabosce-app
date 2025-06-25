@@ -11,7 +11,6 @@ import {
 } from "@livekit/components-react";
 import MicrophoneAccessModal from "@/components/stations/MicrophoneAccessModal";
 import useMicAccess from "@/hooks/useMicAccess";
-
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import useInstructionCountdownTimer from "@/hooks/useInstructionTimer";
@@ -23,6 +22,7 @@ import useLiveKitStation from "@/hooks/useLiveKitStation";
 import { toast } from "react-hot-toast";
 import transformTranscript from "@/lib/transformTranscript";
 import usePageActivity from "@/hooks/usePageActivity";
+import {usePathname} from "next/navigation";
 
 
 const { stationTimeInMin, totalStations, instructionTimeInSecs } =
@@ -38,7 +38,7 @@ const Page = () => {
   const [map, setMap] = useState<any>(null);
   const [assessmentData, setAssessmentData] = useState<any>([]);
   const [hasClickedToStart, setHasClickedToStart] = useState(false);
-
+  
   /* views */
   const [view, setView] = useState<
     "station" | "lab" | "physical" | "confirmation-modal" | "image"
@@ -89,11 +89,11 @@ const Page = () => {
   } = useLiveKitStation(stationTimeInMin, session);
 
   console.log("agentState: ", agentState);
-
   /* dependencies */
   const router = useRouter();
   const { mock } = useParams();
   const { user } = useAuth();
+  const path = usePathname()
 
   useEffect(() => {
     if (window && !isFocused && !isVisible) {

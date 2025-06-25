@@ -152,7 +152,6 @@ export async function POST(req: NextRequest) {
         mockId: batchMockId,
         successCount: successful_sessions.length,
         failureCount: failure_count,
-        // --- MODIFICATION: Add duration to the log context ---
         totalDurationSeconds: totalDuration,
       },
       endpoint: ENDPOINT_NAME,
@@ -181,6 +180,7 @@ export async function POST(req: NextRequest) {
         mockId: batchMockId,
         errorMessage: error.message,
         errorStack: error.stack,
+        timestamp: new Date().toISOString(),
         totalDurationSeconds: totalDuration,
       },
       endpoint: ENDPOINT_NAME,

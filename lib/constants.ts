@@ -21,6 +21,7 @@ export const defaultSessionObj = {
   email: "",
   voice: "SAz9YHcvj6GT2YYXdXww",
   style: "",
+  location: ""
 };
   
 export interface StationInformation {
@@ -36,6 +37,7 @@ export interface StationInformation {
   email: string;
   voice: string;
   style: string
+  location: string;
 }
 
 export function onDeviceFailure(error: Error) {

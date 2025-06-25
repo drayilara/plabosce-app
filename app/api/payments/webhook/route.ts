@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import stripe from "@/lib/payment-utils/stripe-client";
 import { createClient } from "@supabase/supabase-js";
 import appendAffiliateRow from "@/lib/google-sheet";
+import { log } from "@/lib/slackLogger"; 
+import { nanoid } from "nanoid";
 
 const supabaseAdmin = createClient(
   process.env.SERVER_SUPABASE_URL!,
@@ -28,76 +30,133 @@ export interface AffiliateRow {
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
-export async function POST(request: Request) {
-  console.log("webhook");
-  let event;
+const ENDPOINT_NAME = "/api/webhooks/stripe";
 
-  const rawBody = await request.text();
-  const signature = request.headers.get("Stripe-Signature") as string;
+export async function POST(request: Request) {
+  const request_id = `req_${nanoid(10)}`;
+  let event;
+  let rawBody;
 
   try {
-    event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
-    console.log("Webhook event received:", event);
-  } catch (err: any) {
-    console.error("Error verifying webhook:", err.message);
+    try {
+      rawBody = await request.text();
+      const signature = request.headers.get("Stripe-Signature") as string;
+      event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+    } catch (err: any) {
+      // This catch handles errors in webhook signature verification
+      await log({
+        level: "error",
+        message: "Stripe webhook verification failed",
+        context: {
+          request_id,
+          errorMessage: err.message,
+        },
+        endpoint: ENDPOINT_NAME,
+      });
+      return NextResponse.json(
+        { error: "Webhook verification failed" },
+        { status: 400 }
+      );
+    }
+
+    // --- Main Business Logic ---
+    if (event.type === "checkout.session.completed") {
+      const session = event.data.object;
+
+      const {
+        affiliatePayout,
+        userEmail,
+        discountCode,
+        userId,
+        promoCode,
+        affiliateId,
+        userName,
+      } = session.metadata;
+
+      if (promoCode) {
+        const row = {
+          timestamp: new Date().toLocaleString("en-US", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+
+          }),
+          userId,
+          userEmail,
+          affiliateId,
+          affiliateCode: discountCode,
+          promoCode,
+          commissionAmount: affiliatePayout,
+          checkoutSessionId: session.id,
+          status: "Pending",
+        };
+        await appendAffiliateRow(row);
+      }
+
+      await handleSuccessfulPayment(session);
+      await writePaymentDateEvent(userId);
+      await triggerSendMail("payment_success", {
+        name: userName || "",
+        to: userEmail,
+      });
+
+
+      await log({
+        level: "info",
+        message: "💰 New successful payment received!",
+        context: {
+          request_id,
+          userEmail,
+          userId,
+          session,
+        },
+        endpoint: ENDPOINT_NAME,
+      });
+
+    } else {
+      // --- Warning for Unhandled Events ---
+      await log({
+        level: "warn",
+        message: "Received unhandled Stripe event type",
+        context: {
+          request_id,
+          eventType: event.type,
+        },
+        endpoint: ENDPOINT_NAME,
+      });
+    }
+
+    return NextResponse.json({ received: true });
+
+  } catch (error) {
+    // --- Top-level catch for any other errors (e.g., in business logic) ---
+    await log({
+      level: "error",
+      message: "Error processing Stripe webhook event",
+      context: {
+        request_id,
+        eventId: event?.id,
+        eventType: event?.type,
+        errorMessage: error.message,
+        errorStack: error.stack,
+      },
+      endpoint: ENDPOINT_NAME,
+    });
+    
+    // Return a generic error to Stripe so it knows the webhook failed
     return NextResponse.json(
-      { error: "Webhook verification failed" },
-      { status: 400 }
+      { error: "Webhook handler failed" },
+      { status: 500 }
     );
   }
-
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object
-
-    const  {
-          affiliatePayout,
-          userEmail,
-          discountCode,
-          userId,
-          promoCode,
-          affiliateId,
-        } = session.metadata;
-
-        if(promoCode) {
-          const row = {
-
-            timestamp: new Date().toLocaleString("en-US", {
-                year:   "numeric",
-                month:  "2-digit",
-                day:    "2-digit",
-                hour:   "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: true,
-              }),
-              userId,
-              userEmail,
-              affiliateId,
-              affiliateCode: discountCode,
-              promoCode,
-              commissionAmount: affiliatePayout,
-              checkoutSessionId: session.id,
-              status: "Pending"
-            }
-
-            await appendAffiliateRow(row)
-        }
-
-    console.log("session: ", session)
-    console.log("metadata: ", session.metadata)
-    await handleSuccessfulPayment(session);
-    await writePaymentDateEvent(session.metadata?.userId);
-    await triggerSendMail("payment_success", {
-      name: session.metadata?.userName || "",
-      to: session.metadata?.userEmail
-    })
-    
-  } else {
-    console.log(`Unhandled event type: ${event.type}`);
-  }
-
-  return NextResponse.json({ received: true });
 }
+
+
+
 
 async function handleSuccessfulPayment(session: any) {
   try {
