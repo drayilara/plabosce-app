@@ -92,6 +92,7 @@ export async function getStationsMap(moduleId, userId) {
         stations!metadata_module_id(
           station_id,
           station_name,
+          metadata_diagnosis,
           completed_sessions!left(
             total,
             "user"
@@ -132,6 +133,7 @@ export async function getStationsMap(moduleId, userId) {
         return {
           name: station.station_name,
           id: station.station_id,
+          diagnosis: station.metadata_diagnosis,
           attempted,
           averageScore,
           grade,
@@ -550,7 +552,7 @@ export async function getCompletedSessionsForStation(userId, stationId) {
       `
       *,
       station_table:station (
-        station_name
+        metadata_diagnosis
       )
     `
     )

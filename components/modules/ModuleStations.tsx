@@ -16,7 +16,9 @@ const ModuleStations = ({
   cancelSearch,
   searchQuery,
   handleNavigateBack,
-  generateRandomStation
+  generateRandomStation,
+  visibleDiagnosisId,
+  handleToggleDiagnosis
 }) => {
   return (
     <div className="h-svh flex flex-col items-center  w-full bg-[#E5E5E5] ">
@@ -60,6 +62,8 @@ const ModuleStations = ({
               key={station.id}
               station={station}
               moduleId={moduleId}
+              isDiagnosisVisible={visibleDiagnosisId === station.id}
+              onToggleDiagnosis={() => handleToggleDiagnosis(station.id)}
             />
           ))}
         </section>

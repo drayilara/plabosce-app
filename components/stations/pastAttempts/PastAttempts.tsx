@@ -9,7 +9,9 @@ const PastAttempts = ({
   chartData,
   handleNavigateToResult,
 }) => {
-  console.log(attempts);
+  console.log("attempts: ", attempts)
+
+  
   return (
     <div className="  bg-[#f6f6f6]  min-h-svh">
       <div className="w-full bg-white p-6">
@@ -26,9 +28,9 @@ const PastAttempts = ({
         </nav>
 
         <div className="flex flex-col justify-start items-start gap-1.5 max-w-[700px] mx-auto">
-          <h3 className="text-[#0c0d00] text-[26px] font-bold ">
-            {attempts[0]?.name}
-          </h3>
+
+          <DiagnosisToggler name={attempts[0]?.name}/>
+
           <span className="text-[#767676] text-xs font-medium leading-none">
             Showing all history available for this station.
           </span>
@@ -53,3 +55,31 @@ const PastAttempts = ({
 };
 
 export default PastAttempts;
+
+import { useState } from "react";
+
+
+function DiagnosisToggler({name}) {
+  const [showDiagnosis, setShowDiagnosis] = useState(false);
+
+  const handleToggle = () => {
+    setShowDiagnosis(true);
+  };
+
+  return (
+    <div className="max-w-2xl mb-2">
+      {!showDiagnosis ? (
+        <h3 
+          className="text-[#0c0d00] text-[26px] font-bold cursor-pointer hover:text-blue-600 transition-colors duration-200 border-b-2 border-dashed border-gray-300 hover:border-blue-400 pb-2 select-none"
+          onClick={handleToggle}
+        >
+          Show diagnosis
+        </h3>
+      ) : (
+        <h3 className="text-[#0c0d00] text-[26px] font-bold">
+          {name}
+        </h3>
+      )}
+    </div>
+  );
+}
