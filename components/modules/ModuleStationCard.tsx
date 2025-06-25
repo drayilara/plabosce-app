@@ -1,87 +1,101 @@
 import ClockIcon from "../icons/ClockIcon";
 import RightArrow from "../icons/RightArrow";
-import _ from "lodash"
+import _, {capitalize} from "lodash"
 import { useRouter } from "next/navigation";
+import {useState} from "react";
 
-const ModuleStationCard = ({ station, moduleId }) => {
+const ModuleStationCard = ({ station, moduleId, isDiagnosisVisible, onToggleDiagnosis }) => {
   const colorSchemes = {
-    "not attempted": {
-      background: "bg-neutral-50",
-      border: "border-[#eeeeee]",
-      text: "text-[#767676]",
-    },
-    good: {
-      background: "bg-[#f0faff]", 
-      border: "border-[#0095a8]/5",
-      text: "text-[#0095a8]", 
-    },
-    "needs work": {
-      background: "bg-[#fdf7f7]",
-      border: "border-[#e23a5d]/5",
-      text: "text-[#e23a5d]",
-    },
-    average: {
-      background: "bg-[#faf9fe]",
-      border: "border-[#563cd3]/5",
-      text: "text-[#563cd3]",
-    },
-    excellent: {
-      background: "bg-[#f1fcf1]",
-      border: "border-[#00aa4b]/5",
-      text: "text-[#00aa4b]",
-    },
+    "not attempted": { background: "bg-neutral-100", border: "border-neutral-200", text: "text-neutral-600" },
+    good: { background: "bg-[#f0faff]", border: "border-[#0095a8]/20", text: "text-[#0095a8]" },
+    "needs work": { background: "bg-[#fdf7f7]", border: "border-[#e23a5d]/20", text: "text-[#e23a5d]" },
+    average: { background: "bg-[#faf9fe]", border: "border-[#563cd3]/20", text: "text-[#563cd3]" },
+    excellent: { background: "bg-[#f1fcf1]", border: "border-[#00aa4b]/20", text: "text-[#00aa4b]" },
   };
 
-  const colorScheme = station.attempted ? colorSchemes[station.grade.toLowerCase()] : colorSchemes["not attempted"];
-  
   const router = useRouter();
+  const colorScheme = station.attempted ? colorSchemes[station.grade.toLowerCase()] : colorSchemes["not attempted"];
 
-  console.log(station)
+  const handleToggle = (e) => {
+    e.stopPropagation();
+    onToggleDiagnosis();
+  };
 
   return (
-    <div onClick={() => router.push(`/modules/${moduleId}/${station.id}`)} className="w-full h-[69px] px-4 py-3.5 bg-white rounded-2xl justify-between items-center flex cursor-pointer">
-      <div className="justify-start items-center gap-2.5 flex">
-        {/* <StationIcon /> */}
-        <div className="flex-col justify-center items-start gap-0.5 flex">
-          <span className="text-[#0c0d00] text-sm font-medium  leading-tight capitalize">
-            {_.truncate(station.name, { 
-              length: 25,
-              omission: "..."
-            })}
-          </span>
-          {station.attempted && (
-            <button 
-            onClick={(e) => {
-            e.stopPropagation();
-            router.push(`/past-attempts/${station.id}`);
-          }}
-          className="justify-start items-center flex"
-            >
-              <div className="justify-start items-center gap-1 flex">
-                <ClockIcon />
-                <span className="text-[#767676] text-xs font-medium  leading-none">
-                  Past attempts
-                </span>
-              </div>
-              <RightArrow />
-            </button>
-        )}
-        </div>
+    // This new relative wrapper allows for absolute positioning of the diagnosis
+    <div className="relative">
+      {/* The diagnosis block, positioned above the card */}
+      <div className={`transition-all duration-300 ease-in-out overflow-hidden ${isDiagnosisVisible ? 'max-h-20 opacity-100 mb-2' : 'max-h-0 opacity-0'}`}>
+         {isDiagnosisVisible && (
+            <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg text-center">
+              <span className="text-sm font-semibold text-indigo-800">{station.diagnosis}</span>
+            </div>
+         )}
       </div>
-      <div
-        className={`h-[21px] px-1 py-0.5 ${colorScheme.background} rounded-md border ${colorScheme.border} justify-center items-center gap-2.5 flex`}
-      >
-        <div
-          className={`text-center ${colorScheme.text} text-xs font-medium  leading-none`}
-        >
-          {station.attempted ? _.capitalize(station.grade) : "Not attempted"}
+
+      {/* Original Card component */}
+      <div onClick={() => router.push(`/modules/${moduleId}/${station.id}`)} className="w-full min-h-[69px] px-4 py-3.5 bg-white rounded-2xl relative cursor-pointer shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex-col justify-center items-start gap-0.5 flex">
+          <span className="text-gray-800 text-sm font-medium leading-tight">
+            {station.name}
+          </span>
+          
+          <div className="flex items-center justify-between w-full mt-2 space-x-4">
+            {/* Left side: Past attempts button (conditionally rendered) */}
+            <div className="flex-shrink-0">
+              {station.attempted && (
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    router.push(`/past-attempts/${station.id}`);
+                  }}
+                  className="justify-start items-center flex group"
+                >
+                  <div className="justify-start items-center gap-1 flex">
+                    <ClockIcon />
+                    <span className="text-gray-500 group-hover:text-gray-800 text-xs font-medium leading-none transition-colors">
+                      Past attempts
+                    </span>
+                  </div>
+                  <RightArrow />
+                </button>
+              )}
+            </div>
+
+            {/* Right side: Toggler and Status Badge */}
+            <div className="flex items-center gap-4 flex-shrink-0">
+              <DiagnosisToggler isVisible={isDiagnosisVisible} onToggle={handleToggle} />
+              <div
+                className={`h-[21px] px-2 py-0.5 ${colorScheme.background} rounded-md border ${colorScheme.border} justify-center items-center flex`}
+              >
+                <div className={`text-center ${colorScheme.text} text-xs font-semibold leading-none`}>
+                  {station.attempted ? capitalize(station.grade) : "Not attempted"}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 };
 
+
 export default ModuleStationCard;
+
+
+function DiagnosisToggler({ isVisible, onToggle }) {
+  return (
+    <div onClick={onToggle} className="cursor-pointer">
+      <h3 className="text-blue-600 hover:text-blue-800 text-xs font-medium leading-none transition-colors">
+        {isVisible ? "Hide Diagnosis" : "Show Diagnosis"}
+      </h3>
+    </div>
+  );
+}
+
+
+
 
 const StationIcon = () => {
   return (

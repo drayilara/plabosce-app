@@ -31,6 +31,8 @@ const page = () => {
     getAttempts();
   }, [user, station]);
 
+  console.log("response: ", response);
+
   const handleNavigateBack = () => {
     router.back();
   };

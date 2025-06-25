@@ -11,7 +11,7 @@ export default function transformSessionsToAttempts(sessions) {
 
     return {
       session: item.id,
-      name: item.station_table?.station_name || "Unknown station",
+      name: item.station_table?.metadata_diagnosis || "Unknown station",
       score: String(total),
       grade,
       date: formatDistanceToNow(new Date(item.created_at), { addSuffix: true }),
