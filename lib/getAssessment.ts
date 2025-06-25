@@ -1,7 +1,7 @@
-export default async function getAssessment(metadata) {
+export default async function getAssessment(metadata,endpoint) {
   try {
     const timeStart = performance.now();
-    const response = await fetch("/api/station-assessment", {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

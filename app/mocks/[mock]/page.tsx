@@ -28,6 +28,8 @@ import usePageActivity from "@/hooks/usePageActivity";
 const { stationTimeInMin, totalStations, instructionTimeInSecs } =
   mockVariables;
 
+const MOCK_ASSESSMENT_ENDPOINT = "/api/mock-assessment"
+
 const Page = () => {
 
   /* core */
@@ -116,7 +118,7 @@ const Page = () => {
     const getMockResults = async () => {
       await stop();
       setLoadingResults(true);
-      await getAssessment(assessmentData);
+      await getAssessment(assessmentData, MOCK_ASSESSMENT_ENDPOINT);
       router.push(`/mocks/result/${mock}`);
     };
 
