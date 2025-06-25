@@ -35,6 +35,7 @@ import { useSearchParams } from 'next/navigation'
 import { writeUserEvent, fetchUserEvent } from "@/lib/db/prod";
 import { Suspense } from "react";
 
+const STATION_ASSESSMENT_ENDPOINT = "/api/station-assessment"
 
 export default function StationPage() {
   const params = useParams();
@@ -290,14 +291,18 @@ export default function StationPage() {
   const handleEndSession = async () => {
     setLoadingResult(true);
     await room.disconnect();
-    const { id: sessionId } = await getAssessment({
+    
+    const payload = {
       station,
       module,
       user: user.id,
       time: displayTime,
       timeSpent,
       conversation: transformTranscript(combinedTranscriptions),
-    });
+    }
+
+    const { id: sessionId } = await getAssessment(payload, STATION_ASSESSMENT_ENDPOINT);
+
     router.push(`/results/${sessionId}?isMockStation=false&station=${station}`);
   }
 
