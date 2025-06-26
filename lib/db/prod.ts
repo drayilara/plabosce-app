@@ -790,3 +790,125 @@ export async function fetchUserEvent(
   payment_date: null,
   custom_field: "value",
 }); */
+
+export async function cacheMock({ db, userId, success, mock, mockId }) {
+  // Input validation
+  if (!db || !userId || typeof success !== 'boolean' || !mock || !mockId) {
+    const reason = "Invalid input: 'db' instance and all other parameters are required and must be the correct type.";
+    console.error(reason);
+    return { success: false, reason: reason };
+  }
+
+  try {
+    // 1. Fetch the user's current 'cached_mocks' array using the provided db instance.
+    const { data: userData, error: fetchError } = await db
+      .from('users')
+      .select('cached_mocks')
+      .eq('id', userId)
+      .single();
+
+    if (fetchError) {
+      console.error('Error fetching user data:', fetchError);
+      return { success: false, reason: `Failed to fetch user data: ${fetchError.message}`, error: fetchError };
+    }
+
+    // 2. Prepare the new array of cached mocks.
+    // If 'cached_mocks' is null or undefined, start with an empty array.
+    const existingMocks = userData?.cached_mocks || [];
+
+    // 3. Create the new entry for the cache.
+    const newMockEntry = {
+      mockId,
+      success,
+      mock,
+      cachedAt: new Date().toISOString(), // Add a timestamp for the cache entry.
+    };
+
+    // 4. Append the new mock entry to the array.
+    const updatedMocks = [...existingMocks, newMockEntry];
+
+    // 5. Update the user's record with the new 'cached_mocks' array.
+    const { data: updateData, error: updateError } = await db
+      .from('users')
+      .update({ cached_mocks: updatedMocks })
+      .eq('id', userId)
+      .select()
+      .single();
+
+    if (updateError) {
+      console.error('Error updating user mocks:', updateError);
+      return { success: false, reason: `Failed to update user mocks: ${updateError.message}`, error: updateError };
+    }
+
+    console.log('Successfully cached mock result for user:', userId);
+    return { success: true, data: updateData };
+
+  } catch (error) {
+    // This is a catch-all for any other unexpected synchronous errors.
+    console.error('An unexpected error occurred during cache operation:', error);
+    return { success: false, reason: `An unexpected error occurred: ${error.message}`, error };
+  }
+}
+
+export async function updateCachedMockSuccessStatus({ db, userId, mockId, success }) {
+  // Input validation
+  if (!db || !userId || !mockId || typeof success !== 'boolean') {
+    const reason = "Invalid input: 'db', 'userId', 'mockId', and 'success' are required and must be the correct type.";
+    console.error(reason);
+    return { success: false, reason: reason };
+  }
+
+  try {
+    // 1. Fetch the user's current 'cached_mocks' array.
+    const { data: userData, error: fetchError } = await db
+      .from('users')
+      .select('cached_mocks')
+      .eq('id', userId)
+      .single();
+
+    if (fetchError) {
+      console.error('Error fetching user data:', fetchError);
+      return { success: false, reason: `Failed to fetch user data: ${fetchError.message}`, error: fetchError };
+    }
+
+    const existingMocks = userData?.cached_mocks || [];
+    
+    // 2. Find the index of the mock to update.
+    const mockIndex = existingMocks.findIndex(m => m.mockId === mockId);
+
+    if (mockIndex === -1) {
+      const reason = `Mock with ID '${mockId}' not found for user '${userId}'.`;
+      console.error(reason);
+      return { success: false, reason: reason };
+    }
+
+    // 3. Create a new array with the updated mock to avoid direct mutation.
+    const updatedMocks = [...existingMocks];
+    updatedMocks[mockIndex] = {
+      ...updatedMocks[mockIndex], // Preserve existing fields
+      success: success,            // Update the success field
+      updatedAt: new Date().toISOString() // Add an update timestamp
+    };
+
+    // 4. Update the user's record with the modified 'cached_mocks' array.
+    const { data: updateData, error: updateError } = await db
+      .from('users')
+      .update({ cached_mocks: updatedMocks })
+      .eq('id', userId)
+      .select()
+      .single();
+
+    if (updateError) {
+      console.error('Error updating user mocks:', updateError);
+      return { success: false, reason: `Failed to update user mock status: ${updateError.message}`, error: updateError };
+    }
+
+    console.log(`Successfully updated mock '${mockId}' for user:`, userId);
+    return { success: true, data: updateData };
+
+  } catch (error) {
+    // This is a catch-all for any other unexpected synchronous errors.
+    console.error('An unexpected error occurred during the update operation:', error);
+    return { success: false, reason: `An unexpected error occurred: ${error.message}`, error };
+  }
+}

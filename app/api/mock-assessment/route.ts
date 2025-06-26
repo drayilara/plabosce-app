@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { NextRequest, NextResponse } from "next/server";
 import { getStationForAssessment } from "@/lib/db/dev";
-import { insertCompletedSession, addUniqueMockForUser } from "@/lib/db/prod";
+import { insertCompletedSession, addUniqueMockForUser, cacheMock, updateCachedMockSuccessStatus } from "@/lib/db/prod";
 import { createAssessmentPrompt } from "@/lib/prompts";
 import {
   GENERIC_ASS_CRITERIA,
@@ -10,10 +10,18 @@ import {
 import extractAssData from "@/lib/extractAssData";
 import { log } from "@/lib/slackLogger";
 import { nanoid } from "nanoid";
+import { createClient } from '@supabase/supabase-js';
+
+
 
 /* - This endpoint executes in an average of 12.5s
 - Sent in parallel but queued by open ai, hence station processing time increases linearly.
 */
+
+const supabase = createClient(
+  process.env.SERVER_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 const openai = new OpenAI();
 
@@ -49,6 +57,30 @@ export async function POST(req: NextRequest) {
         { error: "Invalid payload: body must be a non-empty array." },
         { status: 400 }
       );
+    }
+
+    const mockData = {
+      db: supabase, 
+      userId: batchUserId,
+      success: false,
+      mock: payload,
+      mockId: batchMockId
+    };
+
+    const cacheResponse = await cacheMock(mockData);
+
+    if (!cacheResponse.success) {
+    console.error('Failed to cache mock:', cacheResponse.reason);
+    log({
+        level: "error",
+        message: "Problem caching a mock at entry point",
+        context: {
+          request_id,
+          reason: cacheResponse.reason,
+          error: cacheResponse.error,
+        },
+        endpoint: ENDPOINT_NAME,
+      });
     }
 
     const results = await Promise.allSettled(
@@ -143,7 +175,8 @@ export async function POST(req: NextRequest) {
 
     // --- Final Summary Log ---
     const summaryMessage = `Mock batch process finished. ${successful_sessions.length}/${payload.length} stations succeeded.`;
-    await log({
+
+    log({
       level: failure_count > 0 ? "warn" : "info",
       message: summaryMessage,
       context: {
@@ -156,6 +189,37 @@ export async function POST(req: NextRequest) {
       },
       endpoint: ENDPOINT_NAME,
     });
+
+    const cachedMockUpdate = await updateCachedMockSuccessStatus({...mockData, success: true});
+
+    if (!cachedMockUpdate.success) {
+
+    console.error('Failed to update cached mock:', cachedMockUpdate.reason);
+
+    log({
+        level: "error",
+        message: "Problem updating cached mock",
+        context: {
+          request_id,
+          reason: cachedMockUpdate.reason,
+          error: cachedMockUpdate.error,
+        },
+        endpoint: ENDPOINT_NAME,
+      });
+    }
+
+    log({
+        level: "info",
+        message: "Mock processed successfully",
+        context: {
+          request_id,
+          successCount: successful_sessions.length,
+          failureCount: failure_count,
+          user: batchUserId,
+          mockId: batchMockId
+        },
+        endpoint: ENDPOINT_NAME,
+      });
 
     return NextResponse.json(
       {
@@ -171,7 +235,7 @@ export async function POST(req: NextRequest) {
     const batchUserId = payload?.[0]?.user || "Unknown";
     const batchMockId = payload?.[0]?.mock || "Unknown";
 
-    await log({
+    log({
       level: "error",
       message: "Catastrophic error in mock assessment endpoint",
       context: {
