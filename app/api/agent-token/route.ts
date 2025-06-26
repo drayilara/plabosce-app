@@ -38,8 +38,6 @@ export async function POST(request: NextRequest) {
     stationInformation = await request.json();
 
     const { script, ideas, concerns, expectations, email, voice, location } = stationInformation;
-
-    throw new Error("Intentional error");
     
     const instructions = simulationPrompt(
       {
