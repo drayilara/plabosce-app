@@ -37,7 +37,10 @@ export async function POST(req: NextRequest) {
 
   try {
     payload = await req.json();
+
     const { station, module, time, conversation, user, timeSpent } = payload;
+
+    console.log("Data sent for single station assessment: ", payload)
 
     // 1. Fetch station data
     const data = await getStationForAssessment(station);
