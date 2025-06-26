@@ -7,7 +7,7 @@ export function transformPrimaryFetch(session: any) {
       timetaken: { time: session.time || "00:00" },
     },
 
-    station: session.stations?.station_name || "",
+    station: session.stations?.metadata_diagnosis || "",
     stationId: session.stations?.station_id || "",
     moduleId: session.modules?.id || "",
     module: session.modules?.name || "",

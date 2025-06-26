@@ -407,7 +407,7 @@ export async function getInitialResultPayload(sessionId, table) {
       time,
       total,
       notes,
-      stations ( station_name, station_id ),
+      stations ( metadata_diagnosis, station_id ),
       modules ( name, id )
     `
     )
