@@ -53,7 +53,7 @@ const page = () => {
   };
 
   if (!results) {
-    return <FullPageLoading text="We are getting your result, hang tight 😬"/>;
+    return <FullPageLoading text="We are processing your result, hang tight , this might take up to 15 seconds."/>;
   }
 
   return (
