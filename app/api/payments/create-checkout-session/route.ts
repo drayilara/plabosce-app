@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import stripe from "@/lib/payment-utils/stripe-client";
 
+/* I need to log payment  intent here */
 
 export async function POST(request) {
   try {
