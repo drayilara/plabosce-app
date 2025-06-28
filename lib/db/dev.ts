@@ -52,8 +52,6 @@ export async function getStationForAssessment(stationId: string) {
   const { data, error } = await supabase
     .rpc("get_station_for_assessment", { station_id_param: stationId })
     .single();
-
-    console.log("data from RPC: ", data);
   if (error) {
     console.error("Supabase RPC error:", error);
     throw new Error(`Failed to fetch and process station ${stationId}.`);

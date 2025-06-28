@@ -118,7 +118,12 @@ const Page = () => {
     const getMockResults = async () => {
       await stop();
       setLoadingResults(true);
-      await getAssessment(assessmentData, MOCK_ASSESSMENT_ENDPOINT);
+      const {status} = await getAssessment(assessmentData, MOCK_ASSESSMENT_ENDPOINT);
+      if (status === "delegated") {
+          router.push(`/processing-background?type=mock&email=${user.email}`);
+      return;
+    }
+
       router.push(`/mocks/result/${mock}`);
     };
 
