@@ -1,34 +1,13 @@
-import OpenAI from "openai";
 import { NextRequest, NextResponse } from "next/server";
-import { getStationForAssessment } from "@/lib/db/dev";
-import { insertCompletedSession, addStationAttempt } from "@/lib/db/prod";
-import { createAssessmentPrompt } from "@/lib/prompts";
-import {
-  GENERIC_ASS_CRITERIA,
-  openaiJsonSchemaForAssOutput,
-} from "@/lib/constants";
-import extractAssData from "@/lib/extractAssData";
-import { log } from "@/lib/slackLogger"; // Assuming logger is in this path
+import { runFullAssessment } from "@/lib/assessment-logic";
+import { log } from "@/lib/slackLogger";
 import { nanoid } from "nanoid";
 
-/**
- * =========================================
- * KEY CONCEPTS & PERFORMANCE NOTES
- * =========================================
- *
- * 1. **Cold Starts:** The first request to this endpoint after a period of inactivity will be significantly slower due to serverless function initialization (loading code, establishing DB connections, etc.). Subsequent "warm" requests are much faster.
- *
- * 2. **Non-Linear Scaling (Input Processing):** Inference time does NOT scale linearly with the length of the input conversation. A long conversation is only marginally slower than a short one because the model's Transformer architecture processes the entire input prompt in parallel.
- *
- * 3. **Output Generation is the Bottleneck:** While the input is processed in parallel, the AI generates the output JSON sequentially (token-by-token). This autoregressive generation step is the true bottleneck within the inference call and is the primary reason for the long processing time, regardless of input conversation size.
- *
- * 4. By managing the amount of token output, we have been able to get the total time down to 6s max - for the entire endpoint.
- *
- */
-
-const openai = new OpenAI();
-const MODEL_ID = "gpt-4o-mini-2024-07-18";
 const ENDPOINT_NAME = "/api/assessment/station-assessment";
+
+const BACKGROUND_FUNCTION_URL = `${process.env.BASE_URL}/api/station-assessment-background`;
+
+const STATION_TIME_IN_MS = 15000;
 
 export async function POST(req: NextRequest) {
   const startTime = performance.now();
@@ -37,79 +16,85 @@ export async function POST(req: NextRequest) {
 
   try {
     payload = await req.json();
+    console.log("Data sent for single station assessment: ", payload);
 
-    const { station, module, time, conversation, user, timeSpent } = payload;
+    // Add the unique request_id to the payload for end-to-end tracking
+    const payloadWithId = { ...payload, request_id };
 
-    console.log("Data sent for single station assessment: ", payload)
-
-    // 1. Fetch station data
-    const data = await getStationForAssessment(station);
-
-    // 2. Create AI prompt
-    const prompt = createAssessmentPrompt(
-      /* @ts-ignore */
-      { ...data, genericAssessmentCriteria: GENERIC_ASS_CRITERIA },
-      conversation,
-      time,
-      timeSpent
+    // Create a timeout promise that rejects after 10 seconds
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Timeout")), STATION_TIME_IN_MS)
     );
 
-    // 3. Call OpenAI for assessment
-    const response = await openai.responses.create({
-      model: MODEL_ID,
-      input: [
-        {
-          role: "system",
-          content: prompt,
-        },
-      ],
-      text: {
-        format: {
-          type: "json_schema",
-          name: "result",
-          schema: openaiJsonSchemaForAssOutput,
-        },
-      },
-    });
+    /* @ts-ignore */
+    const {id} = await Promise.race([
+      runFullAssessment(payloadWithId), 
+      timeoutPromise,
+    ]);
 
-    // 4. Process the response
-    const assData = extractAssData(response);
-
-    // 5. Insert results into the database
-    const id = await insertCompletedSession(
-      assData,
-      user,
-      module,
-      station,
-      timeSpent,
-      undefined,
-      conversation,
-      "completed_sessions"
-    );
-
-    // 6. Log the attempt
-    await addStationAttempt(user, module, station);
-
-    // --- Final Success Log ---
+    // If we are here, it means runFullAssessment finished in time
     const totalDuration = ((performance.now() - startTime) / 1000).toFixed(2);
     await log({
       level: "info",
-      message: `Successfully completed assessment for station: ${station}`,
+      message: `Successfully completed assessment for station: ${payload.station}`,
       context: {
         request_id,
-        userId: user,
-        stationId: station,
+        userId: payload.user,
+        stationId: payload.station,
         sessionId: id,
         totalDurationSeconds: totalDuration,
+        executionPath: "primary",
       },
       endpoint: ENDPOINT_NAME,
     });
 
-    return NextResponse.json({ id }, { status: 201 });
+    console.log("station result processed in normal route : ", {sessionId: id});
+    return NextResponse.json({id, status: "processed"}, { status: 201 });
   } catch (error) {
-    // --- Error Handling and Logging ---
+    // Check if the error is our specific timeout error
+    if (error.message === "Timeout") {
+      console.log(
+        `OpenAI call exceeded 10s for request: ${request_id}. Delegating to background function.`
+      );
+
+      const payloadWithId = { ...payload, request_id };
+
+      // Delegate to background function. Fire and forget.
+      fetch(BACKGROUND_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payloadWithId),
+      });
+
+      const totalDuration = ((performance.now() - startTime) / 1000).toFixed(2);
+
+      await log({
+        level: "info",
+        message: `Delegated slow assessment to background function for station: ${payload.station}`,
+        context: {
+          request_id,
+          userId: payload.user,
+          stationId: payload.station,
+          totalDurationSeconds: totalDuration,
+          executionPath: "delegated_to_background",
+        },
+        endpoint: ENDPOINT_NAME,
+      });
+
+      // Inform the client that the request is being handled in the background
+      return NextResponse.json(
+        {
+          message: "Processing in background due to high load.",
+          status: "delegated",
+        },
+        { status: 202 }
+      );
+    }
+
+    // --- Handle other, unexpected errors ---
     const totalDuration = ((performance.now() - startTime) / 1000).toFixed(2);
-    // Safely get identifiers for the log, in case the payload itself was the issue
     const userId = payload?.user || "Unknown";
     const stationId = payload?.station || "Unknown";
 
@@ -133,3 +118,7 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const config = {
+  path: "/api/assessment/station-assessment",
+};

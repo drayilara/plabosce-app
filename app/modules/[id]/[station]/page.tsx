@@ -303,9 +303,16 @@ export default function StationPage() {
       conversation: transformTranscript(combinedTranscriptions),
     }
 
-    const { id: sessionId } = await getAssessment(payload, STATION_ASSESSMENT_ENDPOINT);
+    const result = await getAssessment(payload, STATION_ASSESSMENT_ENDPOINT);
 
-    router.push(`/results/${sessionId}?isMockStation=false&station=${station}`);
+    if (result.status === "processed") {
+      router.push(
+        `/results/${result.id}?isMockStation=false&station=${station}`
+      )
+      return;
+    }
+
+    router.push(`/processing-background?type=station&module=${module}&email=${user.email}`);
   }
 
   const handleResumeStation = async () => {
