@@ -52,7 +52,5 @@ export default function extractSessionData(apiResponse) {
     domains: remappedDomains,
   };
 
-  console.log({finalSessionData})
-
   return finalSessionData;
 }
