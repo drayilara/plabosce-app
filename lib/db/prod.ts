@@ -903,7 +903,6 @@ export async function updateCachedMockSuccessStatus({ db, userId, mockId, succes
       return { success: false, reason: `Failed to update user mock status: ${updateError.message}`, error: updateError };
     }
 
-    console.log(`Successfully updated mock '${mockId}' for user:`, userId);
     return { success: true, data: updateData };
 
   } catch (error) {
