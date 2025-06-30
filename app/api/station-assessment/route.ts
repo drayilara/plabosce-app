@@ -7,7 +7,7 @@ const ENDPOINT_NAME = "/api/assessment/station-assessment";
 
 const BACKGROUND_FUNCTION_URL = `${process.env.BASE_URL}/api/station-assessment-background`;
 
-const STATION_TIME_IN_MS = 15000;
+const STATION_TIME_IN_MS = 10;
 
 export async function POST(req: NextRequest) {
   const startTime = performance.now();
