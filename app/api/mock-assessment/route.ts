@@ -7,7 +7,7 @@ import { runFullMockAssessment } from "@/lib/mock-assessment-logic";
 
 const ENDPOINT_NAME = "/api/mock-assessment";
 
-const BACKGROUND_FUNCTION_URL = `${process.env.BASE_URL}/api/mock-assessment-background`;
+const BACKGROUND_FUNCTION_URL = `${process.env.URL || "http://localhost:3000"}/api/mock-assessment-background`;
 
 const DELEGATION_TIME_IN_MS = 15000;
 

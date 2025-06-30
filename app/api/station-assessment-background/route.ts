@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     const { station, user, request_id } = payload;
 
 
-    const { id } = await runFullAssessment(payload);
+    const { id } = await runFullAssessment(payload, "bg_function_station");
 
     const { data: stationData } = await supabaseAdmin
         .from("stations")

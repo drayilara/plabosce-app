@@ -5,7 +5,7 @@ import { nanoid } from "nanoid";
 
 const ENDPOINT_NAME = "/api/assessment/station-assessment";
 
-const BACKGROUND_FUNCTION_URL = `${process.env.URL}/api/station-assessment-background`;
+const BACKGROUND_FUNCTION_URL = `${process.env.URL || "http://localhost:3000"}/api/station-assessment-background`;
 
 const STATION_TIME_IN_MS = 10;
 
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     /* @ts-ignore */
     const {id} = await Promise.race([
-      runFullAssessment(payloadWithId), 
+      runFullAssessment(payloadWithId, "entry_point_station"), 
       timeoutPromise,
     ]);
 
