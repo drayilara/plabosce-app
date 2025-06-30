@@ -9,7 +9,7 @@ const ENDPOINT_NAME = "/api/mock-assessment";
 
 const BACKGROUND_FUNCTION_URL = `${process.env.URL || "http://localhost:3000"}/api/mock-assessment-background`;
 
-const DELEGATION_TIME_IN_MS = 15000;
+const DELEGATION_TIME_IN_MS = 10000;
 
 const supabase = createClient(
   process.env.SERVER_SUPABASE_URL!,
