@@ -5,7 +5,7 @@ import { nanoid } from "nanoid";
 
 const ENDPOINT_NAME = "/api/assessment/station-assessment";
 
-const BACKGROUND_FUNCTION_URL = `${process.env.BASE_URL}/api/station-assessment-background`;
+const BACKGROUND_FUNCTION_URL = `${process.env.URL}/api/station-assessment-background`;
 
 const STATION_TIME_IN_MS = 10;
 
@@ -13,6 +13,7 @@ export async function POST(req: NextRequest) {
   const startTime = performance.now();
   const request_id = `request_${nanoid(10)}`;
   let payload;
+
 
   try {
     payload = await req.json();
