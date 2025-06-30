@@ -17,6 +17,7 @@ import {
 } from "@livekit/components-react";
 import { Room } from "livekit-client";
 import { Fira_Code } from 'next/font/google'
+import Script from "next/script";
 
 const firaCode = Fira_Code({
   subsets: ['latin'],
@@ -50,28 +51,44 @@ export default function RootLayout({
   const shouldWrapWithLayout = pagesWithNavbar.includes(path);
 
   return (
-    <html lang="en" className={`${inter.variable} ${firaCode.variable} ${oswald.variable}`}>
-  <body>
-    <QueryClientProvider client={queryClient}>
-      <RoomContext.Provider value={room}>
-        <AuthProvider>
-          <NavProvider>
-              <MobileLayout>
-                {shouldWrapWithLayout ? (
-                  <DashboardLayout>{children}</DashboardLayout>
-                ) : (
-                  children
-                )}
-                <Analytics />
-              </MobileLayout>
-              <Toaster position="top-center" reverseOrder={false} />
-          </NavProvider>
-        </AuthProvider>
-      </RoomContext.Provider>
-    </QueryClientProvider>
-  </body>
-</html>
+    <html
+      lang="en"
+      className={`${inter.variable} ${firaCode.variable} ${oswald.variable}`}
+    >
+      <body>
+        <QueryClientProvider client={queryClient}>
+          <RoomContext.Provider value={room}>
+            <AuthProvider>
+              <NavProvider>
+                <MobileLayout>
+                  {shouldWrapWithLayout ? (
+                    <DashboardLayout>{children}</DashboardLayout>
+                  ) : (
+                    children
+                  )}
+                  <Analytics />
+                </MobileLayout>
+                <Toaster position="top-center" reverseOrder={false} />
+              </NavProvider>
+            </AuthProvider>
+          </RoomContext.Provider>
+        </QueryClientProvider>
 
+        {/* The Google Analytics Scripts */}
+        <Script
+          strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtag/js?id=G-61D0PTT8ZG"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-61D0PTT8ZG');
+          `}
+        </Script>
+      </body>
+    </html>
   );
 }
 
