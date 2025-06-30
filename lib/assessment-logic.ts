@@ -17,7 +17,7 @@ const MODEL_ID = "gpt-4o-mini-2024-07-18";
  * @param payload The assessment data, including station, user, conversation, etc.
  * @returns An object containing the new session ID.
  */
-export async function runFullAssessment(payload: any) {
+export async function runFullAssessment(payload: any, location: string) {
   const { station, module, conversation, user, timeSpent, request_id } =
     payload;
 
@@ -36,7 +36,7 @@ export async function runFullAssessment(payload: any) {
   );
 
   // 3. Call OpenAI for the assessment, measuring inference time
-  console.time(`inferenceTime_${request_id}`);
+  console.time(`inferenceTimeFor_${location}_${request_id}`);
   const response = await openai.responses.create({
     model: MODEL_ID,
     input: [
@@ -53,7 +53,7 @@ export async function runFullAssessment(payload: any) {
       },
     },
   });
-  console.timeEnd(`inferenceTime_${request_id}`);
+  console.timeEnd(`inferenceTimeFor_${location}_${request_id}`);
 
   // 4. Process the structured JSON response from the AI
   const assData = extractAssData(response);
