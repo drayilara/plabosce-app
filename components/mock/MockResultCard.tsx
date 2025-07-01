@@ -5,7 +5,7 @@ const MockResultCard = ({ mockResult, navigateToResult }) => {
   return (
     <div
       className=" p-3 bg-white rounded-2xl outline outline-1 outline-offset-[-1px] outline-[#eeeeee] flex justify-between items-center cursor-pointer"
-      onClick={() => navigateToResult(mockResult.id)}
+      onClick={() => navigateToResult(mockResult.id, mockResult.stationId)}
     >
       <div className="flex-1 flex justify-between items-center text-[#767676] ">
         <div className="flex justify-start items-center gap-2">

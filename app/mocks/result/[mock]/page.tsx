@@ -30,6 +30,7 @@ const page = () => {
             station: session.diagnosis,
             score: session.total,
             grade: session.total >= passScoreForStation ? "pass" : "fail",
+            stationId: session.station
           }
         })
 
@@ -47,9 +48,11 @@ const page = () => {
   return { stationsPassed, pass: stationsPassed > stationCountForPass };
 }
 
+console.log({results});
 
-  const navigateToResult = (id) => {
-    router.push(`/results/${id}?isMockStation=true&mock=${mock}`);
+
+  const navigateToResult = (id, stationId) => {
+    router.push(`/results/${id}?isMockStation=true&mock=${mock}&station=${stationId}`);
   };
 
   if (!results) {

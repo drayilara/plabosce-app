@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
 
     const {email} = userData;
 
-    const resultUrl = `${process.env.BASE_URL}/results/${id}`;
+    const resultUrl = `${process.env.BASE_URL}/results/${id}?isMockStation=false&station=${station}`;
 
     const html =  generateAssessmentCompleteHtml(station_name, resultUrl)
 

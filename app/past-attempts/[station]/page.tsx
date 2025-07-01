@@ -37,7 +37,7 @@ const page = () => {
     router.back();
   };
   const handleNavigateToResult = (session) => {
-    router.push(`/results/${session}`);
+    router.push(`/results/${session}?station=${station}`);
   };
   return (
     <PastAttempts
