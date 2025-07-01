@@ -609,7 +609,7 @@ export async function getSessionsForMock(userId, mockId) {
 export async function getMockSessionsRecords(sessionIds) {
   const { data, error } = await supabase
     .from("mock_sessions")
-    .select("*, station:stations(metadata_diagnosis)")
+    .select("*, station:stations(metadata_diagnosis, station_id)")
     .in("id", sessionIds);
 
   if (error) throw error;
@@ -617,6 +617,7 @@ export async function getMockSessionsRecords(sessionIds) {
   return data.map((record) => ({
     ...record,
     diagnosis: record.station ? record.station.metadata_diagnosis : null,
+    station: record.station ? record.station.station_id : "",
   }));
 }
 
