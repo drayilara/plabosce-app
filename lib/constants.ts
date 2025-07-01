@@ -344,7 +344,7 @@ export const mockData = [
   },
 ];
 
-export const FREE_STATION_COUNT = 5;
+export const FREE_STATION_COUNT = 10;
 
 /* "verse" is a available but ommited on purpose. */
 export type Gender = 'male' | 'female';
@@ -381,5 +381,5 @@ export const mockVariables = {
   totalStations: 16,
 };
 
-export const EXTENDED_STATION_LIMIT = 10
+export const EXTENDED_STATION_LIMIT = 15
 
