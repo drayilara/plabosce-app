@@ -1,11 +1,35 @@
 import { NextResponse } from "next/server";
 import stripe from "@/lib/payment-utils/stripe-client";
+import { log } from "@/lib/slackLogger";
 
-/* I need to log payment  intent here */
+const ENDPOINT_NAME = "/api/create-checkout-session";
+
+ const paymentPlans = [
+    {
+      plan: "1 Month Access",
+      priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_1MONTH,
+    },
+    {
+      plan: "2 Months Access",
+      priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_2MONTHS,
+    },
+    {
+      plan: "3 Months Access",
+      priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_3MONTHS,
+    },
+  ];
 
 export async function POST(request) {
+
+  let payload: any = {};
+
+  let planName: string = "Unknown Plan"; 
+
   try {
-        const {
+
+    payload = await request.json();
+
+    const {
           priceId,
           userId,
           userEmail,
@@ -14,18 +38,12 @@ export async function POST(request) {
           affiliateId = null,
           affiliatePayout = null,
           promoCode = null,
-        } = await request.json();
+        } = payload;
 
-        console.log({
-          priceId,
-          userId,
-          userEmail,
-          userName,
-          discountCode,
-          affiliateId,
-          affiliatePayout,
-          promoCode,
-        })
+         const selectedPlan = paymentPlans.find((p) => p.priceId === priceId);
+        if (selectedPlan) {
+          planName = selectedPlan.plan;
+        }
 
         const params = {
           payment_method_types: ["card"],
@@ -50,6 +68,13 @@ export async function POST(request) {
           /* @ts-ignore */
           params.discounts = [{ promotion_code: promoCode }];
     }
+
+    log({
+      level: "info",
+      message: "User created a checkout session.",
+      context: {...payload, plan: planName},
+      endpoint: ENDPOINT_NAME,
+    });
     
 
 
@@ -60,6 +85,19 @@ export async function POST(request) {
   } catch (error) {
     console.error("Error creating Stripe Checkout session:", error);
 
+    log({
+      level: "error",
+      message: "Error creating a checkout session.",
+      context: {
+        ...payload,
+        plan: planName,
+        errorMessage: error.message,
+        errorStack: error.stack,
+
+      },
+      endpoint: ENDPOINT_NAME,
+    });
+    
     if (error.raw && error.raw.message) {
       return NextResponse.json(
         { error: `Stripe API error: ${error.raw.message}` },
