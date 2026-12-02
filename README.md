@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Plabosce
 
-## Getting Started
+> Realtime AI-patient simulator for PLAB 2 / OSCE prep — international medical graduates practise clinical exam stations by talking to an AI patient out loud, then get structured feedback on each station.
 
-First, run the development server:
+**Live:** _<production URL — to add>_ · **Status:** _<live / archived — to confirm>_
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+<!-- ![Plabosce](.github/plabosce-hero.png) -->
+
+PLAB 2 is the UK clinical exam international doctors must pass to practise. It's assessed as OSCE "stations" — timed role-plays with a simulated patient. Plabosce recreates that experience: a candidate picks a station, holds a live spoken conversation with an AI patient, and receives an assessment against the station's marking criteria. The engineering challenge is orchestrating a low-latency, server-side voice agent per session and grading the conversation afterwards.
+
+## Architecture
+
+The system is two deployables:
+
+- **plabosce-app** (this repo) — a Next.js control plane: auth, station content, payments, and the LiveKit room + agent orchestration and assessment.
+- **[orch-voice-agent](https://github.com/drayilara/orch-voice-agent)** — a Python [LiveKit Agents](https://docs.livekit.io/agents/) worker (the AI patient) that joins each room and runs the voice pipeline.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser (candidate)
+  participant API as Next.js /api/agent-token
+  participant LK as LiveKit Cloud
+  participant AG as ORCH_VOICE_AGENT (Python)
+  participant AS as /api/station-assessment
+
+  B->>API: Start station (script, concerns, voice)
+  API->>LK: Mint room token + dispatch agent (persona as metadata)
+  AG->>LK: Join room
+  Note over B,AG: Realtime WebRTC audio<br/>VAD → STT → LLM → TTS
+  B-->>AG: speaks
+  AG-->>B: AI patient replies
+  B->>AS: End station (transcript)
+  AS->>AS: runFullAssessment (LLM grading, background)
+  AS-->>B: Score + structured feedback
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Why these choices
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Choice | Why for this use case | Alternative considered |
+|--------|----------------------|------------------------|
+| **LiveKit** (Rooms + Agents + explicit dispatch) | Needs low-latency, bidirectional browser↔server audio and turn-taking. LiveKit handles WebRTC transport and lets the server dispatch a dedicated agent into each room. | Raw WebRTC or Twilio voice — you build transport, turn detection, and scaling yourself. |
+| **One agent dispatched per session, persona passed as room metadata** | Every station is a different patient. Spinning up one stateless agent per room, seeded with that station's script, keeps personas dynamic and the worker horizontally scalable. | A long-lived agent with hardcoded personas — can't vary per station, harder to scale. |
+| **Silero VAD → AssemblyAI STT → OpenAI LLM → OpenAI TTS** | Clinical dialogue is turn-based, so reliable endpointing (VAD) and accurate transcription matter as much as the model's replies. Composing discrete stages keeps each swappable and the transcript available for grading. | A single speech-to-speech realtime model — less control over transcription and no clean transcript to assess. |
+| **Transcript → LLM assessment, run as a background job** | An OSCE score is structured evaluation of what was said. Grading the transcript (offloaded to a background function with a timeout guard) makes feedback consistent and auditable. | Grading inline or human-only — slow and doesn't scale. |
+| **Supabase + Stripe + Resend/Twilio** | Auth/data, subscription payments, and transactional email/SMS are undifferentiated — use managed services so effort stays on the exam engine. | Self-hosted auth/billing/messaging. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How a station runs
 
-## Learn More
+1. Candidate starts a station → `POST /api/agent-token`.
+2. The server builds the patient persona from the station script (`simulationPrompt`), creates a LiveKit room, mints a 15-minute participant token, and dispatches `ORCH_VOICE_AGENT` into the room with the persona + chosen voice as metadata.
+3. The Python agent joins and runs the voice loop: **Silero VAD** (turn-taking) → **AssemblyAI** (STT) → **OpenAI** (the patient's responses) → **OpenAI TTS** (voice).
+4. Candidate and AI patient converse in real time over WebRTC.
+5. On finish, `POST /api/station-assessment` runs `runFullAssessment` over the transcript as a background job and returns a score with structured feedback.
 
-To learn more about Next.js, take a look at the following resources:
+## Tech stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **App:** Next.js (App Router), React, TypeScript, Tailwind CSS
+- **Realtime voice:** LiveKit (client + server SDK + Agents); the agent lives in [orch-voice-agent](https://github.com/drayilara/orch-voice-agent)
+- **Voice pipeline:** Silero VAD, AssemblyAI STT, OpenAI LLM + TTS
+- **Data & auth:** Supabase
+- **Payments:** Stripe (checkout + webhooks)
+- **Email / SMS:** Resend, Twilio
+- **Observability:** structured Slack logging with per-request IDs
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Running locally
 
-## Deploy on Vercel
+The app and the voice agent run together against a LiveKit Cloud project.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+# 1. The app (this repo)
+npm install
+npm run dev            # http://localhost:3000
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# 2. The agent (separate repo: orch-voice-agent)
+pip install -r requirements.txt
+python agent.py dev    # registers as ORCH_VOICE_AGENT and waits for dispatch
+```
+
+Environment (app): `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, Supabase keys, `STRIPE_*`, `OPENAI_API_KEY`, `ASSEMBLYAI_API_KEY`, `RESEND_API_KEY`.
+Environment (agent): `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `OPENAI_API_KEY`, `ASSEMBLYAI_API_KEY`.
+
+## Contact
+
+Sodiq Ayilara — [ayilarasodiq1@gmail.com](mailto:ayilarasodiq1@gmail.com) · [LinkedIn](https://linkedin.com/in/sodiq-ayilara-76b25b156)
