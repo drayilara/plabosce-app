@@ -2,9 +2,7 @@
 
 > Realtime AI-patient simulator for PLAB 2 / OSCE prep — international medical graduates practise clinical exam stations by talking to an AI patient out loud, then get structured feedback on each station.
 
-**Live:** _<production URL — to add>_ · **Status:** _<live / archived — to confirm>_
-
-<!-- ![Plabosce](.github/plabosce-hero.png) -->
+**Status:** Not currently deployed — this repo is the Next.js application; its realtime voice agent lives in [orch-voice-agent](https://github.com/drayilara/orch-voice-agent).
 
 PLAB 2 is the UK clinical exam international doctors must pass to practise. It's assessed as OSCE "stations" — timed role-plays with a simulated patient. Plabosce recreates that experience: a candidate picks a station, holds a live spoken conversation with an AI patient, and receives an assessment against the station's marking criteria. The engineering challenge is orchestrating a low-latency, server-side voice agent per session and grading the conversation afterwards.
 
